@@ -79,3 +79,19 @@ Redimensione a tela também entre as faixas de teste. Antecipe uma quebra quando
 4. Trate controles de uso frequente como alvos de aproximadamente 44 × 44 px no toque. Verifique o mínimo AA de 24 × 24 px e as exceções aplicáveis. Exija contraste de 4,5 para 1 no texto comum e 3 para 1 em texto grande e elementos visuais essenciais dos controles.
 5. Respeite a redução de movimento. Evite animação ambiente, brilho, efeitos translúcidos e transições que atrasem o acesso ao conteúdo. Nenhum significado deve depender somente de cor ou movimento.
 6. Para revisar a entrega, registre o tema, a largura, a tela, o estado dos dados e o problema reproduzível. Examine ao menos as nove vistas dos esquemas, a navegação por teclado, a busca sem resultados e a recuperação de erro. A meta qualitativa é 9/10, com no máximo duas rodadas de correção nesta entrega. Uma falha crítica impede o aceite visual, qualquer que seja a média.
+
+## Extensão para Redes de computadores
+
+Nas [capturas do primeiro módulo](docs/telas/), a lateral da aula já acomoda seis títulos e os atalhos gerais. Duplicar as linhas nessa área deslocaria os atalhos para fora da janela de 900 px. A composição preserva o módulo em estudo no contexto da aula e reserva a visão completa ao currículo. A numeração local recomeça em 01. Use **02.01** em listas que misturam módulos e separe o código do título com espaço mesmo quando o CSS estiver desativado. Os identificadores globais de URL, de 07 a 12, pertencem à navegação interna do sistema.
+
+### Composição por estado
+
+| Estado | Primeira faixa | Corpo | Continuidade |
+| --- | --- | --- | --- |
+| Painel com Redes em estudo | Módulo 02, aula local, objetivo e ação principal | Seis aulas de Redes juntas, com progresso identificado por módulo | Acesso ao outro módulo pelo currículo |
+| Currículo | Totais da grade e da oferta disponível | Cada módulo disponível mostra seu próprio progresso e links. Planos permanecem com objetivos legíveis | Alternar seções pelo teclado e manter a ordem curricular |
+| Aula de Redes | Retorno ao currículo, nome do módulo e posição local | Seis links na lateral, texto no centro e sumário à direita | Na fronteira entre 01.06 e 02.01 mudar o contexto junto com o título do destino |
+| Simulador pronto | Título e pergunta de previsão | Controles nativos rotulados e ação de reiniciar | Valor inicial explicado e limites do modelo |
+| Mudança ou erro | Mesmos controles e foco preservado | Evidência textual próxima, em região anunciada de forma discreta | Explicar a causa do resultado ou como corrigir a entrada |
+
+Em 390 px, a referência de [simulador](docs/telas/simulador-390-light.jpg) acomoda previsão, experiência, resultado e limites em uma coluna. Permita quebrar endereços longos e empilhar controles antes de reduzir a letra. Dados tabulares usam dígitos monoespaçados. Se uma figura explicar um caminho, identifique os saltos em texto e mantenha a sequência no celular. Preserve os tokens atuais, com `--soft` para a saída, texto explícito para erros e o mesmo foco nos dois temas. Evite repetir a vista do processador como explicação de redes.

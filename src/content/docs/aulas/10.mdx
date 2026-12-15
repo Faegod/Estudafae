@@ -1,0 +1,162 @@
+---
+title: "Roteamento e gateway"
+---
+
+import LabDownload from "../../../components/LabDownload.astro";
+
+Em uma filial com outro plano de endereços, a estação do Arquivo acessa o servidor `198.51.100.70`. Ao tentar chegar ao `198.51.100.150`, o aplicativo aguarda até expirar. Os dois servidores estão no mesmo `/24` do inventário. Um colega sugere substituir a rota padrão. Antes de aceitar, descubra qual vizinho recebe o primeiro quadro de cada conversa.
+
+## Objetivos de aprendizagem
+
+- Filtrar uma tabela por destino e justificar a escolha do prefixo mais específico.
+- Determinar a interface de saída, o IP do próximo salto e o destinatário do quadro Ethernet.
+- Distinguir ausência de rota, vizinho indisponível e falha posterior à entrega local.
+
+## Pré-requisitos
+
+Use a aula 02.03 para recuperar os limites de `192.0.2.77/26`. O bloco vai de `.64` a `.127`. Retome também a diferença entre o pacote IP e o quadro Ethernet das aulas 02.01 e 02.02. Aqui consideramos tráfego unicast entre equipamentos distintos, sem tradução de endereços ou túneis.
+
+## Uma decisão por vez
+
+**Roteamento** determina caminhos e abastece as tabelas. **Encaminhamento** é a decisão aplicada a um pacote com as informações disponíveis naquele ponto. Uma estação de trabalho também escolhe a saída de seus próprios pacotes, ainda que não encaminhe tráfego dos colegas.
+
+Imagine uma transportadora com um centro de distribuição por região e uma entrega especial para um único bairro. A etiqueta conserva o destino final. O veículo que sai do depósito precisa conhecer a próxima parada. A analogia termina quando tratamos do caminho de volta. Cada nó consulta sua própria tabela e o retorno pode escolher outro trajeto.
+
+Uma **rota** descreve um conjunto de destinos por prefixo, uma interface de saída e, quando necessário, um roteador intermediário. Esse vizinho é o **gateway** da rota. O **gateway padrão** é apenas o vizinho indicado pela rota que cobre todos os destinos da família. Uma mesma estação pode usar gateways diferentes.
+
+### A tabela da estação do Arquivo
+
+A estação usa `192.0.2.77/26` na interface Ethernet `lan0`. Os dois roteadores `.65` e `.66` estão no mesmo enlace. A tabela é sintética e contém somente rotas elegíveis para este exercício. A palavra “direta” indica que o próprio destino está no enlace.
+
+| Prefixo de destino | Saída | Via | Métrica |
+| --- | --- | --- | ---: |
+| `192.0.2.64/26` | lan0 | Direta | 0 |
+| `0.0.0.0/0` | lan0 | `192.0.2.65` | 5 |
+| `198.51.100.0/24` | lan0 | `192.0.2.65` | 10 |
+| `198.51.100.128/25` | lan0 | `192.0.2.66` | 90 |
+
+No modelo de entrega direta da [RFC 1122, seção 3.3.1.1](https://www.rfc-editor.org/rfc/rfc1122.html), o remetente pode alcançar o vizinho pelo próprio enlace. Os dois gateways acima estão entre `.65` e `.126`. Um gateway direto como `203.0.113.1` ficaria fora da rede conectada. Sem uma configuração especial ou um caminho auxiliar, faltaria como alcançá-lo.
+
+## Como filtrar as candidatas
+
+Para cada linha, faça AND do destino com **a máscara daquela linha**. Compare o resultado com a rede indicada. Por exemplo, para o endereço terminado em 150 e a rota `/25`, o último octeto da máscara vale 128. Em binário, `10010110 AND 10000000` produz `10000000`, ou 128. Os 24 bits anteriores também coincidem. A rota pertence ao conjunto de candidatas.
+
+Das rotas correspondentes, prefira a de maior comprimento de prefixo. Esse critério, chamado *longest prefix match*, aparece na [RFC 1812, seção 5.2.4.3](https://www.rfc-editor.org/rfc/rfc1812.html). A rota `/0` exige zero bits iguais e por isso fica em último lugar quando há alternativa específica. Uma rota `/32` só coincide com um destino IPv4.
+
+```mermaid A decisão de saída compara os prefixos, distingue a falta de rota e separa a entrega direta do encaminhamento ao roteador.
+flowchart TD
+  A["IP de destino"] --> B{"Há rota compatível?"}
+  B -->|Não| C["Sem rota"]
+  B -->|Sim| D["Maior prefixo e desempate"]
+  D --> E{"Entrega direta?"}
+  E -->|Sim| F["Vizinho é o destino"]
+  E -->|Não| G["Vizinho é o gateway"]
+  F --> H["Resolver o MAC local"]
+  G --> H
+```
+
+O diagrama pressupõe uma escolha única após o desempate. O modelo usa uma única tabela e a **menor métrica** entre rotas igualmente específicas para o mesmo destino, como a preferência numérica descrita no [manual Linux ip-route](https://man7.org/linux/man-pages/man8/ip-route.8.html). A métrica representa uma preferência configurada, sem unidade de tempo. Se até ela empatar, falta uma regra para prever uma saída única. Alguns sistemas distribuem tráfego por caminhos de mesmo custo. Políticas podem ainda escolher outra tabela antes da consulta. Evite comparar números de protocolos distintos como se tivessem escala universal.
+
+### Quatro consultas resolvidas
+
+| Destino | Comprimentos que coincidem | Escolha | Próximo salto |
+| --- | --- | --- | --- |
+| `192.0.2.80` | 26, 0 | `/26` | `192.0.2.80` |
+| `198.51.100.70` | 24, 0 | `/24` | `192.0.2.65` |
+| `198.51.100.150` | 25, 24, 0 | `/25` | `192.0.2.66` |
+| `203.0.113.8` | 0 | `/0` | `192.0.2.65` |
+
+A rede `/25` cobre $2^{32-25}=128$ endereços, de `.128` até `.255` no bloco dos servidores. Isso explica por que `.150` segue via `.66` apesar da métrica 90. O final `.70` está fora do intervalo. Ele usa a rota `/24`, que por coincidência aponta para o mesmo roteador da rota padrão.
+
+**Preveja antes de simular.** Ao retirar apenas a rota `/25` da tabela de exercício, qual vizinho recebe os pacotes para `.150`? A rota `/24` passa a vencer e o próximo salto muda para `192.0.2.65`. Retirar só a padrão, com as demais presentes, afetaria `203.0.113.8`, mas nenhum dos dois servidores.
+
+## Do IP do vizinho ao quadro
+
+Na Ethernet, escolher uma rota ainda deixa uma pergunta em aberto. Qual é o endereço MAC do vizinho? Em IPv4, o protocolo **ARP** associa um endereço de protocolo a um endereço de enlace, conforme a [RFC 826](https://www.rfc-editor.org/rfc/rfc826.html).
+
+1. A estação escolhe `192.0.2.66` para o pacote destinado a `198.51.100.150` e consulta a informação de vizinhança de `lan0`.
+2. Sem associação válida, em uma Ethernet convencional, envia uma solicitação ARP por difusão no enlace perguntando por `192.0.2.66`. A resposta normal informa o MAC da interface do roteador.
+3. A estação monta o quadro com o MAC de destino do roteador. O IP de destino do pacote continua sendo `198.51.100.150`. Para `192.0.2.80`, que está diretamente conectado, ela buscaria o MAC de `.80`.
+4. O roteador remove o encapsulamento de entrada e consulta sua própria tabela. Se encaminhar por outra Ethernet, cria outro quadro para o vizinho daquela saída.
+
+Uma proteção limita a circulação de um pacote que entre em um ciclo. Cada roteador IPv4 que encaminha reduz o campo **TTL** em pelo menos uma unidade. Se chegar a zero, o pacote é descartado. No caso usual de uma unidade por roteador, $T_f=T_i-r$, em que $T_i$ é o valor inicial, $r$ é a quantidade de roteadores atravessados e $T_f$ é o valor restante. Com 64 e três roteadores, chegam 61. Um switch que apenas comuta quadros não consome esse contador. Consulte a RFC 1812, seção 5.3.1.
+
+### O que muda em IPv6
+
+O prefixo padrão é `::/0`. A [RFC 7608, seção 2](https://www.rfc-editor.org/rfc/rfc7608.html) mantém a regra do prefixo mais longo. Para o destino `2001:db8:1200:ab01::77`, tanto `2001:db8:1200::/48` quanto `2001:db8:1200:ab01::/64` combinam. O segundo fixa mais 16 bits e vence.
+
+A **Descoberta de Vizinhos** (ND), definida na [RFC 4861, seções 5.2 e 7.2](https://www.rfc-editor.org/rfc/rfc4861.html), pode resolver o endereço de enlace por mensagens de solicitação e anúncio de vizinho. Na resolução inicial sobre Ethernet, a solicitação costuma ir a um grupo multicast associado ao vizinho.
+
+Uma interface ter um endereço de certo prefixo não basta para classificar os demais endereços desse prefixo como vizinhos diretos em IPv6. Consulte as informações de enlace anunciadas por roteadores ou configuradas explicitamente, conforme a [RFC 5942](https://www.rfc-editor.org/rfc/rfc5942.html).
+
+## Um incidente com duas causas possíveis
+
+Considere dois registros fornecidos pelo suporte para o acesso a `.150`. O primeiro aponta uma rota ativa `/25` pela saída `lan0`. O segundo indica que a resolução de `192.0.2.66` terminou sem resposta e que o quadro de dados não saiu. Para `.70`, o vizinho `.65` foi resolvido e a resposta da aplicação chegou.
+
+A hipótese de ausência de rota para `.150` perde força. Há uma decisão de saída registrada. Uma falha no servidor remoto, sozinha, não explica a resolução local incompleta. Restam hipóteses como vizinho indisponível, indicação desatualizada de gateway ou separação indevida no enlace. Ainda não sabemos qual delas ocorreu.
+
+Na cópia da tabela, retire o `/25` e documente a nova previsão. Recupere o original e solicite à equipe responsável o estado da interface de `.66` e a VLAN esperada. O sucesso por outro caminho exigiria que `.65` tivesse acesso ao destino e houvesse uma rota de volta. Para encerrar o chamado, procure evidência de resolução do vizinho, entrega e resposta da aplicação. Uma troca na tabela simulada só comprova a previsão do primeiro salto.
+
+## Laboratório prático
+
+**Entrega.** Prepare quatro linhas com destino, prefixos candidatos, vencedor e vizinho. Cubra os quatro casos da tabela resolvida e anote a mudança esperada se faltar uma rota. Tente responder primeiro com a tabela de rotas, sem olhar a resolução.
+
+Em Windows, Linux ou macOS, abra um arquivo novo no IDLE ou outro editor com Python 3.10 ou posterior. Salve apenas a cópia de teste e execute o bloco completo, usando F5 no IDLE. O [módulo ipaddress](https://docs.python.org/3/library/ipaddress.html) compara números em memória. Nenhum pacote é transmitido e a tabela do computador permanece intacta. Também é possível resolver em papel e comparar com o simulador.
+
+<LabDownload />
+
+```python
+# Cada linha contém prefixo, gateway (None para entrega direta) e métrica.
+from ipaddress import ip_address, ip_network
+tabela = [
+    ("192.0.2.64/26", None, 0),
+    ("0.0.0.0/0", "192.0.2.65", 5),
+    ("198.51.100.0/24", "192.0.2.65", 10),
+    ("198.51.100.128/25", "192.0.2.66", 90),
+]
+
+# Primeiro filtre por pertencimento. Depois ordene por preferência.
+def prever(destino, linhas):
+    ip = ip_address(destino)
+    candidatas = []
+    for bloco, via, custo in linhas:
+        rede = ip_network(bloco)
+        if ip in rede:
+            candidatas.append((rede, via, custo))
+    if not candidatas:
+        return "sem rota"
+    def chave(linha):
+        return (-linha[0].prefixlen, linha[2])
+    melhor = min(candidatas, key=chave)
+    if sum(chave(r) == chave(melhor) for r in candidatas) > 1:
+        return "empate"
+    rede, via, custo = melhor
+    return str(rede), via or str(ip)
+
+# Observe a tabela original e depois duas cópias com uma linha removida.
+for alvo in ("192.0.2.80", "198.51.100.70", "198.51.100.150", "203.0.113.8"):
+    print(alvo, prever(alvo, tabela))
+print(prever("198.51.100.150", tabela[:-1]))
+print(prever("203.0.113.8", [r for r in tabela if r[0] != "0.0.0.0/0"]))
+```
+
+Nas quatro primeiras saídas, espere os vizinhos terminados em `.80`, `.65`, `.66` e `.65`, nessa ordem. A função `min` escolhe a menor chave. O sinal negativo no comprimento faz o maior prefixo ganhar antes de comparar custos. A penúltima saída usa `198.51.100.0/24` por `192.0.2.65`. A última mostra `sem rota`.
+
+**Verificação independente.** Calcule os 25 primeiros bits de `198.51.100.127` e `198.51.100.128`. Substitua o terceiro alvo por cada valor e confirme a mudança de prefixo entre eles. Aqui estamos verificando pertencimento numérico, sem inferir se as extremidades podem ser atribuídas a servidores reais.
+
+**Desafio.** Acrescente à lista uma segunda rota `198.51.100.128/25` via `192.0.2.65` com métrica 90. Observe a terceira linha da saída. Espere `empate` para `.150`. Neste desafio, a penúltima linha descarta apenas a nova rota porque `tabela[:-1]` exclui a última entrada. Com métrica 89 nessa nova entrada, vence `.65`. Reponha a tabela original antes dos demais testes.
+
+Se ocorrer `IndentationError`, restaure os espaços do bloco inteiro. Se a saída divergir apenas nas duas últimas linhas, confira quais entradas cada cópia retirou. Interrompa se algum programa pedir privilégios administrativos. Descarte somente o arquivo de teste ao terminar.
+
+## Erros comuns
+
+- **Escolher a primeira linha que combina.** A ordem impressa pode esconder uma rota mais específica adiante.
+- **Tratar falha de vizinhança como remoção da rota.** Um vizinho silencioso pode continuar selecionado enquanto a entrada estiver ativa.
+- **Pedir o MAC de um servidor remoto.** No modelo Ethernet desta aula o MAC necessário é o do próximo salto local.
+- **Confundir envio e retorno.** Um caminho funcional na ida não assegura uma resposta.
+
+## Resumo
+
+Primeiro determine quais redes contêm o destino. Depois escolha o maior prefixo e aplique o desempate definido. A saída pode indicar entrega direta ou um roteador. Só então identifique o endereço de enlace de que o quadro depende.
+
+Explique de memória por que trocar a rota padrão não alteraria o acesso ao servidor `.150`. Na próxima aula, separe esse caminho de rede das etapas que um aplicativo precisa concluir para obter uma resposta.

@@ -13,7 +13,7 @@ import {
   CircleCheck,
   Database,
 } from "lucide-react";
-import { href, lessons, aula } from "../lib";
+import { href, lessons, aula, lesson, catalog, progressOf } from "../lib";
 import { useProgress } from "../store";
 const groups = [
   [
@@ -43,34 +43,41 @@ const groups = [
     ],
   ],
 ] as const;
-export function LessonProgress() {
+export function LessonProgress({ moduleId }: { moduleId?: string }) {
   const { done } = useProgress();
+  const { count, total, percent } = progressOf(
+    moduleId ? catalog[+moduleId - 1].available : lessons,
+    done,
+  );
+  const title = moduleId ? "Módulo " + moduleId : "Progresso geral";
   return (
     <div className="side-progress">
       <div className="between">
-        <strong>Módulo 01</strong>
-        <span>{Math.round((100 * done.length) / lessons.length)}%</span>
+        <strong>{title}</strong>
+        <span>{percent}%</span>
       </div>
       <progress
-        aria-label="Progresso do módulo 01"
-        value={done.length}
-        max={lessons.length}
+        aria-label={moduleId ? "Progresso do módulo " + moduleId : title}
+        value={count}
+        max={total}
       />
       <small>
-        {done.length} de {lessons.length} aulas concluídas
+        {count} de {total} aulas concluídas
       </small>
     </div>
   );
 }
 export function Sidebar({ page }: { page: string }) {
   const { done } = useProgress();
+  const current = page.startsWith("aulas/") ? lesson(page.split("/")[1]) : null;
+  const group = current && catalog[+current.moduleId - 1];
   return (
     <nav aria-label="Principal">
-      {page.startsWith("aulas/") && (
+      {group && (
         <section className="chapters">
-          <a href={href("curriculo")}>← Currículo</a>
-          <h2>Fundamentos da computação</h2>
-          {lessons.map((l) => (
+          <a href={href("curriculo") + "#m" + group.moduleId}>← Currículo</a>
+          <h2>{group.title}</h2>
+          {group.available.map((l) => (
             <a
               key={l.id}
               href={aula(l.id)}
@@ -79,7 +86,7 @@ export function Sidebar({ page }: { page: string }) {
               {done.includes(l.id) ? (
                 <CircleCheck size={16} aria-label="Concluída" />
               ) : (
-                <small>{l.id}</small>
+                <small>{l.local}</small>
               )}
               {l.title}
             </a>
@@ -104,7 +111,7 @@ export function Sidebar({ page }: { page: string }) {
       <a className="mobile" href={href("dados")}>
         <Database size={19} /> Meus dados
       </a>
-      <LessonProgress />
+      <LessonProgress moduleId={current?.moduleId} />
     </nav>
   );
 }

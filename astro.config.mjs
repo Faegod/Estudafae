@@ -11,6 +11,8 @@ export default defineConfig({
   base,
   trailingSlash: "always",
   markdown: {
+    // O MDX herda a configuração explícita do Astro ao compilar tabelas.
+    gfm: true,
     remarkPlugins: [math, [diagramPlugin, { base }]],
     rehypePlugins: [katex],
   },

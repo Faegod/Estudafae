@@ -12,7 +12,13 @@ try {
     window.mermaid.initialize({
       startOnLoad: false,
       theme: "base",
-      flowchart: { htmlLabels: false, useMaxWidth: false },
+      flowchart: {
+        htmlLabels: false,
+        useMaxWidth: false,
+        nodeSpacing: 24,
+        rankSpacing: 36,
+        padding: 9,
+      },
       themeVariables: {
         fontFamily: "sans-serif",
         primaryColor: "#e1efff",

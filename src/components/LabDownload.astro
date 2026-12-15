@@ -1,0 +1,10 @@
+---
+import { lesson } from "../lib";
+const { entry, id } = Astro.locals.starlightRoute;
+const code = entry.body?.match(/^```python\r?\n([\s\S]*?)^```/m)?.[1];
+if (!code) throw new Error("Programa ausente em " + id);
+const name = "redes-" + lesson(id.split("/")[1]).ref.replace(".", "-") + ".py";
+---
+<a href={"data:text/plain;charset=utf-8," + encodeURIComponent(code)} download={name}>
+  Baixar o programa do laboratório ({name})
+</a>

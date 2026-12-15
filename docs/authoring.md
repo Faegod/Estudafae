@@ -21,11 +21,11 @@ Versão encontrada durante a implementação, Codex CLI 0.172.0-alpha.2. Confira
 
 Use a ordem de [curriculum.json](../src/data/curriculum.json). Cada módulo tem título, competências, requisitos e uma sequência de aulas. A referência 02.03 indica módulo 02, aula 03. Registre o que o leitor conseguirá demonstrar ao final e quais termos já terá estudado. Não avance a pauta para preencher uma contagem.
 
-O primeiro módulo usa IDs de dois dígitos de `01` a `06`. Na primeira extensão para outro módulo, preserve essas chaves históricas. Crie uma tabela explícita de módulo, número local, ID, rota e estado de publicação. Use um novo ID global sem colisão, por exemplo `07` para o primeiro conteúdo de redes se estiver livre. No catálogo de publicação inclua apenas itens completos. Antes de publicar esse item, adapte os pontos abaixo em conjunto.
+Os módulos 01 e 02 têm IDs de dois dígitos de `01` a `12`. A tabela `published` em [src/lib.ts](../src/lib.ts) relaciona cada posição curricular a um ID permanente. O catálogo deriva título, rota e disponibilidade dessa tabela. A [matriz de Redes](validacao-02.md) mostra como a segunda oferta foi integrada. Para acrescentar um item, use o próximo ID livre, preservando as chaves históricas e as posições dos cartões.
 
-- Expanda o catálogo em `src/lib.ts`, incluindo resolução da rota, importação de recursos e validação de progresso. Mantenha o formato legado de exportação legível. Não renumere cartões existentes, pois o agendamento pode usar o índice.
-- Verifique a seleção de módulo, ícones, navegação anterior e seguinte, progresso lateral, contagens, médias, revisão, busca e todas as centrais. Remova suposições locais sobre o primeiro módulo, sem criar páginas de módulos pendentes.
-- Faça um teste de migração com exportação da versão anterior, uma tentativa e uma nota em cada módulo. Confirme que concluir a nova aula altera apenas o progresso correto. Preserve a disponibilidade das rotas antigas.
+- Acrescente primeiro o conteúdo, as fontes, o laboratório e a avaliação. Só depois inclua a referência na tabela. Atualize os testes de correspondência exata entre arquivos, banco, rotas e plano. O exemplo de Redes inclui uma cópia baixável do laboratório via `LabDownload.astro`, extraída do bloco Python. O componente usa o primeiro bloco marcado `python` da aula.
+- Confira a navegação anterior e seguinte, os ícones, progresso lateral, contagens, médias, revisão, busca e centrais. Não crie páginas para itens planejados.
+- Teste com a exportação de um perfil anterior e uma nota em cada módulo. Confirme que concluir uma nova aula altera apenas o progresso do módulo correto e o total geral.
 
 ## Pesquisar e escrever
 

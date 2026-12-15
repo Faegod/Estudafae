@@ -1,0 +1,123 @@
+{
+  "lab": "Reconstrução da tabela MAC em duas plantas",
+  "glossary": [
+    [
+      "Comutador",
+      "Switch",
+      "Equipamento que decide por quais portas encaminhar um quadro na LAN."
+    ],
+    [
+      "Endereço MAC",
+      "Media Access Control address",
+      "Identificador do enlace. Em Ethernet, tem 48 bits."
+    ],
+    [
+      "Tabela de encaminhamento",
+      "Forwarding database",
+      "Associa endereços aprendidos e VLANs a portas do switch."
+    ],
+    [
+      "Rede local virtual",
+      "Virtual local area network",
+      "Divisão lógica da rede local que delimita a difusão no cenário."
+    ],
+    [
+      "Difusão",
+      "Broadcast",
+      "Transmissão destinada a todos no domínio de enlace."
+    ],
+    [
+      "Inundação",
+      "Flooding",
+      "Replicação de um quadro nas demais portas elegíveis, por exemplo quando o MAC de destino é desconhecido."
+    ],
+    [
+      "Ponto de acesso",
+      "Access point",
+      "Equipamento que atende estações sem fio e, no modo ponte, as conecta ao enlace cabeado."
+    ],
+    [
+      "Associação",
+      "Association",
+      "Estabelecimento de um vínculo lógico entre a estação e o ponto de acesso."
+    ],
+    [
+      "Identificador da rede sem fio",
+      "Service set identifier",
+      "Nome da rede Wi-Fi, abreviado SSID, que vários pontos de acesso podem anunciar."
+    ],
+    [
+      "Tempo de rádio",
+      "Airtime",
+      "Tempo em que o meio sem fio é usado para transmissões."
+    ]
+  ],
+  "cards": [
+    [
+      "Qual informação ensina ao switch por onde alcançar A?",
+      "Um quadro que tenha A como origem. A entrada informa a porta de retorno dentro da VLAN."
+    ],
+    [
+      "Um quadro para C sai por P2 e P3. Isso prova que era difusão?",
+      "Não. O switch pode ter replicado um unicast cujo destino ainda era desconhecido."
+    ],
+    [
+      "O que acontece quando o destino conhecido está na própria porta de entrada?",
+      "O switch filtra o quadro, evitando devolvê-lo pelo mesmo caminho."
+    ],
+    [
+      "Quanto tempo uma entrada dinâmica fica na tabela sem novos quadros daquela origem?",
+      "Até expirar o temporizador configurado. Não há um intervalo universal."
+    ],
+    [
+      "Quantas cópias saem em uma difusão entre seis portas aptas, incluindo a entrada?",
+      "Cinco. A porta que recebeu o quadro fica de fora."
+    ],
+    [
+      "Por que é possível ter vários MACs aprendidos em uma porta de acesso?",
+      "Uma ponte como o AP do exemplo pode representar o caminho até várias estações na mesma VLAN."
+    ],
+    [
+      "Uma associação aceita em WPA2 Pessoal já permite afirmar que os dados estão liberados?",
+      "Não. A negociação de chaves ainda precisa terminar."
+    ],
+    [
+      "Mudar o SSID elimina a disputa entre rádios próximos no mesmo canal?",
+      "Não. O nome pode mudar enquanto a faixa e o tempo de transmissão continuam compartilhados."
+    ]
+  ],
+  "sources": [
+    [
+      "Cisco · Decisões de encaminhamento e VLANs",
+      "https://www.cisco.com/en/US/docs/internetworking/troubleshooting/guide/tr1923.html"
+    ],
+    [
+      "Cisco · Aprendizagem e expiração de endereços MAC",
+      "https://www.cisco.com/c/en/us/td/docs/switches/lan/c9000/lyr2-fwd/cdp-lldp-mac-udld/cdp-lldp-mac-udld-configuration-guide.pdf#page=24"
+    ],
+    [
+      "Cisco Meraki · Etapas da associação 802.11",
+      "https://documentation.meraki.com/Wireless/Design_and_Configure/Architecture_and_Best_Practices/802.11_Association_Process_Explained"
+    ],
+    [
+      "Cisco · Vários BSSIDs em um ponto de acesso",
+      "https://www.cisco.com/c/en/us/td/docs/routers/access/wireless/software/guide/ServiceSetID.pdf#page=8"
+    ],
+    [
+      "Cisco Meraki · VLANs em pontos de acesso no modo ponte",
+      "https://documentation.meraki.com/Wireless/Design_and_Configure/Configuration_Guides/Client_Addressing_and_Bridging/VLAN_Tagging_on_MR_Access_Points"
+    ],
+    [
+      "Cisco Meraki · Planejamento de canais e contenção",
+      "https://documentation.meraki.com/Wireless/Design_and_Configure/Architecture_and_Best_Practices/Channel_Planning_Best_Practices"
+    ],
+    [
+      "Python · Dicionários e consulta por chave",
+      "https://docs.python.org/3/library/stdtypes.html"
+    ],
+    [
+      "Python · Editor IDLE e execução de módulos",
+      "https://docs.python.org/3/library/idle.html"
+    ]
+  ]
+}

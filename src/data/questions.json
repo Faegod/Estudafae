@@ -1330,5 +1330,1337 @@
       "why": "Id filtra o identificador, enquanto MaxEvents limita a quantidade. Para atribuir o evento ao Kernel-Power, confira também o provedor, pois IDs podem se repetir entre fontes.",
       "topic": "Eventos do Windows"
     }
+  ],
+  "07": [
+    {
+      "q": "Um pedido segue por TCP, IPv4 e Ethernet. Em qual ordem as unidades são formadas no envio?",
+      "a": [
+        "Mensagem → segmento → pacote → quadro",
+        "Mensagem → pacote → segmento → quadro",
+        "Quadro → pacote → segmento → mensagem",
+        "Segmento → mensagem → quadro → pacote"
+      ],
+      "why": "O transporte recebe bytes da aplicação. O IP envolve o segmento e o enlace acomoda o pacote no quadro.",
+      "topic": "Encapsulamento"
+    },
+    {
+      "q": "Uma etiqueta no diagrama deve identificar a carga de um pacote IPv4 inteiro cujo campo Protocolo indica TCP. Que unidade está ali?",
+      "a": [
+        "Segmento TCP",
+        "Quadro Ethernet",
+        "Mensagem HTTP sem cabeçalhos de transporte",
+        "Datagrama UDP"
+      ],
+      "why": "O campo Protocolo orienta o destino a entregar os dados do pacote ao TCP. O cabeçalho TCP faz parte dessa carga.",
+      "topic": "Encapsulamento"
+    },
+    {
+      "q": "Um relatório informa que a aplicação escreveu três mensagens no fluxo TCP. Quantos segmentos transportaram os dados?",
+      "a": [
+        "A contagem não decorre dessas escritas",
+        "Um segmento por escrita da aplicação",
+        "Um único segmento com as três mensagens",
+        "Dois segmentos por mensagem transmitida"
+      ],
+      "why": "O TCP preserva a ordem dos bytes. A segmentação pode juntar escritas ou dividir uma delas entre vários segmentos.",
+      "topic": "Encapsulamento"
+    },
+    {
+      "q": "Na recepção pelo servidor, o que ocorre logo depois de remover o cabeçalho IPv4 de um pacote TCP sem fragmentação?",
+      "a": [
+        "O TCP interpreta o cabeçalho do segmento",
+        "A camada Ethernet interpreta o MAC de destino",
+        "A aplicação lê os primeiros bytes do cabeçalho TCP",
+        "O IP acrescenta um novo cabeçalho de enlace"
+      ],
+      "why": "A entrega local segue do IP para o transporte. O processamento do quadro de entrada já ocorreu.",
+      "topic": "Encapsulamento"
+    },
+    {
+      "q": "Dois serviços no mesmo servidor usam TCP e compartilham um endereço IP. Que campo indica a qual porta local o segmento se dirige?",
+      "a": [
+        "Porta TCP de destino",
+        "Endereço MAC de destino",
+        "Campo Protocolo do IPv4",
+        "Porta TCP de origem"
+      ],
+      "why": "O endereço IP identifica o destino na rede. A porta de destino distingue os pontos de entrega dentro do mesmo protocolo de transporte.",
+      "topic": "Encapsulamento"
+    },
+    {
+      "q": "Em uma ilustração, um quadro sai da placa de rede e atravessa uma fibra óptica. Qual etapa pertence ao meio físico?",
+      "a": [
+        "Representar os bits por sinais de luz",
+        "Formar o cabeçalho IPv4 do pacote",
+        "Selecionar a porta de destino no TCP",
+        "Acrescentar o FCS ao fim do quadro"
+      ],
+      "why": "A transmissão física converte a informação em sinais adequados ao meio. A estrutura do quadro pertence ao enlace.",
+      "topic": "Encapsulamento"
+    },
+    {
+      "q": "Uma estação envia um pedido a outro segmento IP por um roteador. Em Ethernet, qual endereço MAC ela usa como destino do primeiro quadro?",
+      "a": [
+        "O da interface local do roteador",
+        "O da interface remota do roteador",
+        "O da placa do servidor final",
+        "O da própria estação de origem"
+      ],
+      "why": "O quadro precisa chegar ao próximo salto no enlace local. O servidor permanece identificado no endereço IP de destino.",
+      "topic": "Percurso entre redes"
+    },
+    {
+      "q": "Qual par de campos conserva seus valores ao passar por um roteador comum entre redes Ethernet, sem tradução de endereços nem túneis?",
+      "a": [
+        "IPs de origem e de destino",
+        "MACs de origem e de destino",
+        "MAC de origem e IP de destino",
+        "IP de origem e MAC de destino"
+      ],
+      "why": "O roteador retira o quadro recebido e forma outro para o próximo enlace. O par IP continua identificando as pontas da comunicação.",
+      "topic": "Percurso entre redes"
+    },
+    {
+      "q": "Um pacote vai de um computador ao servidor por dois roteadores em série. Cada trecho usa Ethernet. Sem perdas ou fragmentação, quantos quadros sucessivos levam esses dados?",
+      "a": [
+        "3",
+        "1",
+        "2",
+        "4"
+      ],
+      "why": "Há três enlaces entre as quatro máquinas. Cada roteador encaminha o pacote em um novo quadro.",
+      "topic": "Percurso entre redes"
+    },
+    {
+      "q": "Uma aplicação envia o mesmo pedido primeiro por cabo e depois por Wi-Fi, mantendo TCP e IPv4. O que muda necessariamente no modelo de camadas?",
+      "a": [
+        "Formato do quadro e sinal no meio",
+        "Formato da mensagem e nome do serviço",
+        "Protocolo IP e tamanho de seus endereços",
+        "Transporte e ordem dos bytes da mensagem"
+      ],
+      "why": "Ethernet e Wi-Fi têm regras próprias de enlace e transmissão. Uma mesma pilha IP e TCP pode operar sobre ambos.",
+      "topic": "Percurso entre redes"
+    },
+    {
+      "q": "Uma aplicação oferece 600 bytes para um segmento TCP. IPv4 e TCP têm 20 bytes de cabeçalho cada. Qual é o tamanho do pacote IP?",
+      "a": [
+        "640 bytes",
+        "620 bytes",
+        "654 bytes",
+        "658 bytes"
+      ],
+      "why": "O segmento soma 620 bytes e recebe mais 20 de IPv4. Cabeçalho Ethernet e FCS ficam fora do pacote.",
+      "topic": "Tamanhos e MTU"
+    },
+    {
+      "q": "Um datagrama UDP leva 100 bytes úteis. Com 8 de UDP, 20 de IPv4, 14 de Ethernet e 4 de FCS, qual o tamanho do quadro sem tag?",
+      "a": [
+        "146 bytes",
+        "128 bytes",
+        "142 bytes",
+        "158 bytes"
+      ],
+      "why": "A soma é 100 + 8 + 20 + 14 + 4. A carga do enlace já supera o mínimo de 46 bytes.",
+      "topic": "Tamanhos e MTU"
+    },
+    {
+      "q": "Em Ethernet com MTU de 1.500 bytes, quanto cabe de dados de aplicação em um único pacote IPv4 com TCP, ambos sem opções e sem fragmentação?",
+      "a": [
+        "1.460 bytes",
+        "1.500 bytes",
+        "1.480 bytes",
+        "1.442 bytes"
+      ],
+      "why": "Dos 1.500 bytes disponíveis para o pacote, descontam-se 20 do IPv4 e 20 do TCP. Os campos Ethernet ficam fora da MTU.",
+      "topic": "Tamanhos e MTU"
+    },
+    {
+      "q": "Um quadro Ethernet II sem tag leva um pacote IP de 32 bytes. Quantos bytes de preenchimento são necessários para atingir o mínimo de 46 bytes no campo de dados?",
+      "a": [
+        "14 bytes",
+        "0 byte",
+        "18 bytes",
+        "32 bytes"
+      ],
+      "why": "A carga do enlace precisa de 46 − 32 = 14 bytes adicionais. Cabeçalho e FCS são contabilizados separadamente.",
+      "topic": "Tamanhos e MTU"
+    },
+    {
+      "q": "Um quadro sem tag tem 64 bytes, incluindo 14 de cabeçalho e 4 de FCS. O IPv4 declara tamanho total de 40 bytes. Como interpretar os 6 bytes restantes?",
+      "a": [
+        "Preenchimento do enlace",
+        "Dados extras da aplicação",
+        "Opções adicionais de IPv4",
+        "Segundo cabeçalho de transporte"
+      ],
+      "why": "Restam 46 bytes no campo de dados Ethernet. O comprimento IP inclui o próprio cabeçalho e permite separar os 40 bytes do pacote do preenchimento.",
+      "topic": "Tamanhos e MTU"
+    },
+    {
+      "q": "A MTU cai de 1.500 para 1.400 bytes. Um pacote IP de 1.450 bytes deve passar inteiro, sem fragmentação. Qual a redução mínima no tamanho do pacote?",
+      "a": [
+        "50 bytes",
+        "68 bytes",
+        "100 bytes",
+        "10 bytes"
+      ],
+      "why": "O pacote excede a nova MTU em 1.450 − 1.400 = 50 bytes. A diferença entre as duas MTUs não mede o excesso desse pacote.",
+      "topic": "Tamanhos e MTU"
+    },
+    {
+      "q": "Qual é o tempo para serializar só os 1.000 bytes de um quadro em um enlace de 100 Mbit/s, sem preâmbulo ou intervalo?",
+      "a": [
+        "80 µs",
+        "10 µs",
+        "8 µs",
+        "800 µs"
+      ],
+      "why": "São 8.000 bits divididos por 100 milhões de bits por segundo, ou 0,000080 s. Cada byte tem oito bits.",
+      "topic": "Tempo e validação"
+    },
+    {
+      "q": "Um modelo troca 100 por 200 Mbit/s e mantém o quadro. Que previsão sobre o tempo é válida?",
+      "a": [
+        "A serialização cai à metade",
+        "A viagem completa cai à metade",
+        "A propagação cai à metade",
+        "A espera nas filas cai à metade"
+      ],
+      "why": "O tempo de serialização é o tamanho em bits dividido pela taxa. Propagação, filas e processamento dependem de outros fatores.",
+      "topic": "Tempo e validação"
+    },
+    {
+      "q": "Um receptor encontra divergência entre o FCS recebido e o calculado. Qual interpretação é mais direta?",
+      "a": [
+        "Há indício de erro no quadro recebido",
+        "O endereço IP pertence a outra rede",
+        "A aplicação recusou o pedido recebido",
+        "O transporte já recuperou os dados"
+      ],
+      "why": "O FCS é uma verificação do quadro no enlace. A divergência indica falha de integridade antes da entrega normal às camadas superiores.",
+      "topic": "Tempo e validação"
+    },
+    {
+      "q": "O registro de um laboratório mostra um quadro com FCS válido na chegada ao roteador. O que esse dado, isoladamente, sustenta?",
+      "a": [
+        "A verificação passou naquele enlace",
+        "O servidor já processou a requisição",
+        "A resposta já chegou ao remetente",
+        "O próximo enlace usa a mesma MTU"
+      ],
+      "why": "O FCS tem alcance local e detecção limitada. O encaminhamento e a resposta precisam de evidências próprias.",
+      "topic": "Tempo e validação"
+    }
+  ],
+  "08": [
+    {
+      "q": "Um switch recebe pela porta 3 um quadro de A para B na VLAN 10. Que associação ele aprende diretamente com esse quadro?",
+      "a": [
+        "A na porta 3 da VLAN 10",
+        "B na porta 3 da VLAN 10",
+        "A na porta de saída para B",
+        "B na porta de saída para A"
+      ],
+      "why": "A origem identifica quem enviou o quadro. A porta de entrada informa por onde o switch pode alcançar essa origem na VLAN.",
+      "topic": "Aprendizagem do switch"
+    },
+    {
+      "q": "Na VLAN 20 há quatro portas ativas de acesso. Um quadro unicast chega pela porta 1, e o destino consta na porta 4. Quais portas recebem a cópia de saída?",
+      "a": [
+        "Apenas 4",
+        "2, 3 e 4",
+        "1 e 4",
+        "Apenas 1"
+      ],
+      "why": "Com destino conhecido em outra porta elegível, o switch faz encaminhamento seletivo. A inundação seria necessária para um destino desconhecido no modelo.",
+      "topic": "Aprendizagem do switch"
+    },
+    {
+      "q": "A e B ficam atrás da mesma porta 2 de um switch. A entrada de B está atualizada. O que o switch faz ao receber pela porta 2 um quadro de A para B?",
+      "a": [
+        "Filtra o quadro sem reenviá-lo",
+        "Devolve o quadro pela porta 2",
+        "Inunda as outras portas da VLAN",
+        "Move B para outra porta livre"
+      ],
+      "why": "A saída conhecida coincide com a entrada. Uma nova cópia do switch não ajuda o segmento que já recebeu o quadro.",
+      "topic": "Aprendizagem do switch"
+    },
+    {
+      "q": "A tabela está vazia. A envia a B e B responde imediatamente a A, em portas distintas da mesma VLAN. Como o switch trata a resposta?",
+      "a": [
+        "Encaminha só para a porta de A",
+        "Inunda a VLAN por desconhecer A",
+        "Devolve a resposta pela porta de B",
+        "Espera outro quadro para aprender A"
+      ],
+      "why": "O primeiro quadro ensinou a localização de A, embora B fosse desconhecido. A resposta já encontra uma saída específica.",
+      "topic": "Aprendizagem do switch"
+    },
+    {
+      "q": "Um notebook muda de mesa na mesma VLAN. A entrada dinâmica ainda aponta para a porta 2. Que evento permite ao switch atualizar a associação para a porta 5?",
+      "a": [
+        "Receber na 5 um quadro originado pelo notebook",
+        "Receber na 5 um quadro destinado ao notebook",
+        "Enviar pela 5 uma cópia de uma difusão local",
+        "Receber na 2 uma consulta destinada ao notebook"
+      ],
+      "why": "O reaprendizado acompanha o MAC de origem observado na nova porta. Uma cópia de saída não demonstra onde está o destino.",
+      "topic": "Aprendizagem do switch"
+    },
+    {
+      "q": "Depois de um período de silêncio, a entrada dinâmica da impressora expira. O que se espera do próximo unicast enviado a ela na VLAN?",
+      "a": [
+        "Inundação pelas demais portas elegíveis",
+        "Envio exclusivo pela antiga porta aprendida",
+        "Conversão do destino em endereço de difusão",
+        "Bloqueio até a impressora renovar o endereço IP"
+      ],
+      "why": "A expiração retira a associação. O quadro continua endereçado à impressora, mas falta a informação para escolher uma saída única.",
+      "topic": "Aprendizagem do switch"
+    },
+    {
+      "q": "Um switch tem portas 1, 2 e 3 na VLAN 10 e 4 e 5 na VLAN 20. Todas ativas. Onde sai uma difusão que entrou pela porta 2?",
+      "a": [
+        "1 e 3",
+        "1, 3, 4 e 5",
+        "1, 2 e 3",
+        "4 e 5"
+      ],
+      "why": "A difusão alcança as demais portas elegíveis da VLAN de entrada. As portas 4 e 5 pertencem a outro domínio.",
+      "topic": "Domínio de difusão"
+    },
+    {
+      "q": "Na planta, a VLAN 30 atravessa dois switches conectados. A VLAN 40 existe apenas no segundo. Não há outras VLANs. Quantos domínios de difusão existem?",
+      "a": [
+        "2",
+        "1",
+        "3",
+        "4"
+      ],
+      "why": "A VLAN 30 forma um único domínio nos dois equipamentos. A VLAN 40 forma o outro. Contar aparições por equipamento duplicaria o primeiro.",
+      "topic": "Domínio de difusão"
+    },
+    {
+      "q": "Uma VLAN contém 8 portas de acesso, uma desativada e as demais encaminhando. Sem outras portas, quantas cópias gera uma difusão recebida em uma porta ativa?",
+      "a": [
+        "6",
+        "7",
+        "8",
+        "5"
+      ],
+      "why": "Das oito portas, excluem-se a desativada e a de entrada. Restam seis saídas elegíveis.",
+      "topic": "Domínio de difusão"
+    },
+    {
+      "q": "Um mesmo MAC consta na porta 4 da VLAN 10. Na VLAN 20 a tabela está vazia. O que ocorre com um unicast para esse MAC recebido na VLAN 20?",
+      "a": [
+        "Inundação limitada à VLAN 20",
+        "Saída direta na porta 4 da VLAN 10",
+        "Difusão conjunta nas VLANs 10 e 20",
+        "Descarte por repetição de endereço MAC"
+      ],
+      "why": "Na tabela por VLAN, o contexto do aprendizado faz parte da busca. A entrada da VLAN 10 não fornece uma saída na VLAN 20.",
+      "topic": "Domínio de difusão"
+    },
+    {
+      "q": "Duas capturas mostram várias cópias do mesmo quadro em portas diferentes. Como separar difusão de inundação de unicast desconhecido?",
+      "a": [
+        "Conferir o MAC de destino do quadro",
+        "Contar as portas que receberam cópia",
+        "Comparar o tamanho das cópias",
+        "Identificar o MAC de origem aprendido"
+      ],
+      "why": "A difusão Ethernet usa FF:FF:FF:FF:FF:FF. O unicast inundado conserva o endereço individual do destinatário.",
+      "topic": "Domínio de difusão"
+    },
+    {
+      "q": "Duas salas compartilham um switch. A equipe quer separar suas difusões Ethernet sem instalar outro equipamento. Qual proposta atende ao objetivo no modelo?",
+      "a": [
+        "Atribuir uma VLAN a cada sala",
+        "Mudar o número das portas usadas",
+        "Reduzir o tempo de retenção da tabela",
+        "Trocar os cabos por outros mais rápidos"
+      ],
+      "why": "A VLAN limita o conjunto de saídas de cada difusão. Velocidade, numeração e expiração não criam essa fronteira lógica.",
+      "topic": "Domínio de difusão"
+    },
+    {
+      "q": "O cliente vê o nome da rede na lista, mas o registro indica que ainda não houve associação. O que já foi demonstrado?",
+      "a": [
+        "Descoberta da rede anunciada",
+        "Conclusão da troca de chaves",
+        "Entrega de dados pela ponte",
+        "Recebimento da configuração IP"
+      ],
+      "why": "Ver o nome da rede indica descoberta. A associação ao ponto de acesso e as etapas seguintes ainda exigem confirmação.",
+      "topic": "Associação Wi-Fi"
+    },
+    {
+      "q": "Dois pontos do escritório anunciam o mesmo SSID. Que identificador permite distinguir a célula à qual o portátil se associou?",
+      "a": [
+        "BSSID",
+        "SSID",
+        "Prefixo IP do setor",
+        "Número da VLAN"
+      ],
+      "why": "O SSID pode se repetir entre pontos de acesso. O BSSID identifica o conjunto básico de serviço observado na associação.",
+      "topic": "Associação Wi-Fi"
+    },
+    {
+      "q": "No fluxo WPA2-Pessoal estudado, o registro mostra associação concluída e falha na troca de chaves. Onde concentrar a análise primeiro?",
+      "a": [
+        "Na etapa de proteção do enlace Wi-Fi",
+        "Na seleção da rota para o servidor",
+        "Na tradução do nome da aplicação",
+        "No formato da resposta do servidor"
+      ],
+      "why": "A associação precede a conclusão da troca de chaves nesse fluxo. A comunicação protegida de dados ainda não ficou estabelecida.",
+      "topic": "Associação Wi-Fi"
+    },
+    {
+      "q": "Um notebook e uma impressora estão na mesma VLAN, um no Wi-Fi e a outra no cabo. Qual papel do ponto de acesso em modo ponte permite essa comunicação?",
+      "a": [
+        "Interligar os dois meios no enlace",
+        "Criar uma rota IP para cada quadro",
+        "Escolher o serviço pela porta TCP",
+        "Responder em nome da impressora"
+      ],
+      "why": "A ponte transfere o tráfego entre formatos de enlace mantendo o domínio lógico, respeitadas as políticas da rede.",
+      "topic": "Associação Wi-Fi"
+    },
+    {
+      "q": "Um switch aprende diversos MACs pela porta do ponto de acesso em modo ponte. Qual explicação é compatível com a planta?",
+      "a": [
+        "Vários clientes usam a mesma ligação do AP",
+        "Cada MAC aprendido representa uma VLAN nova",
+        "A porta de entrada muda a cada quadro",
+        "O AP é o único emissor lógico da porta"
+      ],
+      "why": "O tráfego dos clientes chega pelo mesmo caminho físico. O switch pode associar várias origens à mesma porta.",
+      "topic": "Associação Wi-Fi"
+    },
+    {
+      "q": "Dois grupos em VLANs distintas usam o mesmo canal Wi-Fi e estão ao alcance um do outro. Que recurso ainda podem disputar?",
+      "a": [
+        "Tempo de uso do canal",
+        "Uma mesma tabela lógica de MACs",
+        "Uma única porta TCP de origem",
+        "Um domínio comum de difusão Ethernet"
+      ],
+      "why": "A separação em VLANs é lógica. Transmissões que compartilham o meio de rádio podem competir pelo tempo disponível.",
+      "topic": "Meio compartilhado"
+    },
+    {
+      "q": "Num modelo ideal, quatro estações ativas dividem igualmente 120 ms de tempo de rádio útil. Quanto cabe a cada uma?",
+      "a": [
+        "30 ms",
+        "40 ms",
+        "60 ms",
+        "120 ms"
+      ],
+      "why": "A divisão igual dá 120 ÷ 4 = 30 ms. Em uma rede real a contenção e as retransmissões podem tornar as parcelas diferentes.",
+      "topic": "Meio compartilhado"
+    },
+    {
+      "q": "Uma loja relata lentidão apenas no Wi-Fi em horários de pico. Qual comparação ajuda a distinguir disputa de rádio de lentidão do serviço comum?",
+      "a": [
+        "Mesmo serviço por cabo e Wi-Fi no mesmo horário",
+        "Serviços distintos em dias com demandas diferentes",
+        "Duas telas com o mesmo nome de rede visível",
+        "Dois MACs de clientes em portas de acesso distintas"
+      ],
+      "why": "Manter serviço e horário reduz variáveis. Se o cabo ficar rápido e o Wi-Fi lento, vale investigar o trecho sem fio e conferir a ocupação do canal.",
+      "topic": "Meio compartilhado"
+    }
+  ],
+  "09": [
+    {
+      "q": "Em 192.0.2.80/27, quantos bits do endereço ficam fora do prefixo?",
+      "a": [
+        "5",
+        "27",
+        "3",
+        "8"
+      ],
+      "why": "O IPv4 tem 32 bits e 27 estão fixos no prefixo. Restam 5 para distinguir posições no bloco.",
+      "topic": "Prefixos IPv4"
+    },
+    {
+      "q": "A equipe registra 255.255.255.192 como máscara. Qual prefixo CIDR expressa a mesma fronteira?",
+      "a": [
+        "/26",
+        "/24",
+        "/25",
+        "/27"
+      ],
+      "why": "Há 24 bits iguais a um nos três primeiros octetos. O último começa com dois bits iguais a um, pois 192 em binário é 11000000.",
+      "topic": "Prefixos IPv4"
+    },
+    {
+      "q": "Um setor recebeu 192.0.2.157/26. Qual é o endereço de rede?",
+      "a": [
+        "192.0.2.128",
+        "192.0.2.0",
+        "192.0.2.144",
+        "192.0.2.192"
+      ],
+      "why": "O passo é 64. O valor 157 está no intervalo de 128 a 191. Zerar os seis bits de host resulta em 128.",
+      "topic": "Prefixos IPv4"
+    },
+    {
+      "q": "Qual é a difusão dirigida da sub-rede IPv4 convencional 192.0.2.96/27?",
+      "a": [
+        "192.0.2.127",
+        "192.0.2.126",
+        "192.0.2.128",
+        "192.0.2.255"
+      ],
+      "why": "Há 32 posições de 96 a 127. A última tem todos os bits de host iguais a um.",
+      "topic": "Prefixos IPv4"
+    },
+    {
+      "q": "Em 192.0.2.64/28, qual faixa inteira pode ser atribuída a interfaces numa LAN convencional, antes de reservas administrativas?",
+      "a": [
+        "192.0.2.65 a 192.0.2.78",
+        "192.0.2.64 a 192.0.2.79",
+        "192.0.2.65 a 192.0.2.79",
+        "192.0.2.65 a 192.0.2.94"
+      ],
+      "why": "O /28 contém 16 posições. A primeira identifica a rede e a última é a difusão, deixando 14 endereços.",
+      "topic": "Prefixos IPv4"
+    },
+    {
+      "q": "Duas impressoras usam 192.0.2.63 e 192.0.2.64 com /25. Como classificá-las nessa LAN?",
+      "a": [
+        "Dois endereços de host no mesmo bloco",
+        "Difusão de uma rede e base da seguinte",
+        "Dois hosts em blocos vizinhos",
+        "Endereços de rede de dois setores"
+      ],
+      "why": "O /25 cobre de 0 a 127 no primeiro bloco. A fronteira entre 63 e 64 apareceria com /26.",
+      "topic": "Prefixos IPv4"
+    },
+    {
+      "q": "Uma instituição divide um /24 inteiro em blocos /27 sem sobreposição. Quantos blocos desse tamanho obtém?",
+      "a": [
+        "8",
+        "3",
+        "5",
+        "32"
+      ],
+      "why": "Três bits passam a distinguir sub-redes. São 2³ = 8 escolhas de prefixo, cada uma com 32 posições.",
+      "topic": "Prefixos IPv4"
+    },
+    {
+      "q": "Um setor precisa de 30 computadores e uma interface de gateway, sem outras reservas. Qual a menor LAN IPv4 convencional suficiente?",
+      "a": [
+        "/26",
+        "/27",
+        "/28",
+        "/25"
+      ],
+      "why": "São 31 interfaces. Um /27 oferece 30 posições úteis e um /26 oferece 62. O /25 também comporta o grupo, mas ocupa mais espaço.",
+      "topic": "Dimensionamento"
+    },
+    {
+      "q": "Há 50 interfaces no setor A e 20 no B, contando os gateways. Qual plano usa blocos mínimos, alinhados e sem sobreposição dentro de 192.0.2.0/24?",
+      "a": [
+        "A em .0/26 e B em .64/27",
+        "A em .0/26 e B em .32/27",
+        "A em .0/27 e B em .32/27",
+        "A em .0/25 e B em .128/26"
+      ],
+      "why": "Os menores blocos que comportam 50 e 20 interfaces oferecem 62 e 30 posições úteis, respectivamente. O primeiro vai de .0 a .63 e o segundo pode começar em .64.",
+      "topic": "Dimensionamento"
+    },
+    {
+      "q": "Um projeto reserva 192.0.2.128/26. Qual bloco /27 está totalmente contido na reserva?",
+      "a": [
+        "192.0.2.160/27",
+        "192.0.2.96/27",
+        "192.0.2.192/27",
+        "192.0.2.224/27"
+      ],
+      "why": "A reserva termina em .191. O bloco .160/27 ocupa de .160 a .191 e criaria sobreposição se atribuído a outro setor sem liberar esse intervalo.",
+      "topic": "Dimensionamento"
+    },
+    {
+      "q": "Foi proposto 192.0.2.80 como início de um bloco /27. O que se deve corrigir no registro?",
+      "a": [
+        "O início do bloco que contém .80 é .64",
+        "O início do bloco que contém .80 é .79",
+        "O fim do bloco que contém .80 é .111",
+        "O fim do bloco que contém .80 é .96"
+      ],
+      "why": "Um /27 começa em múltiplos de 32 no último octeto. O endereço .80 pertence ao intervalo de .64 a .95.",
+      "topic": "Dimensionamento"
+    },
+    {
+      "q": "Uma LAN /28 foi dimensionada para dez terminais e uma interface de gateway. Sem outras reservas, quantos terminais adicionais cabem?",
+      "a": [
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "why": "Há 16 posições, das quais 14 são úteis. Subtrair 11 interfaces já previstas deixa 3 livres.",
+      "topic": "Dimensionamento"
+    },
+    {
+      "q": "Num enlace ponto a ponto compatível com /31, quais endereços de 192.0.2.10/31 podem identificar as duas pontas?",
+      "a": [
+        ".10 e .11",
+        "Apenas .10",
+        "Apenas .11",
+        "Nenhum dos dois"
+      ],
+      "why": "Nesse tipo de enlace, as duas posições representam os pares. A regra usual de subtrair rede e difusão não se aplica.",
+      "topic": "Casos especiais IPv4"
+    },
+    {
+      "q": "O inventário usa 192.0.2.43/32 para descrever um destino. Quantos endereços pertencem ao conjunto?",
+      "a": [
+        "1",
+        "0",
+        "2",
+        "32"
+      ],
+      "why": "Todos os bits estão fixos. Há 2⁰ = 1 combinação e o prefixo representa um endereço individual.",
+      "topic": "Casos especiais IPv4"
+    },
+    {
+      "q": "Qual é a forma abreviada de 2001:0db8:0000:0000:0000:0000:0000:00a0, usando a maior compressão?",
+      "a": [
+        "2001:db8::a0",
+        "2001:db8::a",
+        "2001:db8:a0::",
+        "2001:db8:0:a0"
+      ],
+      "why": "Removem-se os zeros à esquerda de cada grupo e comprime-se a sequência de grupos nulos. O zero final de a0 tem valor posicional.",
+      "topic": "Representação IPv6"
+    },
+    {
+      "q": "Por que 2001:db8::1::42 não é uma escrita IPv6 válida?",
+      "a": [
+        "A expansão de duas lacunas seria ambígua",
+        "O grupo db8 deveria conter quatro dígitos",
+        "O grupo 42 não pode terminar o endereço",
+        "A compressão só pode começar no primeiro grupo"
+      ],
+      "why": "Uma ocorrência de dois-pontos duplos determina quantos grupos faltam para completar oito. Duas ocorrências deixam indefinida a divisão dos zeros.",
+      "topic": "Representação IPv6"
+    },
+    {
+      "q": "Em 2001:db8:12::8, quantos grupos de 16 bits são representados pela dupla de dois-pontos?",
+      "a": [
+        "4",
+        "3",
+        "5",
+        "6"
+      ],
+      "why": "O endereço completo tem oito grupos. Os quatro explícitos são 2001, db8, 12 e 8, portanto faltam quatro.",
+      "topic": "Representação IPv6"
+    },
+    {
+      "q": "Um campus recebe um prefixo IPv6 /56 e atribui um /64 por setor. Quantos setores cabem, sem reservas?",
+      "a": [
+        "256",
+        "8",
+        "64",
+        "254"
+      ],
+      "why": "A diferença entre os prefixos oferece oito bits de seleção. São 2⁸ possibilidades de sub-rede, sem descontar duas delas.",
+      "topic": "Planejamento IPv6"
+    },
+    {
+      "q": "Qual /64 pertence à delegação 2001:db8:12:3400::/56?",
+      "a": [
+        "2001:db8:12:34ab::/64",
+        "2001:db8:12:3500::/64",
+        "2001:db8:12:3a40::/64",
+        "2001:db8:13:3400::/64"
+      ],
+      "why": "Os três primeiros grupos somam 48 bits. Os oito seguintes fixam o início 34 do quarto grupo, deixando o intervalo 3400 a 34ff.",
+      "topic": "Planejamento IPv6"
+    },
+    {
+      "q": "Um plano IPv6 marca o último endereço de cada /64 como broadcast. Como revisar a justificativa?",
+      "a": [
+        "Remover a justificativa de broadcast em IPv6",
+        "Aplicar essa reserva aos dois últimos endereços",
+        "Reservar o primeiro endereço como broadcast",
+        "Manter a regra de broadcast apenas para /64"
+      ],
+      "why": "IPv6 não define broadcast. Emprega multicast para a entrega a grupos. Ainda podem existir outras reservas por política ou protocolo.",
+      "topic": "Planejamento IPv6"
+    }
+  ],
+  "10": [
+    {
+      "q": "Um computador envia um pacote de 192.0.2.8 para 198.51.100.40. Em uma tabela simples baseada em destino, que valor é comparado aos prefixos?",
+      "a": [
+        "198.51.100.40",
+        "192.0.2.8",
+        "O endereço MAC do gateway",
+        "A porta de destino do serviço"
+      ],
+      "why": "A decisão da tabela usa o endereço IP de destino. O próximo salto é um dos resultados dessa decisão.",
+      "topic": "Consulta de rotas"
+    },
+    {
+      "q": "Para 198.51.100.75, há 198.51.100.0/24 via A, 198.51.100.64/26 via B e 0.0.0.0/0 via C. Qual saída vence?",
+      "a": [
+        "B",
+        "A",
+        "C",
+        "Empate entre A e B"
+      ],
+      "why": "O /26 cobre de .64 a .127. Ele coincide com o destino e fixa mais bits do que /24 e /0.",
+      "topic": "Consulta de rotas"
+    },
+    {
+      "q": "A tabela contém 192.0.2.0/24 via A e 192.0.2.128/25 via B. Por onde segue um pacote para 192.0.2.127?",
+      "a": [
+        "A",
+        "B",
+        "A e B empatam",
+        "Falta uma rota aplicável"
+      ],
+      "why": "O /25 começa em .128, portanto não participa da escolha. O /24 abrange .127 e fornece a saída.",
+      "topic": "Consulta de rotas"
+    },
+    {
+      "q": "Qual rota atende 203.0.113.10 se as únicas instaladas são 198.51.100.0/24, 192.0.2.0/24 e 0.0.0.0/0?",
+      "a": [
+        "0.0.0.0/0",
+        "192.0.2.0/24",
+        "198.51.100.0/24",
+        "Nenhuma delas"
+      ],
+      "why": "A rota padrão IPv4 fixa zero bits. Ela coincide com qualquer destino IPv4 e vence quando as mais específicas não se aplicam.",
+      "topic": "Consulta de rotas"
+    },
+    {
+      "q": "Qual destino terá caminho diferente dos demais se a tabela enviar 198.51.100.0/24 por A e 198.51.100.19/32 por B?",
+      "a": [
+        "198.51.100.19",
+        "198.51.100.18",
+        "198.51.100.20",
+        "198.51.100.32"
+      ],
+      "why": "Um /32 é uma correspondência exata. Só o endereço .19 usa a exceção, enquanto os vizinhos seguem o /24.",
+      "topic": "Consulta de rotas"
+    },
+    {
+      "q": "Um roteador dispõe de 2001:db8:20::/48 via X, 2001:db8:20:4::/64 via Y e ::/0 via Z. Para 2001:db8:20:4::b, qual é a escolha?",
+      "a": [
+        "Y",
+        "X",
+        "Z",
+        "Empate entre X e Y"
+      ],
+      "why": "Os quatro primeiros grupos coincidem com o /64, que é mais específico que /48 e que a rota padrão IPv6.",
+      "topic": "Consulta de rotas"
+    },
+    {
+      "q": "Uma tabela exibe primeiro a rota padrão e depois uma rota específica válida para o destino. O que acontece se invertermos as linhas no relatório?",
+      "a": [
+        "A escolha pelo prefixo mais longo permanece",
+        "A rota padrão passa a ser a preferida",
+        "A rota que aparecer por último sempre vence",
+        "A inversão cria um empate de métricas"
+      ],
+      "why": "A ordem visual das linhas não define a especificidade. O que importa é a quantidade de bits coincidentes exigida pelo prefixo.",
+      "topic": "Consulta de rotas"
+    },
+    {
+      "q": "Para um destino que coincide com duas rotas ativas comparáveis, existe /24 com métrica 5 e /27 com métrica 90. Qual ganha no modelo da aula?",
+      "a": [
+        "/27 por maior especificidade",
+        "/24 por menor métrica",
+        "/24 por cobrir mais endereços",
+        "Empate por usarem prefixos diferentes"
+      ],
+      "why": "O /27 restringe mais bits. A métrica do modelo desempata alternativas para o mesmo prefixo.",
+      "topic": "Métrica e desempate"
+    },
+    {
+      "q": "Duas rotas ativas para o mesmo /24 têm métricas comparáveis 15 por A e 8 por B. Qual decisão segue a regra de menor custo?",
+      "a": [
+        "Usar B",
+        "Usar A",
+        "Recorrer à rota padrão",
+        "Descartar por ambiguidade"
+      ],
+      "why": "A especificidade é idêntica. O menor valor da métrica comparável é 8, associado a B.",
+      "topic": "Métrica e desempate"
+    },
+    {
+      "q": "Duas saídas ativas têm o mesmo prefixo e a mesma métrica. O relatório omite as demais políticas. O que é possível concluir?",
+      "a": [
+        "Faltam dados para prever uma saída única",
+        "A primeira linha do relatório será escolhida",
+        "O gateway de IP numericamente menor vence",
+        "O pacote precisa seguir pela rota padrão"
+      ],
+      "why": "As duas regras usadas no exercício empataram. Seria preciso conhecer o tratamento adicional do equipamento para prever um caminho único.",
+      "topic": "Métrica e desempate"
+    },
+    {
+      "q": "Uma estação 192.0.2.10/24 dispõe apenas da rede diretamente conectada e da rota padrão por 192.0.2.1. Quem é o próximo salto para 192.0.2.27?",
+      "a": [
+        "O próprio destino 192.0.2.27",
+        "O gateway 192.0.2.1",
+        "A origem 192.0.2.10",
+        "A base da rede 192.0.2.0"
+      ],
+      "why": "A rota conectada /24 cobre o destino. A estação entrega o quadro diretamente ao vizinho nesse enlace.",
+      "topic": "Próximo salto"
+    },
+    {
+      "q": "Para 203.0.113.8, uma estação Ethernet selecionou a rota via 192.0.2.1. Sem entrada em cache, para qual IP ela precisa resolver um MAC por ARP?",
+      "a": [
+        "192.0.2.1",
+        "203.0.113.8",
+        "203.0.113.0",
+        "192.0.2.255"
+      ],
+      "why": "O IP final continua no pacote. O enlace precisa do MAC da interface vizinha do gateway que receberá o quadro.",
+      "topic": "Próximo salto"
+    },
+    {
+      "q": "Uma rota IPv6 indica um vizinho como próximo salto Ethernet. Qual mecanismo IPv6 permite descobrir o endereço de enlace desse vizinho?",
+      "a": [
+        "Descoberta de vizinhos (ND)",
+        "Resolução ARP do gateway",
+        "Comparação de métricas IPv4",
+        "Consulta à tabela MAC do switch"
+      ],
+      "why": "O ND inclui a resolução de endereço de enlace para vizinhos IPv6. O ARP é usado para IPv4 no cenário estudado.",
+      "topic": "Próximo salto"
+    },
+    {
+      "q": "A estação seleciona o gateway correto, mas não obtém o MAC dele em Ethernet e não há entrada estática. Em que etapa a entrega fica impedida?",
+      "a": [
+        "Formar o quadro unicast para o vizinho",
+        "Escolher o prefixo vencedor da tabela",
+        "Determinar o endereço IP final do pacote",
+        "Calcular o tamanho do cabeçalho IP"
+      ],
+      "why": "A decisão de rota já forneceu a saída. Ainda falta o endereço de enlace necessário para a entrega ao próximo salto.",
+      "topic": "Próximo salto"
+    },
+    {
+      "q": "Um técnico sugere 198.51.100.1 como gateway direto de uma estação 192.0.2.12/24 com apenas essa rede conectada. Sem exceções ou rotas auxiliares, qual problema aparece?",
+      "a": [
+        "O próximo salto proposto fica fora do enlace IP declarado",
+        "O gateway deveria repetir o IP exato da estação",
+        "O prefixo /24 já contém o endereço do gateway",
+        "O gateway precisa coincidir com o destino remoto"
+      ],
+      "why": "Para entrega direta no modelo, o vizinho precisa ser alcançável pela rede conectada. A faixa local é 192.0.2.0 a 192.0.2.255.",
+      "topic": "Próximo salto"
+    },
+    {
+      "q": "Uma estação possui só a rota conectada 192.0.2.0/24 e tenta alcançar 203.0.113.50 por IP. Onde ocorre a primeira falha?",
+      "a": [
+        "Na consulta à tabela local",
+        "Na resposta da aplicação remota",
+        "Na escolha da porta do switch remoto",
+        "Na resolução do nome do servidor"
+      ],
+      "why": "Não há prefixo correspondente nem rota padrão. O destino já é numérico e a estação não obtém uma saída para ele.",
+      "topic": "Falhas de encaminhamento"
+    },
+    {
+      "q": "No modelo de um decremento por roteador, um pacote IPv4 parte com TTL 7 e atravessa três roteadores e dois switches de enlace. Qual TTL chega ao destino?",
+      "a": [
+        "4",
+        "2",
+        "5",
+        "3"
+      ],
+      "why": "Cada roteador reduz o TTL em uma unidade. Os switches atuando apenas no enlace não fazem esse decremento, então restam 7 − 3 = 4.",
+      "topic": "Falhas de encaminhamento"
+    },
+    {
+      "q": "Um roteador recebe um pacote IPv4 destinado a outra rede com TTL 1. Qual é o efeito de tentar encaminhá-lo?",
+      "a": [
+        "O pacote expira nesse roteador",
+        "O pacote segue com TTL zero",
+        "O gateway restaura o TTL original",
+        "O destino recebe o pacote com TTL 1"
+      ],
+      "why": "O decremento esgota o limite e o roteador descarta o pacote. Isso limita a circulação em caminhos com laço.",
+      "topic": "Falhas de encaminhamento"
+    },
+    {
+      "q": "Há registro do pedido chegando ao servidor, mas a tabela do servidor não tem caminho para o IP do cliente. O que explica a falta de resposta no cliente?",
+      "a": [
+        "A resposta exige uma decisão de rota própria",
+        "A chegada instala uma rota inversa permanente",
+        "O pedido deveria conter o MAC remoto do cliente",
+        "O cliente precisa repetir a mesma porta de saída"
+      ],
+      "why": "A ida e a volta consultam tabelas distintas e podem usar caminhos diferentes. Entregar o pedido não assegura a volta.",
+      "topic": "Falhas de encaminhamento"
+    },
+    {
+      "q": "Um destino usava 203.0.113.64/26 por B. Essa rota foi retirada. Restam 203.0.113.0/24 por A e uma padrão por C. Que mudança prever para 203.0.113.90?",
+      "a": [
+        "Passa a sair por A",
+        "Passa a sair por C",
+        "Continua a sair por B",
+        "Fica sem saída aplicável"
+      ],
+      "why": "O destino ainda pertence ao /24. A retirada da rota mais específica revela a próxima correspondência mais longa, antes da padrão.",
+      "topic": "Falhas de encaminhamento"
+    }
+  ],
+  "11": [
+    {
+      "q": "Duas estações acessam simultaneamente a porta TCP 443 do mesmo servidor. Como o servidor distingue essas conexões?",
+      "a": [
+        "Pelos pares de IP e porta das duas pontas",
+        "Apenas pelo IP e pela porta do servidor",
+        "Apenas pelo número da porta do cliente",
+        "Pelo nome DNS usado para a página"
+      ],
+      "why": "Uma conexão TCP é identificada pelo par de extremos. Os clientes podem usar até a mesma porta de origem se os IPs de origem forem distintos.",
+      "topic": "Transporte e entrega"
+    },
+    {
+      "q": "Um registro contém SYN do cliente e SYN + ACK do servidor. Na abertura TCP usual sem perdas, que confirmação se espera em seguida?",
+      "a": [
+        "ACK do cliente",
+        "SYN do servidor",
+        "SYN + ACK do cliente",
+        "ACK do servidor"
+      ],
+      "why": "O servidor já confirmou a sequência inicial do cliente e anunciou a sua. Cabe ao cliente confirmar a sequência do servidor.",
+      "topic": "Transporte e entrega"
+    },
+    {
+      "q": "O SYN do cliente usa sequência 700. O receptor obtém os primeiros 50 bytes de dados em ordem. Sem outros dados ou encerramento, que ACK cumulativo deve emitir?",
+      "a": [
+        "751",
+        "750",
+        "701",
+        "752"
+      ],
+      "why": "O SYN ocupa uma posição. Os dados vão de 701 a 750 e a próxima posição esperada é 751.",
+      "topic": "Transporte e entrega"
+    },
+    {
+      "q": "O receptor TCP já confirmou até o byte 299 inclusive. Chegam os bytes 400 a 499, mas faltam 300 a 399. Qual o próximo ACK cumulativo enquanto a lacuna persiste?",
+      "a": [
+        "300",
+        "399",
+        "400",
+        "500"
+      ],
+      "why": "O ACK cumulativo aponta o primeiro byte ainda esperado. Guardar um bloco posterior não preenche as posições faltantes.",
+      "topic": "Transporte e entrega"
+    },
+    {
+      "q": "O TCP remoto confirmou todos os bytes de uma matrícula. Que evidência adicional demonstra que o sistema efetivamente a registrou?",
+      "a": [
+        "Confirmação da aplicação com o registro persistido",
+        "Repetição do último ACK pelo transporte remoto",
+        "Finalização da conexão TCP pelas duas pontas",
+        "Recepção de todos os quadros pelo primeiro roteador"
+      ],
+      "why": "O ACK trata da recepção pelo transporte. A gravação depende da lógica da aplicação e precisa de evidência dessa camada.",
+      "topic": "Transporte e entrega"
+    },
+    {
+      "q": "Um painel aceita perder amostras antigas e quer manter a leitura mais recente. Os datagramas UDP 52 e 51 chegam nessa ordem. Qual regra atende ao objetivo?",
+      "a": [
+        "Comparar a sequência e manter 52",
+        "Mostrar 51 por ter chegado depois",
+        "Aguardar o UDP reordenar o par",
+        "Pedir ao UDP a retransmissão automática de 52"
+      ],
+      "why": "O UDP conserva os limites dos datagramas e pode entregá-los fora de ordem. A aplicação usa a sequência para distinguir atraso de novidade.",
+      "topic": "Transporte e entrega"
+    },
+    {
+      "q": "Uma aplicação UDP aguarda dois segundos antes de repetir uma mensagem perdida. Uma sessão TCP já aberta respondeu antes. Que conclusão é defensável?",
+      "a": [
+        "Temporizadores e perdas influem na latência final",
+        "UDP exige uma abertura mais longa que TCP",
+        "TCP entrega o fluxo sem esperar bytes perdidos",
+        "UDP garante o menor atraso em redes sem fio"
+      ],
+      "why": "Dispensar abertura não garante uma resposta rápida. A política de espera da aplicação pode dominar o atraso.",
+      "topic": "Transporte e entrega"
+    },
+    {
+      "q": "Um cliente novo já enviou DHCPDISCOVER e recebeu duas ofertas. Como continua o fluxo inicial de sucesso?",
+      "a": [
+        "Cliente envia DHCPREQUEST e servidor confirma com DHCPACK",
+        "Servidor envia DHCPREQUEST e cliente devolve DHCPACK",
+        "Cliente envia DHCPACK e servidor responde com DHCPOFFER",
+        "Cliente usa a primeira oferta e aguarda outra descoberta"
+      ],
+      "why": "Uma oferta é uma proposta. O cliente anuncia a escolha e o servidor selecionado confirma a concessão.",
+      "topic": "Configuração DHCPv4"
+    },
+    {
+      "q": "Uma estação tem concessão válida e abre outra página antes do prazo de renovação. Qual etapa pode ser dispensada por esse motivo?",
+      "a": [
+        "Uma nova sequência DORA",
+        "Toda consulta de nome ainda sem cache",
+        "Toda seleção de rota para destinos remotos",
+        "A solicitação HTTP de conteúdo novo"
+      ],
+      "why": "A concessão permanece válida por um período. Resolver um nome novo e buscar um recurso são tarefas separadas.",
+      "topic": "Configuração DHCPv4"
+    },
+    {
+      "q": "No exemplo DHCPv4, a opção 1 traz a máscara e a 6 traz o DNS. Qual opção informa o roteador usado para sair da rede local?",
+      "a": [
+        "3",
+        "1",
+        "6",
+        "67"
+      ],
+      "why": "A opção 3 fornece roteadores. O número 67 identifica a porta UDP do servidor DHCPv4 no fluxo estudado.",
+      "topic": "Configuração DHCPv4"
+    },
+    {
+      "q": "Durante a renovação, um cliente envia DHCPREQUEST diretamente ao servidor original. Como interpretar a ausência de DHCPDISCOVER nesse trecho?",
+      "a": [
+        "É compatível com renovar uma concessão existente",
+        "Prova que o cliente usa configuração estática",
+        "Indica que o servidor trocou UDP por TCP",
+        "Demonstra que a concessão já expirou"
+      ],
+      "why": "A renovação pode começar com um pedido direto enquanto há concessão. A descoberta inicial não precisa se repetir a cada renovação.",
+      "topic": "Configuração DHCPv4"
+    },
+    {
+      "q": "Qual par associa corretamente o tipo de registro DNS de portal.example e o endereço que ele pode conter?",
+      "a": [
+        "AAAA e 2001:db8::12",
+        "AAAA e 192.0.2.12",
+        "A e 2001:db8::12",
+        "A e 2001:db8:1::2"
+      ],
+      "why": "O tipo AAAA transporta um endereço IPv6. O tipo A representa IPv4, independentemente do tempo de cache.",
+      "topic": "Resolução de nomes"
+    },
+    {
+      "q": "Um resolvedor guardou um registro com TTL de 180 s. Depois de 65 s, sem atualização e sem descarte antecipado, quanto tempo de validade normal resta?",
+      "a": [
+        "115 s",
+        "65 s",
+        "180 s",
+        "245 s"
+      ],
+      "why": "A duração restante é 180 − 65 = 115 segundos. Essa conta vale para o dado DNS, sem dizer se o navegador guardou a página.",
+      "topic": "Resolução de nomes"
+    },
+    {
+      "q": "O servidor DNS respondeu que não conseguiu processar a consulta. Qual registro distingue esse caso de um nome inexistente e de silêncio até o prazo?",
+      "a": [
+        "SERVFAIL",
+        "NXDOMAIN",
+        "Timeout",
+        "Resposta de sucesso sem registro A"
+      ],
+      "why": "SERVFAIL é uma resposta de falha do servidor. NXDOMAIN indica nome inexistente no contexto consultado e o timeout indica ausência de resposta útil no prazo.",
+      "topic": "Resolução de nomes"
+    },
+    {
+      "q": "O registro mostra uma resposta DNS truncada por UDP e logo depois a mesma pergunta por TCP. Qual interpretação se ajusta ao DNS clássico?",
+      "a": [
+        "O resolvedor tenta obter a resposta completa",
+        "O navegador iniciou a transferência da página",
+        "O DHCP está renovando o endereço do resolvedor",
+        "O cliente precisou trocar o tipo AAAA por A"
+      ],
+      "why": "O DNS pode usar TCP para repetir uma consulta cuja resposta UDP foi truncada. A mudança de transporte não exige mudar o tipo de registro.",
+      "topic": "Resolução de nomes"
+    },
+    {
+      "q": "GET /agenda retornou 404, enquanto GET /inicio retornou 200 no mesmo serviço. Que hipótese investigar primeiro?",
+      "a": [
+        "Caminho ou disponibilidade do recurso /agenda",
+        "Ausência de rota para o servidor nos dois pedidos",
+        "Falha da abertura TCP antes dos dois pedidos",
+        "Falta de endereço IP no cliente durante os pedidos"
+      ],
+      "why": "Houve respostas HTTP. O contraste entre os caminhos orienta a verificar o recurso solicitado, que o servidor não apresentou em /agenda.",
+      "topic": "HTTP e latência"
+    },
+    {
+      "q": "Um serviço retorna HTTP 503 após conexão e consulta DNS bem-sucedidas. O que o código sustenta?",
+      "a": [
+        "Indisponibilidade do serviço naquele momento",
+        "Inexistência do nome na zona consultada",
+        "Confirmação da entrega do recurso solicitado",
+        "Expiração da concessão DHCP do cliente"
+      ],
+      "why": "O 503 é uma resposta HTTP de indisponibilidade. A causa específica, como sobrecarga ou manutenção, requer outra evidência.",
+      "topic": "HTTP e latência"
+    },
+    {
+      "q": "Um diagrama afirma que toda requisição HTTP começa com uma conexão TCP nova. Qual exemplo contradiz essa afirmação pela escolha de transporte?",
+      "a": [
+        "HTTP/3 sobre QUIC em UDP",
+        "HTTP/1.1 sobre TCP recém-aberto",
+        "HTTPS com TLS 1.3 sobre TCP novo",
+        "HTTP/2 sobre uma nova conexão TCP"
+      ],
+      "why": "O HTTP/3 utiliza QUIC, que opera sobre UDP e oferece funções próprias de transporte. O modelo de abertura TCP não cobre esse caminho.",
+      "topic": "HTTP e latência"
+    },
+    {
+      "q": "Para HTTPS novo sobre TCP, considere DNS de 15 ms, um RTT de 30 ms para cada etapa de TCP, TLS e HTTP, e 5 ms no servidor. Sem sobreposição, quando chega o primeiro byte?",
+      "a": [
+        "110 ms",
+        "80 ms",
+        "95 ms",
+        "125 ms"
+      ],
+      "why": "As três viagens somam 90 ms. Com o DNS e o processamento, são 15 + 90 + 5 = 110 ms, antes de receber todo o conteúdo.",
+      "topic": "HTTP e latência"
+    },
+    {
+      "q": "Um acesso leva 160 ms até o primeiro byte, com 40 ms gastos no DNS. Só o DNS passa a ser atendido em 2 ms pelo cache. Qual a nova estimativa?",
+      "a": [
+        "122 ms",
+        "120 ms",
+        "118 ms",
+        "158 ms"
+      ],
+      "why": "A economia é 40 − 2 = 38 ms. As demais etapas ainda consomem 120 ms e se somam aos 2 ms da consulta.",
+      "topic": "HTTP e latência"
+    }
+  ],
+  "12": [
+    {
+      "q": "O terminal A usa apenas cabo. O registro atual mostra enlace inativo, IP da sessão passada e falha ao abrir o portal. Qual evidência priorizar?",
+      "a": [
+        "Estado físico da conexão atual",
+        "Validade do nome usado pelo portal",
+        "Disponibilidade do recurso HTTP",
+        "Duração da consulta DNS anterior"
+      ],
+      "why": "Sem enlace operacional, os passos que dependem dele não podem prosseguir por essa interface. Um IP antigo não demonstra conectividade atual.",
+      "topic": "Localização da falha"
+    },
+    {
+      "q": "Uma estação sem fio vê o SSID, mas está desassociada e não dispõe de outra interface. Qual hipótese vale verificar antes do roteamento?",
+      "a": [
+        "A associação ao ponto de acesso falhou",
+        "A rota de retorno do portal mudou",
+        "O servidor publicou apenas um registro AAAA",
+        "O caminho solicitado deixou de existir"
+      ],
+      "why": "Descobrir o nome da rede precede a associação. Falta evidência de um enlace pelo qual o cliente possa trocar dados.",
+      "topic": "Localização da falha"
+    },
+    {
+      "q": "No enlace ativo, o computador novo enviou descobertas DHCPv4 e não recebeu oferta no intervalo observado. Ele depende dessa concessão. Qual é a primeira lacuna documentada?",
+      "a": [
+        "Obtenção da configuração IPv4",
+        "Seleção do recurso HTTP correto",
+        "Resolução DNS do portal externo",
+        "Entrega da resposta do servidor web"
+      ],
+      "why": "A observação termina antes de obter a concessão. Ainda é preciso distinguir problema do servidor de falha no caminho das mensagens DHCP.",
+      "topic": "Localização da falha"
+    },
+    {
+      "q": "Uma estação 192.0.2.12/24 alcança o serviço local 192.0.2.50. A única rota é 192.0.2.0/24. Por que 198.51.100.20 não tem saída?",
+      "a": [
+        "Nenhuma rota cobre o destino remoto",
+        "O enlace falha para todos os destinos",
+        "O nome do serviço local inexiste",
+        "O portal remoto recusou a requisição"
+      ],
+      "why": "A rota conectada explica o êxito local. A tabela não oferece rota específica nem padrão para o endereço externo.",
+      "topic": "Localização da falha"
+    },
+    {
+      "q": "Existe rota IPv4 via 192.0.2.1 e o enlace está ativo. As tentativas ARP para esse vizinho ficaram sem resposta e falta seu MAC. O que registrar?",
+      "a": [
+        "Resolução do próximo salto incompleta",
+        "Ausência de rota na tabela do cliente",
+        "Nome do portal comprovadamente inválido",
+        "Servidor web comprovadamente indisponível"
+      ],
+      "why": "A rota existe, mas a estação ainda não tem o dado de enlace para entregar o quadro ao vizinho. A causa da falta de resposta permanece aberta.",
+      "topic": "Localização da falha"
+    },
+    {
+      "q": "Uma máquina usa IPv6. A rota está selecionada, mas a resolução ND do vizinho permanece incompleta. Qual comparação testa o mesmo ponto de falha em outro cliente?",
+      "a": [
+        "Estado ND do mesmo vizinho no mesmo enlace",
+        "Tempo de acesso HTTP em outra filial",
+        "Quantidade de entradas ARP no roteador IPv4",
+        "Resultado de uma consulta A em outro setor"
+      ],
+      "why": "Uma comparação com o mesmo vizinho IPv6 e enlace conserva o caminho de interesse. ARP pertence a outro protocolo de rede no cenário.",
+      "topic": "Localização da falha"
+    },
+    {
+      "q": "O registro indica êxito de transporte até o resolvedor e uma resposta NXDOMAIN para portal.example. O que a resposta informa?",
+      "a": [
+        "O nome consultado foi informado como inexistente",
+        "O resolvedor não respondeu antes do prazo",
+        "O servidor HTTP recusou uma rota específica",
+        "A estação não tinha caminho até o resolvedor"
+      ],
+      "why": "NXDOMAIN é uma resposta DNS sobre o nome no contexto consultado. Convém conferir a grafia e comparar o resultado no mesmo contexto.",
+      "topic": "Interpretação de registros"
+    },
+    {
+      "q": "A consulta ao resolvedor termina por prazo esgotado. Que conclusão cabe no chamado sem extrapolar a observação?",
+      "a": [
+        "Faltou resposta útil dentro do prazo",
+        "A zona foi removida do servidor",
+        "O servidor DNS está desligado",
+        "O domínio foi escrito incorretamente"
+      ],
+      "why": "O tempo esgotado não identifica sozinho a causa. Perdas, atrasos e problemas no serviço exigem evidência adicional.",
+      "topic": "Interpretação de registros"
+    },
+    {
+      "q": "O nome foi resolvido, o TCP abriu e o portal respondeu 503. Qual equipe deve receber primeiro as evidências do serviço indisponível?",
+      "a": [
+        "Operação da aplicação e de seus intermediários",
+        "Equipe de cabeamento para trocar a tomada",
+        "Equipe de DHCP para ampliar a faixa local",
+        "Administração do DNS para criar o nome"
+      ],
+      "why": "O 503 demonstra uma resposta HTTP de indisponibilidade. Vale investigar qual componente a emitiu, inclusive um intermediário.",
+      "topic": "Interpretação de registros"
+    },
+    {
+      "q": "Uma consulta AAAA retornou sucesso sem dados. A consulta A do mesmo nome retornou 192.0.2.20. Que descrição preserva as evidências?",
+      "a": [
+        "Há dado IPv4 e faltou dado IPv6 nessa consulta",
+        "O nome inexiste para qualquer tipo de registro",
+        "As duas consultas se encerraram por timeout",
+        "O gateway IPv6 está comprovadamente indisponível"
+      ],
+      "why": "Uma resposta vazia para um tipo pode coexistir com dados para outro. A consulta não testou a capacidade do gateway IPv6.",
+      "topic": "Interpretação de registros"
+    },
+    {
+      "q": "O eco ICMP expirou, mas uma transação HTTPS ao mesmo IP e no mesmo período devolveu o conteúdo esperado. O que concluir?",
+      "a": [
+        "O serviço respondeu apesar do silêncio ao eco",
+        "O servidor ficou inacessível durante todo o período",
+        "A consulta DNS necessariamente usou cache",
+        "O roteador descartou todos os pacotes desse IP"
+      ],
+      "why": "O tratamento de ICMP pode diferir do tráfego do serviço. A transação fornece evidência direta sobre o objetivo do usuário.",
+      "topic": "Interpretação de registros"
+    },
+    {
+      "q": "Um registro de terça às 09h mostra rota válida. O incidente ocorreu quarta às 15h. Que evidência falta para relacionar a rota ao incidente?",
+      "a": [
+        "Tabela do cliente na janela da falha",
+        "Quantidade de rotas em outra unidade na terça",
+        "Endereço físico de um servidor de outra rede",
+        "Tempo médio de abertura do portal no mês"
+      ],
+      "why": "Uma tabela pode mudar. É preciso alinhar origem e horário com a transação afetada para sustentar a inferência.",
+      "topic": "Interpretação de registros"
+    },
+    {
+      "q": "A falha atinge uma estação. Qual controle ajuda a separar um problema exclusivo dela de um problema compartilhado pelo setor?",
+      "a": [
+        "Outro cliente do setor, mesmo recurso e horário",
+        "O mesmo cliente em outro dia e outro serviço",
+        "Outro cliente em outra filial e outro domínio",
+        "O mesmo cliente com várias mudanças simultâneas"
+      ],
+      "why": "O controle preserva serviço, contexto de rede e janela temporal. O resultado ajuda a delimitar o alcance sem assumir uma causa exata.",
+      "topic": "Controles e hipóteses"
+    },
+    {
+      "q": "Três clientes da VLAN 10 falham ao acessar um portal. Dois da VLAN 20 conseguem acessá-lo no mesmo horário. Qual afirmação respeita a amostra?",
+      "a": [
+        "A falha observada se concentra nos clientes testados da VLAN 10",
+        "O portal está fora do ar para todos os usuários da organização",
+        "O switch da VLAN 10 precisa ser substituído por outro modelo",
+        "Todos os clientes da VLAN 20 estão livres de qualquer falha"
+      ],
+      "why": "Os dados delimitam grupos observados. A diferença direciona a investigação, mas ainda não identifica o componente defeituoso.",
+      "topic": "Controles e hipóteses"
+    },
+    {
+      "q": "Qual procedimento no laboratório sintético permite testar se a falta da rota padrão explica a falha de um destino remoto sem rota específica?",
+      "a": [
+        "Adicionar só a rota prevista na cópia e repetir o caso",
+        "Trocar rota e DNS juntos antes de repetir o caso",
+        "Medir outro destino local sem mudar a tabela",
+        "Apagar o registro original e iniciar outra simulação"
+      ],
+      "why": "Mudar uma variável preservando a linha de base permite comparar o resultado e restaurar o cenário. Alterações simultâneas confundem a atribuição.",
+      "topic": "Controles e hipóteses"
+    },
+    {
+      "q": "Uma comparação usa HTTPS por nome e depois pelo IP literal. O segundo pedido chega a um site diferente. Qual ajuste melhora o controle?",
+      "a": [
+        "Preservar o nome do serviço e variar só a resolução simulada",
+        "Aceitar qualquer página como prova de recuperação do portal",
+        "Trocar também o computador e o horário da transação",
+        "Concluir que o servidor DNS publicou o endereço errado"
+      ],
+      "why": "O nome pode influir na identificação do serviço. Alterá-lo junto com a forma de resolução pode mudar o próprio recurso em teste.",
+      "topic": "Controles e hipóteses"
+    },
+    {
+      "q": "Após uma correção simulada, 18 de 20 pedidos equivalentes retornaram o conteúdo esperado. Qual taxa de sucesso registrar?",
+      "a": [
+        "90%",
+        "10%",
+        "18%",
+        "92%"
+      ],
+      "why": "A taxa usa sucessos sobre tentativas, 18 ÷ 20 × 100 = 90%. Os dois erros ainda merecem registro.",
+      "topic": "Validação e chamado"
+    },
+    {
+      "q": "O lote inicial teve 6 sucessos em 10 pedidos. O posterior teve 16 em 20. Quanto vale a diferença entre as taxas, calculada subtraindo a porcentagem inicial da final?",
+      "a": [
+        "20 pontos percentuais",
+        "10 pontos percentuais",
+        "33,3 pontos percentuais",
+        "40 pontos percentuais"
+      ],
+      "why": "As taxas são 60% e 80%. A diferença é 20 pontos percentuais. Dividir a diferença pelos 60% iniciais produziria uma variação relativa.",
+      "topic": "Validação e chamado"
+    },
+    {
+      "q": "O sintoma original era a agenda não abrir. A consulta DNS voltou a responder. Que teste é mais adequado para encerrar a validação funcional?",
+      "a": [
+        "Reabrir a mesma agenda e verificar o conteúdo esperado",
+        "Conferir apenas o TTL devolvido pelo resolvedor",
+        "Contar os registros de rota da máquina de teste",
+        "Confirmar somente que a placa continua conectada"
+      ],
+      "why": "A recuperação de uma etapa intermediária não cobre toda a transação. A validação deve reproduzir a tarefa que motivou o chamado.",
+      "topic": "Validação e chamado"
+    },
+    {
+      "q": "O registro das 14h mostra timeout DNS no terminal A e sucesso no B, na mesma VLAN. Qual anotação distingue fato de hipótese e indica o próximo passo?",
+      "a": [
+        "14h, A sem resposta DNS e B com sucesso. Comparar os resolvedores configurados.",
+        "14h, queda geral do DNS confirmada. Solicitar reinício do serviço central.",
+        "14h, falha física comprovada em A. Substituir a interface antes de comparar.",
+        "14h, B resolveu o nome. Encerrar o incidente de A como normalizado."
+      ],
+      "why": "O contraste restringe o escopo observado. Conferir a configuração dos dois clientes testa uma hipótese sem atribuir causa definitiva nem declarar recuperação prematura.",
+      "topic": "Validação e chamado"
+    }
   ]
 }

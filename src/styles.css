@@ -1221,3 +1221,61 @@ legend {
     margin-top: 6px;
   }
 }
+
+.other-module {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+  border-left: 3px solid var(--blue);
+  padding: 12px 18px;
+  background: var(--soft);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+.other-module:hover strong {
+  text-decoration: underline;
+}
+.road section b > a {
+  margin-inline-start: 0.3em;
+}
+
+.prose table {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.prose table code {
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .prose :is(th, td) {
+    padding: 9px;
+  }
+}
+#figure-viewer {
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem;
+  max-width: min(96vw, 80rem);
+  max-height: 94dvh;
+}
+#figure-viewer::backdrop {
+  background: rgb(6 17 38 / 76%);
+}
+body:has(#figure-viewer[open]) {
+  overflow: hidden;
+}
+.diagram-pan {
+  margin-top: 1rem;
+  max-height: calc(94dvh - 7rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #f7faff;
+  border-radius: 8px;
+}
+.diagram-pan img {
+  max-width: none;
+  display: block;
+}

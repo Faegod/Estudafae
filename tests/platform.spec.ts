@@ -90,14 +90,17 @@ test("Menu por teclado, tema e busca em português", async ({ page }) => {
 });
 for (const theme of ["light", "dark"] as const) {
   test("Acessibilidade e larguras · " + theme, async ({ page }) => {
-    test.setTimeout(120000);
+    test.setTimeout(210000);
     await page.emulateMedia({ colorScheme: theme });
     for (const path of [
       "./",
       "curriculo/",
       "dados/",
       "desempenho/",
-      ...Array.from({ length: 6 }, (_, i) => "aulas/0" + (i + 1) + "/"),
+      ...Array.from(
+        { length: 12 },
+        (_, i) => "aulas/" + String(i + 1).padStart(2, "0") + "/",
+      ),
     ]) {
       await page.setViewportSize({
         width: theme === "light" ? 1440 : 390,
@@ -115,6 +118,12 @@ for (const theme of ["light", "dark"] as const) {
         )
         .toEqual([]);
       if (path.startsWith("aulas")) {
+        await expect(
+          page.locator(".prose table thead th").first(),
+        ).toBeVisible();
+        await expect(
+          page.locator(".prose p").filter({ hasText: /^\s*\|.*\|/ }),
+        ).toHaveCount(0);
         await expect(page.locator(".prose img").first()).toBeVisible();
         expect(
           await page

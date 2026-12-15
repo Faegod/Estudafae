@@ -6,8 +6,9 @@ import {
   href,
   lesson,
   lessons,
-  modules,
-  num,
+  catalog,
+  activeModules,
+  progressOf,
   resources,
   score,
   weaknesses,
@@ -117,7 +118,7 @@ export default function Directory({
   );
   const jump = (id: string, name: string, anchor = "") => (
     <a key={id + anchor} className="entry" href={aula(id, anchor)}>
-      <small>Aula {id}</small>
+      <small>Aula {lesson(id).ref}</small>
       <span>{name}</span>
       <ChevronRight size={17} />
     </a>
@@ -128,19 +129,27 @@ export default function Directory({
       {page === "curriculo" && (
         <>
           <p>
-            12 módulos · {modules.flatMap((m) => m.lessons).length} aulas
-            planejadas · {lessons.length} disponíveis
+            {catalog.length} módulos ·{" "}
+            {catalog.flatMap((m) => m.entries).length} aulas na grade ·{" "}
+            {lessons.length} disponíveis
           </p>
           <div className="road">
-            {modules.map((m, i) => (
-              <details id={"m" + num(i + 1)} key={m.title} open={!i}>
+            {catalog.map((m) => (
+              <details
+                id={"m" + m.moduleId}
+                key={m.moduleId}
+                open={m.available.length > 0}
+              >
                 <summary>
-                  <span>{num(i + 1)}</span>
+                  <span>{m.moduleId}</span>
                   <strong>{m.title}</strong>
                   <small>
-                    {i
-                      ? "Planejado"
-                      : done.length + " de " + lessons.length + " concluídas"}
+                    {m.available.length
+                      ? progressOf(m.available, done).count +
+                        " de " +
+                        m.available.length +
+                        " concluídas"
+                      : "Planejado"}
                   </small>
                   <ChevronRight size={18} />
                 </summary>
@@ -150,11 +159,11 @@ export default function Directory({
                 <p>
                   <b>Competências</b> · {m.skills.join(" · ")}
                 </p>
-                {m.lessons.map((l, j) => (
+                {m.entries.map((l) => (
                   <section key={l.title}>
                     <b>
-                      {num(i + 1)}.{num(j + 1)}　
-                      {i ? l.title : <a href={aula(num(j + 1))}>{l.title}</a>}
+                      {l.ref}{" "}
+                      {l.id ? <a href={aula(l.id)}>{l.title}</a> : l.title}
                     </b>
                     <p>{l.goal}</p>
                     <small>Pré-requisitos · {l.requires}</small>
@@ -169,22 +178,38 @@ export default function Directory({
       {page === "desempenho" && (
         <>
           <p>
-            Média geral <b>{average(history)}</b>　·　Módulo 01{" "}
-            <b>{average(history)}</b>　·　{done.length} de {lessons.length}{" "}
-            aulas concluídas
+            Média geral <b>{average(history)}</b> · {done.length} de{" "}
+            {lessons.length} aulas concluídas
           </p>
-          <ComparisonTable
-            headers={["Aula", "Provas", "Média", "Última"]}
-            rows={lessons.map((l) => {
-              const ts = history.filter((t) => t.id === l.id);
-              return [
-                l.title,
-                String(ts.length),
-                average(ts),
-                ts.length ? score(ts[ts.length - 1]) + "%" : "—",
-              ];
-            })}
-          />
+          {activeModules.map((m) => {
+            const attempts = history.filter(
+              (t) => lesson(t.id).moduleId === m.moduleId,
+            );
+            return (
+              <section key={m.moduleId}>
+                <h2>
+                  {m.moduleId} · {m.title}
+                </h2>
+                <p>
+                  Média do módulo <b>{average(attempts)}</b> ·{" "}
+                  {progressOf(m.available, done).count} de {m.available.length}{" "}
+                  aulas concluídas
+                </p>
+                <ComparisonTable
+                  headers={["Aula", "Provas", "Média", "Última"]}
+                  rows={m.available.map((l) => {
+                    const ts = attempts.filter((t) => t.id === l.id);
+                    return [
+                      l.title,
+                      String(ts.length),
+                      average(ts),
+                      ts.length ? score(ts[ts.length - 1]) + "%" : "—",
+                    ];
+                  })}
+                />
+              </section>
+            );
+          })}
           <h2>Histórico de provas</h2>
           {!history.length && (
             <a href={href("provas")}>Fazer a primeira avaliação</a>
@@ -195,8 +220,8 @@ export default function Directory({
             .map((t, i) => (
               <details key={i}>
                 <summary>
-                  Aula {t.id} · {new Date(t.date).toLocaleString("pt-BR")} ·{" "}
-                  {score(t)}%
+                  Aula {lesson(t.id).ref} ·{" "}
+                  {new Date(t.date).toLocaleString("pt-BR")} · {score(t)}%
                 </summary>
                 <ExamResult t={t} />
               </details>
@@ -224,7 +249,7 @@ export default function Directory({
             .map((a, i) => (
               <details key={i}>
                 <summary>
-                  Aula {a.id} · {a.topic} · {a.q}
+                  Aula {lesson(a.id).ref} · {a.topic} · {a.q}
                 </summary>
                 <p>Você escolheu {a.choice}.</p>
                 <p>
@@ -264,7 +289,9 @@ export default function Directory({
       {page === "referencias" &&
         lessons.map((l) => (
           <section key={l.id}>
-            <h2>{l.title}</h2>
+            <h2>
+              {l.ref} · {l.title}
+            </h2>
             <ul>
               {resources[l.id]?.sources.map((pair) => (
                 <SourceReference key={pair[1]} pair={pair} />

@@ -1,0 +1,142 @@
+{
+  "lab": "Separar DNS, abertura e resposta da agenda",
+  "glossary": [
+    [
+      "Porta de transporte",
+      "Transport port",
+      "Número que identifica um extremo de comunicação em um protocolo de transporte, em conjunto com o endereço."
+    ],
+    [
+      "Fluxo de bytes",
+      "Byte stream",
+      "Sequência ordenada que o TCP apresenta sem preservar os limites das escritas da aplicação."
+    ],
+    [
+      "Confirmação cumulativa",
+      "Cumulative acknowledgment",
+      "Indicação da próxima posição esperada após os bytes contíguos recebidos."
+    ],
+    [
+      "Datagrama UDP",
+      "UDP datagram",
+      "Unidade com limite de mensagem próprio, sem garantia de entrega pelo UDP."
+    ],
+    [
+      "Concessão",
+      "Lease",
+      "Autorização de uso de um endereço durante um intervalo definido pelo DHCP."
+    ],
+    [
+      "Resolvedor recursivo",
+      "Recursive resolver",
+      "Serviço que busca a resposta DNS para um cliente e pode reutilizar dados em cache."
+    ],
+    [
+      "Tempo de vida de registro",
+      "Time to live (TTL)",
+      "Limite de tempo para reutilização normal de um registro DNS em cache, em segundos."
+    ],
+    [
+      "Tempo de ida e volta",
+      "Round-trip time (RTT)",
+      "Intervalo para a comunicação ir até o outro extremo e voltar."
+    ],
+    [
+      "Código de status",
+      "Status code",
+      "Número que comunica o resultado de um pedido HTTP."
+    ]
+  ],
+  "cards": [
+    [
+      "O TCP recebeu os bytes 1 a 99 e 200 a 299. Qual a próxima posição esperada?",
+      "100. A lacuna impede a confirmação cumulativa de avançar além desse ponto."
+    ],
+    [
+      "Como distinguir duas mensagens em um fluxo TCP?",
+      "Defina um formato na aplicação, por exemplo um campo de tamanho antes de cada mensagem."
+    ],
+    [
+      "Que decisão um painel ao vivo pode tomar sobre uma leitura atrasada em UDP?",
+      "Descartá-la se a sequência mostrar que já existe outra mais recente e o requisito permitir a perda."
+    ],
+    [
+      "Por que uma oferta DHCP ainda não encerra a concessão inicial?",
+      "O cliente precisa selecionar a oferta, pedir a configuração e obter a confirmação do servidor."
+    ],
+    [
+      "Qual consulta pede IPv6 e qual pede IPv4?",
+      "AAAA pede IPv6 e A pede IPv4."
+    ],
+    [
+      "O que mudou se há um novo GET sem consulta DNS externa?",
+      "O endereço pode estar em cache ou a conexão pode estar aberta. Isso não prova reutilização do conteúdo."
+    ],
+    [
+      "Qual a previsão para DNS de 15 ms, RTT de 20 ms e servidor de 5 ms em TCP e TLS 1.3 novos?",
+      "80 ms até o primeiro byte no modelo, somando 15, três viagens de 20 e 5."
+    ],
+    [
+      "Onde o HTTP/3 obtém fluxos confiáveis?",
+      "No QUIC, que organiza e recupera dados sobre datagramas UDP."
+    ]
+  ],
+  "sources": [
+    [
+      "RFC 9293 · TCP e conexão",
+      "https://www.rfc-editor.org/rfc/rfc9293.html"
+    ],
+    [
+      "RFC 768 · Datagramas UDP",
+      "https://www.rfc-editor.org/rfc/rfc768.html"
+    ],
+    [
+      "RFC 8085 · Recomendações de uso do UDP",
+      "https://www.rfc-editor.org/rfc/rfc8085.html"
+    ],
+    [
+      "RFC 2131 · DHCPv4 e concessões",
+      "https://www.rfc-editor.org/rfc/rfc2131.html"
+    ],
+    [
+      "RFC 2132 · Opções de configuração DHCP",
+      "https://www.rfc-editor.org/rfc/rfc2132.html"
+    ],
+    [
+      "RFC 1034 · Resolução e cache DNS",
+      "https://www.rfc-editor.org/rfc/rfc1034.html"
+    ],
+    [
+      "RFC 1035 · Registros e mensagens DNS",
+      "https://www.rfc-editor.org/rfc/rfc1035.html"
+    ],
+    [
+      "RFC 3596 · Registros AAAA",
+      "https://www.rfc-editor.org/rfc/rfc3596.html"
+    ],
+    [
+      "RFC 7766 · DNS sobre TCP",
+      "https://www.rfc-editor.org/rfc/rfc7766.html"
+    ],
+    [
+      "RFC 9110 · Métodos e status HTTP",
+      "https://www.rfc-editor.org/rfc/rfc9110.html"
+    ],
+    [
+      "RFC 8446 · TLS 1.3",
+      "https://www.rfc-editor.org/rfc/rfc8446.html"
+    ],
+    [
+      "RFC 9114 · HTTP/3",
+      "https://www.rfc-editor.org/rfc/rfc9114.html"
+    ],
+    [
+      "RFC 9000 · QUIC sobre UDP",
+      "https://www.rfc-editor.org/rfc/rfc9000.html"
+    ],
+    [
+      "Python · Controle de fluxo",
+      "https://docs.python.org/pt-br/3/tutorial/controlflow.html"
+    ]
+  ]
+}

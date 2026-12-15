@@ -1,0 +1,117 @@
+{
+  "lab": "Redigir e validar o chamado da recepção",
+  "glossary": [
+    [
+      "Escopo da falha",
+      "Fault scope",
+      "Conjunto observado de estações, serviços e intervalos afetados."
+    ],
+    [
+      "Caso de controle",
+      "Control case",
+      "Comparação em que se mantém o maior número possível de condições e se isola a variável investigada."
+    ],
+    [
+      "Resolução de endereço",
+      "Address resolution",
+      "Obtenção do endereço de enlace de um vizinho a partir de seu IP."
+    ],
+    [
+      "Descoberta de vizinhos",
+      "Neighbor Discovery (ND)",
+      "Mecanismos IPv6 para descobrir vizinhos, seus endereços de enlace e sua alcançabilidade, entre outras funções."
+    ],
+    [
+      "Eco ICMP",
+      "ICMP echo",
+      "Troca de solicitação e resposta que testa uma comunicação distinta da requisição da aplicação."
+    ],
+    [
+      "Cache negativo",
+      "Negative caching",
+      "Armazenamento temporário de informações como a inexistência de um nome DNS."
+    ],
+    [
+      "Critério de aceite",
+      "Acceptance criterion",
+      "Condição verificável que a equipe define para reconhecer a recuperação da tarefa."
+    ],
+    [
+      "Reversão",
+      "Rollback",
+      "Retorno controlado ao estado salvo antes de uma intervenção."
+    ]
+  ],
+  "cards": [
+    [
+      "A estação recebeu resposta DNS local. O que falta para demonstrar acesso a um portal remoto?",
+      "Verificar a rota ao portal, o próximo salto e o resultado da comunicação com o serviço."
+    ],
+    [
+      "Para qual IPv4 se procura o endereço de enlace ao enviar a outro prefixo via roteador?",
+      "Para o próximo salto na rede local."
+    ],
+    [
+      "Qual mecanismo IPv6 resolve o endereço de enlace de um vizinho?",
+      "A resolução de endereços de ND, com solicitações e anúncios de vizinho."
+    ],
+    [
+      "Por que manter o nome do site em um controle com endereço fixado?",
+      "Para preservar a seleção do serviço e a verificação da identidade TLS."
+    ],
+    [
+      "Um servidor retornou 503. Que dado já temos?",
+      "Houve uma resposta HTTP de indisponibilidade. Ainda é preciso identificar qual serviço ou intermediário respondeu."
+    ],
+    [
+      "Qual evidência pesa mais para o acesso à agenda, eco sem resposta ou GET que exibiu a agenda correta?",
+      "O GET verificou a tarefa original. O eco ficou inconclusivo para essa finalidade."
+    ],
+    [
+      "Duas tentativas bem-sucedidas bastam se o aceite exige três consecutivas?",
+      "A taxa é 100%, porém a amostra não alcançou o número de sucessos exigido."
+    ],
+    [
+      "O que escrever quando a etapa seguinte nem foi executada?",
+      "Marcar sem teste, delimitar a conclusão e indicar a evidência ainda necessária."
+    ]
+  ],
+  "sources": [
+    [
+      "RFC 826 · ARP em Ethernet",
+      "https://www.rfc-editor.org/rfc/rfc826.html"
+    ],
+    [
+      "RFC 4861 · Descoberta de vizinhos IPv6",
+      "https://www.rfc-editor.org/rfc/rfc4861.html"
+    ],
+    [
+      "RFC 1122 · Decisão local ou remota",
+      "https://www.rfc-editor.org/rfc/rfc1122.html"
+    ],
+    [
+      "RFC 1812 · Seleção de rotas IPv4",
+      "https://www.rfc-editor.org/rfc/rfc1812.html"
+    ],
+    [
+      "RFC 1035 · Respostas DNS",
+      "https://www.rfc-editor.org/rfc/rfc1035.html"
+    ],
+    [
+      "RFC 2308 · Cache DNS negativo",
+      "https://www.rfc-editor.org/rfc/rfc2308.html"
+    ],
+    [
+      "RFC 792 · Eco ICMP",
+      "https://www.rfc-editor.org/rfc/rfc792.html"
+    ],
+    [
+      "RFC 9110 · Interpretação do status HTTP",
+      "https://www.rfc-editor.org/rfc/rfc9110.html"
+    ],
+    [
+      "Python · Funções embutidas",
+      "https://docs.python.org/pt-br/3/builtins/functions.html"
+    ]
+  ]
+}

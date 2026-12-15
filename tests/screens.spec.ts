@@ -3,6 +3,7 @@ import { mkdir } from "node:fs/promises";
 
 // FULL_MATRIX=1 npx playwright test tests/screens.spec.ts
 // Capturas de viewport, sem expor o estado de um estudante real.
+const redes = process.env.SCREEN_MODULE === "02";
 const sizes = [
   [390, 844],
   [430, 932],
@@ -24,7 +25,8 @@ for (const [width, height] of sizes) {
       page,
     }) => {
       test.setTimeout(60_000);
-      await mkdir("test-results/screens", { recursive: true });
+      const dir = redes ? "test-results/redes" : "test-results/screens";
+      await mkdir(dir, { recursive: true });
       await page.setViewportSize({ width, height });
       await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
       await page.addInitScript(
@@ -59,7 +61,7 @@ for (const [width, height] of sizes) {
         }
         await page.mouse.move(0, 0);
         await page.screenshot({
-          path: `test-results/screens/${name}-${width}-${theme}.jpg`,
+          path: `${dir}/${name}-${width}-${theme}.jpg`,
           type: "jpeg",
           quality: 90,
           animations: "disabled",
@@ -76,18 +78,36 @@ for (const [width, height] of sizes) {
           .toBeLessThanOrEqual(1);
       };
 
+      if (redes) {
+        await visit("aulas/09/");
+        await page.waitForFunction(
+          () =>
+            JSON.parse(localStorage.getItem("it-academy:1") || "{}").last ===
+            "09",
+        );
+      }
       await visit("./");
+      if (redes)
+        await expect(page.locator(".highlight")).toContainText("Módulo 02");
       await capture("dashboard");
       await visit("curriculo/");
-      await capture("curriculo");
-      await visit("aulas/01/");
+      await capture(
+        "curriculo",
+        redes ? page.locator("#m02 summary") : undefined,
+      );
+      await visit(redes ? "aulas/09/" : "aulas/01/");
       await capture("aula");
-      await capture("simulador", page.locator("#sim-01-1"));
+      await capture(
+        "simulador",
+        page.locator(redes ? "#sim-09-1" : "#sim-01-1"),
+      );
       await capture("laboratorio", page.locator("#laboratório-prático"));
 
       const note = page.locator("textarea").first();
       await note.fill(
-        "Revisar a diferença entre latência e vazão na hierarquia de memória.",
+        redes
+          ? "Conferir a faixa de endereços do setor de Atendimento."
+          : "Revisar a diferença entre latência e vazão na hierarquia de memória.",
       );
       await note.blur();
       await capture("anotacoes", page.locator("#anotacoes"));
@@ -104,8 +124,8 @@ for (const [width, height] of sizes) {
 
       await page.locator("[data-open-modal]").click();
       await page
-        .locator('#starlight__search input')
-        .fill("memória");
+        .locator("#starlight__search input")
+        .fill(redes ? "prefixo" : "memória");
       await expect(
         page.locator("#starlight__search a[href]").first(),
       ).toBeVisible();

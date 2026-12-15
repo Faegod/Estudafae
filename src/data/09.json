@@ -1,0 +1,117 @@
+{
+  "lab": "Auditar o plano IPv4 e dividir um bloco IPv6",
+  "glossary": [
+    [
+      "Prefixo de rede",
+      "Network prefix",
+      "Parte inicial comum a todos os endereços do bloco, acompanhada de seu comprimento em bits."
+    ],
+    [
+      "Máscara de sub-rede",
+      "Subnet mask",
+      "Sequência de uns seguida de zeros que seleciona os bits da rede em uma operação AND."
+    ],
+    [
+      "Notação sem classes",
+      "Classless inter-domain routing (CIDR) notation",
+      "Escrita com barra que explicita quantos bits iniciais compõem o prefixo."
+    ],
+    [
+      "Difusão dirigida",
+      "Directed broadcast",
+      "Endereço IPv4 com todos os bits de host em 1 em uma sub-rede convencional."
+    ],
+    [
+      "Máscaras de tamanho variável",
+      "Variable length subnet masking (VLSM)",
+      "Uso de prefixos de comprimentos diferentes conforme a necessidade de cada sub-rede."
+    ],
+    [
+      "Sobreposição",
+      "Overlap",
+      "Existência de ao menos um endereço comum a dois intervalos."
+    ],
+    [
+      "Multidifusão",
+      "Multicast",
+      "Entrega destinada a um grupo de interfaces."
+    ],
+    [
+      "Endereço individual",
+      "Unicast address",
+      "Endereço que identifica uma única interface em seu contexto de uso."
+    ]
+  ],
+  "cards": [
+    [
+      "Quantos bits livres tem uma rede IPv4 /27?",
+      "Cinco. As 32 combinações deixam 30 endereços para interfaces em uma LAN convencional."
+    ],
+    [
+      "Como descobrir a rede de 192.0.2.77/26?",
+      "Faça AND com 255.255.255.192. O último octeto resulta em 64."
+    ],
+    [
+      "Que faixa de interfaces tem 192.0.2.96/27?",
+      "De 192.0.2.97 a 192.0.2.126. Os extremos .96 e .127 identificam a rede e a difusão."
+    ],
+    [
+      "Por que .32/27 conflita com .0/26 no mesmo /24?",
+      "O intervalo de 32 a 63 está contido no intervalo de 0 a 63."
+    ],
+    [
+      "Em que situação um /31 IPv4 acomoda duas interfaces?",
+      "Em enlace ponto a ponto compatível com a RFC 3021, com um endereço em cada ponta."
+    ],
+    [
+      "Quantos /64 cabem em um /56 de IPv6?",
+      "256. Há oito bits disponíveis para identificar as sub-redes."
+    ],
+    [
+      "Por que a notação IPv6 só permite uma ocorrência de ::?",
+      "Faltaria saber quantos dos grupos de zeros pertencem a cada lacuna."
+    ],
+    [
+      "Qual é o broadcast dirigido de um /64 IPv6?",
+      "Não existe. O IPv6 usa multicast para funções de difusão."
+    ]
+  ],
+  "sources": [
+    [
+      "RFC 4632 · Notação CIDR, seção 3.1",
+      "https://www.rfc-editor.org/rfc/rfc4632.html"
+    ],
+    [
+      "RFC 3021 · Enlaces ponto a ponto, seção 2.1",
+      "https://www.rfc-editor.org/rfc/rfc3021.html"
+    ],
+    [
+      "RFC 4291 · Endereçamento IPv6, seção 2",
+      "https://www.rfc-editor.org/rfc/rfc4291.html"
+    ],
+    [
+      "RFC 5952 · Escrita canônica de IPv6, seção 4",
+      "https://www.rfc-editor.org/rfc/rfc5952.html"
+    ],
+    [
+      "RFC 6177 · Dimensionamento de prefixos para locais",
+      "https://www.rfc-editor.org/rfc/rfc6177.html"
+    ],
+    [
+      "RFC 5737 · Blocos IPv4 para documentação",
+      "https://www.rfc-editor.org/rfc/rfc5737.html"
+    ],
+    [
+      "RFC 3849 · Bloco IPv6 para documentação",
+      "https://www.rfc-editor.org/rfc/rfc3849.html"
+    ],
+    [
+      "Python 3 · Redes e endereços com ipaddress",
+      "https://docs.python.org/3/library/ipaddress.html"
+    ],
+    [
+      "Python 3 · Editor IDLE e execução do script",
+      "https://docs.python.org/3/library/idle.html"
+    ]
+  ]
+}

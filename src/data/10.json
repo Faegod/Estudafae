@@ -1,0 +1,126 @@
+{
+  "lab": "Prever o vizinho e comparar tabelas de rotas",
+  "glossary": [
+    [
+      "Encaminhamento",
+      "Forwarding",
+      "Aplicação da decisão de saída a um pacote em determinado nó."
+    ],
+    [
+      "Próximo salto",
+      "Next hop",
+      "Vizinho que deve receber o pacote neste enlace, podendo ser o próprio destino."
+    ],
+    [
+      "Rota diretamente conectada",
+      "Connected route",
+      "Entrada que indica entrega a uma interface vizinha sem roteador intermediário."
+    ],
+    [
+      "Roteador padrão",
+      "Default gateway",
+      "Próximo salto indicado pela rota padrão por gateway."
+    ],
+    [
+      "Correspondência de prefixo mais longo",
+      "Longest prefix match",
+      "Preferência pelo maior número de bits iniciais entre os prefixos elegíveis que contêm o destino."
+    ],
+    [
+      "Métrica de rota",
+      "Route metric",
+      "Valor que expressa preferência conforme as regras da tabela consultada."
+    ],
+    [
+      "Protocolo de resolução de endereços",
+      "Address Resolution Protocol (ARP)",
+      "Protocolo usado aqui para obter o MAC correspondente ao IPv4 de um vizinho Ethernet."
+    ],
+    [
+      "Descoberta de vizinhos",
+      "Neighbor Discovery (ND)",
+      "Mecanismos IPv6 para identificar roteadores, descobrir endereços de enlace e acompanhar vizinhos."
+    ],
+    [
+      "Tempo de vida",
+      "Time to live (TTL)",
+      "Campo IPv4 reduzido a cada encaminhamento por roteador, limitando a circulação do pacote."
+    ]
+  ],
+  "cards": [
+    [
+      "Qual vizinho recebe um pacote quando vence uma rota direta em Ethernet?",
+      "O próprio destino. A estação precisa do MAC correspondente ao IP dele."
+    ],
+    [
+      "Por que a rota /0 coincide até com um servidor local?",
+      "Ela exige zero bits iguais. Uma rota conectada mais específica costuma vencer."
+    ],
+    [
+      "Uma rota /24 com métrica 1 vence uma /25 com métrica 90 quando ambas coincidem?",
+      "Neste modelo, vence a /25. A métrica só desempata candidatas de mesmo comprimento."
+    ],
+    [
+      "Uma rota /32 para 192.0.2.80 cobre 192.0.2.81?",
+      "Não. Todos os 32 bits precisam coincidir."
+    ],
+    [
+      "Ao usar um gateway, de quem é o MAC de destino no primeiro quadro?",
+      "Da interface do gateway no enlace da estação. O pacote conserva o IP final neste modelo."
+    ],
+    [
+      "Um vizinho IPv4 sem resposta ARP implica ausência de rota?",
+      "Não. A rota pode estar escolhida e a resolução do vizinho falhar depois."
+    ],
+    [
+      "O que ocorre com TTL 1 em um roteador que precisaria encaminhar o pacote?",
+      "A redução esgota o TTL. O roteador descarta o pacote."
+    ],
+    [
+      "O que falta saber quando prefixo e métrica empatam?",
+      "A regra adicional do sistema, que pode inclusive distribuir tráfego entre saídas."
+    ],
+    [
+      "Por que conhecer o primeiro salto não garante a volta?",
+      "Cada nó escolhe sua saída separadamente e pode faltar caminho para o endereço de origem."
+    ]
+  ],
+  "sources": [
+    [
+      "RFC 1122 · Decisão local ou remota, seção 3.3.1.1",
+      "https://www.rfc-editor.org/rfc/rfc1122.html"
+    ],
+    [
+      "RFC 1812 · Próximo salto e TTL, seções 5.2.4.3 e 5.3.1",
+      "https://www.rfc-editor.org/rfc/rfc1812.html"
+    ],
+    [
+      "RFC 826 · Resolução em Ethernet",
+      "https://www.rfc-editor.org/rfc/rfc826.html"
+    ],
+    [
+      "RFC 4861 · Próximo salto e descoberta de vizinhos, seções 5.2 e 7.2",
+      "https://www.rfc-editor.org/rfc/rfc4861.html"
+    ],
+    [
+      "RFC 5942 · Modelo de sub-redes IPv6",
+      "https://www.rfc-editor.org/rfc/rfc5942.html"
+    ],
+    [
+      "RFC 7608 · Encaminhamento IPv6, seção 2",
+      "https://www.rfc-editor.org/rfc/rfc7608.html"
+    ],
+    [
+      "Linux · Preferência de rotas em ip-route(8)",
+      "https://man7.org/linux/man-pages/man8/ip-route.8.html"
+    ],
+    [
+      "Python 3 · Redes e endereços com ipaddress",
+      "https://docs.python.org/3/library/ipaddress.html"
+    ],
+    [
+      "Python 3 · Editor IDLE e execução do script",
+      "https://docs.python.org/3/library/idle.html"
+    ]
+  ]
+}

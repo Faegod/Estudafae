@@ -1,0 +1,155 @@
+---
+title: "Camadas e encapsulamento"
+---
+
+import LabDownload from "../../../components/LabDownload.astro";
+
+O aplicativo da biblioteca registra uma requisição de 100 bytes. No mesmo instante, o relatório de rede aponta 140 bytes para o pacote e 158 para o quadro. A equipe suspeita de duplicação. Para responder, desenhe uma caixa em torno dos 100 bytes e, a cada etapa do envio, decida o que precisa ficar do lado de fora dessa caixa. Ao final, será possível reconciliar os três registros.
+
+## Objetivos de aprendizagem
+
+- Desenhar o envio e a recepção de uma requisição, nomeando a unidade de dados e os campos usados em cada camada.
+- Distinguir identificadores locais dos que acompanham a comunicação entre processos.
+- Calcular o tamanho de um quadro e o tempo para transmitir seus bits, explicitando o que ficou fora da medição.
+- Distinguir a sobrecarga normal de uma inconsistência no relatório.
+
+## Pré-requisitos
+
+Recupere os oito bits de um byte e a representação hexadecimal da aula 01.02. Da aula 01.03, lembre que um processo solicita serviços ao sistema operacional. Aqui ele pede a entrega de dados a outro processo. No laboratório basta copiar um pequeno programa em Python 3 ou acompanhar as contas em papel.
+
+## Qual problema cada camada resolve?
+
+Um **protocolo** estabelece formato, significado e regras de troca de dados. Uma **camada** reúne funções que oferecem um serviço à camada acima. Isso permite usar a mesma aplicação num cabo Ethernet ou numa rede sem fio. A [RFC 1122, seções 1.1.3 e 1.3.3](https://www.rfc-editor.org/rfc/rfc1122.html) descreve a pilha Internet. Para acompanhar o sinal, separamos também a parte física do acesso à rede.
+
+Pense em uma encomenda que vai em uma caixa com etiqueta de entrega e depois em uma sacola de transporte local. O entregador pode trocar a sacola entre trechos. A analogia ajuda a visualizar as fronteiras, mas falha quando uma mensagem é dividida em vários segmentos ou quando dados de várias escritas viajam juntos.
+
+**Encapsular** é usar os dados recebidos de cima como carga útil e acrescentar informações de controle. O cabeçalho vem antes da carga. Alguns protocolos acrescentam também um campo no fim, o trailer. O conjunto visto por um protocolo é a sua **unidade de dados** (PDU, de *protocol data unit*).
+
+| Camada | Unidade no exemplo | Pergunta respondida |
+| --- | --- | --- |
+| Aplicação | Mensagem | Que operação a biblioteca solicitou? |
+| Transporte | Segmento TCP ou datagrama UDP | A quais portas de origem e destino pertence a comunicação? |
+| Internet ou rede | Pacote IP, também chamado datagrama IP | Quais são os endereços IP de origem e destino? |
+| Enlace | Quadro Ethernet | Quais interfaces participam deste trecho local? |
+| Física | Bits codificados em sinais | Como representar esses bits no meio escolhido? |
+
+A parte física pode usar sinais elétricos, ópticos ou de rádio. A tabela usa uma divisão didática em cinco partes. No vocabulário do [modelo OSI](https://www.ibm.com/think/topics/osi-model), física, enlace, rede e transporte correspondem às camadas 1 a 4. As funções superiores de sessão, apresentação e aplicação ficam agrupadas aqui em aplicação.
+
+Um **enlace** é o trecho local que permite a duas interfaces trocar quadros. Uma **interface** é o ponto de conexão de um equipamento com a rede. Neste exemplo usamos **Ethernet**, a tecnologia da rede cabeada. O **roteador** interliga redes e escolhe por qual interface encaminhar cada pacote.
+
+### Quem recebe os bytes?
+
+O processo usa uma interface de comunicação do sistema, frequentemente chamada de *socket*. A **porta de transporte** é um número. Ela ajuda a identificar o serviço ou a conversa junto com o protocolo e os endereços. Uma porta de switch, que estudaremos na próxima aula, é uma interface de rede.
+
+O [TCP](https://www.rfc-editor.org/rfc/rfc9293.html) entrega um fluxo ordenado de bytes, usa números de sequência e pode retransmitir dados. Se o programa escreve 60 bytes e depois 40, o receptor precisa de uma regra da aplicação para reconhecer mensagens. Uma leitura de 100 bytes pode reunir as duas escritas. A aplicação também pode receber porções menores.
+
+O [UDP](https://www.rfc-editor.org/rfc/rfc768.html) preserva a separação entre datagramas e oferece um cabeçalho menor. Ele próprio não garante entrega, ordenação ou recuperação da perda. No exemplo da biblioteca, o protocolo de aplicação usa TCP. O cenário UDP do simulador serve para comparar custos de transporte, sem pressupor que o mesmo serviço aceite a troca.
+
+## Uma requisição em dois enlaces
+
+Considere um cliente A, um roteador R com duas interfaces e um servidor B em outra rede. Suponha que a conexão TCP esteja pronta, os endereços locais sejam conhecidos e não haja tradução de endereços, túneis nem fragmentação. A entrega passa por dois enlaces Ethernet.
+
+```mermaid O cliente encapsula a mensagem. O roteador recebe o primeiro quadro, consulta o IP e cria outro quadro. O servidor entrega os dados à aplicação.
+flowchart TD
+  A["Aplicação em A"] --> T["Segmento TCP"]
+  T --> P["Pacote IPv4"]
+  P --> Q["Quadro de A para R"]
+  Q -->|Sinais| R["R examina o pacote IP"]
+  R --> S["Novo quadro de R para B"]
+  S -->|Sinais| B["B verifica o quadro"]
+  B --> I["IPv4 identifica TCP"]
+  I --> D["TCP entrega bytes à aplicação"]
+```
+
+1. **Na origem**, o TCP inclui as portas. O IPv4 inclui os endereços IP e o campo Protocolo, com [valor 6 para TCP ou 17 para UDP](https://www.iana.org/assignments/protocol-numbers/protocol-numbers.xhtml). Ethernet II inclui os endereços MAC, identificadores de interfaces no enlace local, e o campo EtherType, que vale `0x0800` para IPv4.
+2. **No primeiro enlace**, o destino MAC é o da interface de entrada de R. O servidor B fica além desse enlace. Seu endereço IP já aparece como destino no pacote.
+3. **No roteador**, a informação local é retirada. R escolhe a saída pelo destino IP. Ao encaminhar, reduz o TTL, campo que limita a vida do pacote, em pelo menos uma unidade e atualiza a soma de verificação do cabeçalho IPv4. Se o TTL se esgotar, o pacote é descartado. Se houver rota e o pacote puder seguir, R o coloca em um novo quadro.
+4. **No servidor**, o enlace verifica o quadro. O EtherType indica como interpretar os dados. O IPv4 identifica o transporte e o TCP localiza a conexão, ordena os bytes e os disponibiliza ao processo. Essa leitura sucessiva das informações de controle é o **desencapsulamento**.
+
+| Trecho | MAC de origem → destino | IP de origem → destino | Portas TCP | TTL de exemplo |
+| --- | --- | --- | --- | ---: |
+| Primeiro | A → R de entrada | A → B | 51000 → 8080 | 64 |
+| Segundo | R de saída → B | A → B | 51000 → 8080 | 63 |
+
+As letras representam os endereços das interfaces indicadas. Para dois roteadores em série, teríamos três trechos e três quadros sucessivos. Se B estivesse no mesmo enlace de A, o MAC de destino poderia ser diretamente o de B. A travessia de um switch transparente no mesmo enlace preserva o par de MACs e o TTL. O comportamento do roteador segue a [RFC 1812, seções 5.2 e 5.3.1](https://www.rfc-editor.org/rfc/rfc1812.html).
+
+## Onde entram os 58 bytes?
+
+Fixe o escopo da medição. Usaremos Ethernet II sem etiqueta de VLAN, IPv4 e TCP sem opções, uma mensagem contida em um segmento, sem dados adicionais de segurança. Mediremos o quadro do primeiro endereço MAC até o fim do FCS. O [formato Ethernet](https://wiki.wireshark.org/Ethernet) e a [RFC 894](https://www.rfc-editor.org/rfc/rfc894.html) explicam esses limites.
+
+| Parte acrescentada | Bytes | Total acumulado |
+| --- | ---: | ---: |
+| Dados da aplicação | 100 | 100 |
+| Cabeçalho TCP | 20 | 120 |
+| Cabeçalho IPv4 | 20 | 140 |
+| Cabeçalho Ethernet, dois MACs de 6 e tipo de 2 | 14 | 154 |
+| Sequência de verificação do quadro (FCS) | 4 | 158 |
+
+No IPv4 e no TCP, cada cabeçalho mínimo ocupa cinco palavras de 32 bits. São $5 \times 4 = 20$ bytes em cada caso. Os campos IHL do [IPv4](https://www.rfc-editor.org/rfc/rfc791.html) e Data Offset do TCP indicam as extensões desses cabeçalhos em palavras, inclusive quando há opções.
+
+O **FCS** contém o resultado de um cálculo de detecção de erros sobre os campos anteriores do quadro. O receptor confere o valor para detectar danos. A verificação não corrige os bits nem confirma que a aplicação leu a mensagem.
+
+A participação dos dados úteis é $100/158 \approx 63{,}3\%$. Para enviar os bits do quadro em um enlace ideal de taxa $R$ em bits por segundo, o tempo de serialização de $Q$ bytes é $t=8Q/R$ segundos. A 100 Mbit/s, $8\times158/100\,000\,000$ corresponde a **12,64 microssegundos**. A conta exclui preâmbulo, delimitador, intervalo entre quadros, propagação, espera em filas, processamento e resposta. Uma medição do tempo total de uma consulta abrange mais etapas.
+
+### Os limites mudam o cálculo
+
+O campo de dados Ethernet deve ocupar ao menos 46 bytes neste modelo. Se o pacote for menor, o enlace acrescenta preenchimento (*padding*). Para um byte da aplicação em UDP, temos $1+8+20=29$ bytes de pacote. Faltam 17. O quadro terá $14+46+4=64$ bytes. O campo Comprimento Total do IPv4 continua indicando 29.
+
+Na outra ponta, a **MTU** é o tamanho máximo do pacote IP no enlace, aqui 1.500 bytes. O limite de carga TCP do exemplo é $1500-20-20=1460$ bytes por segmento. Com UDP, seriam 1.472 bytes de dados por datagrama sem fragmentação. Opções ou uma MTU menor no caminho reduzem o espaço. Uma escrita de 2.000 bytes pode ser distribuída pelo TCP entre segmentos. Fragmentação IP, quando permitida, é outra operação, feita sobre um datagrama IP.
+
+**Previsão para o simulador.** Com um byte de aplicação, trocar TCP por UDP encurtará o quadro? Compare os dois preenchimentos. Depois repita com 100 bytes. No primeiro caso o mínimo absorve a diferença. No segundo, o quadro UDP terá 146 bytes. O controle limita a carga à faixa comum de comparação.
+
+## Análise do chamado da biblioteca
+
+Os três registros iniciais fecham a conta sem bytes duplicados. Mas um segundo relatório informa 154 bytes. Duas hipóteses são uma mensagem quatro bytes menor e uma ferramenta que omite o FCS.
+
+Confira primeiro o comprimento IP dessa mesma transmissão. Se continuar em 140 e o quadro for exibido sem FCS, os 154 bytes estão explicados. Se o IP cair para 136 mantendo os cabeçalhos, investigue os 96 bytes da aplicação. Selecione temporariamente a mesma convenção nos dois relatórios de exemplo e depois restaure a visualização. Para validar, repita a conta com uma mensagem de 200 bytes. Espere 258 com FCS e 254 sem ele.
+
+## Laboratório prático
+
+**Pergunta.** Um quadro sempre aumenta um byte quando a aplicação acrescenta um byte? Registre previsões para as cargas TCP de 5, 6 e 7 bytes antes da execução.
+
+**Ambiente.** Use o editor do IDLE com Python 3 em Windows, Linux ou macOS. Em um arquivo novo, cole o bloco, salve como `camadas.py` em uma pasta temporária e use *Run Module* (F5). Só há cálculos locais. Sem Python, preencha a mesma tabela usando o simulador. Não é preciso conectar equipamentos.
+
+<LabDownload />
+
+```python
+# Cada par contém os bytes da aplicação e o tamanho do cabeçalho de transporte.
+casos = [(5, 20), (6, 20), (7, 20), (100, 20), (1, 8), (1460, 20)]
+for dados, transporte in casos:
+    # IPv4 sem opções. Recuse um pacote que exigiria outro tratamento.
+    pacote = dados + transporte + 20
+    if dados < 0 or pacote > 1500:
+        print(dados, "fora do modelo")
+        continue
+    # Preencha só a diferença até o mínimo e some os campos Ethernet.
+    extra = max(0, 46 - pacote)
+    quadro = 14 + pacote + extra + 4
+    print(dados, pacote, extra, quadro)
+```
+
+Cada linha mostra dados, pacote, preenchimento e quadro, em bytes. Confira a previsão.
+
+| Dados | Pacote | Preenchimento | Quadro |
+| ---: | ---: | ---: | ---: |
+| 5 | 45 | 1 | 64 |
+| 6 | 46 | 0 | 64 |
+| 7 | 47 | 0 | 65 |
+| 100 | 140 | 0 | 158 |
+| 1 via UDP | 29 | 17 | 64 |
+| 1.460 | 1.500 | 0 | 1.518 |
+
+**Contraprova.** Troque o último par por `(1461, 20)`. Espere `fora do modelo`. O script recusa uma conta de quadro único acima da MTU. Se houver erro de recuo, recoloque as quatro posições internas do laço e mais quatro no bloco `if`. Se a saída começar em 63, reveja o preenchimento. Restaure os dados, feche o editor e exclua somente seu arquivo temporário.
+
+**Entrega.** Desenhe o caso de 7 bytes entre A e B. Mostre os dois pares MAC, o transporte, os comprimentos e o campo que diminui no roteador. Valide de trás para frente, retirando de 65 os 18 bytes Ethernet e os dois cabeçalhos de 20. Justifique por que essa subtração isolada falha para o primeiro caso.
+
+## Erros comuns
+
+- **Somar o FCS à MTU.** Os 1.500 bytes da MTU já delimitam o pacote IP. Cabeçalho e trailer Ethernet ficam fora.
+- **Usar os endereços do servidor em todas as camadas.** Descubra primeiro quem recebe o quadro no enlace atual.
+- **Tratar toda mensagem como um segmento.** A unidade da aplicação depende do formato dela. O TCP entrega um fluxo de bytes.
+- **Chamar a serialização de latência total.** Especifique o ponto inicial e o final da medição antes de comparar tempos.
+
+## Resumo
+
+Para explicar uma transmissão, identifique a unidade medida e marque suas fronteiras. O pacote viaja em quadros locais que o roteador substitui a cada salto. Os campos de controle e o preenchimento explicam as diferenças de tamanho. Antes da avaliação, reconstrua os totais de 100, 140 e 158 bytes sem consultar a tabela. Na próxima aula, acompanhe a decisão de um switch ao receber o primeiro quadro.

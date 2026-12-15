@@ -76,7 +76,9 @@ const { id } = Astro.locals.starlightRoute;
     toggle.setAttribute("aria-expanded", "false");
   };
   toggle.onclick = () => {
-    toggle.setAttribute("aria-expanded", String(root.classList.toggle("menu")));
+    const expanded = root.classList.toggle("menu");
+    toggle.setAttribute("aria-expanded", String(expanded));
+    if (expanded) document.querySelector<HTMLAnchorElement>("#nav a")?.focus();
   };
   document.querySelector<HTMLElement>(".shade")!.onclick = close;
   document.querySelector("#nav")!.addEventListener("click", (e) => {

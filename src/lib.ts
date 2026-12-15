@@ -1,10 +1,52 @@
 import modules from "./data/curriculum.json";
 export { modules };
 export const num = (i: number) => String(i).padStart(2, "0");
-export const lessons = modules[0].lessons.map((lesson, i) => ({
-  ...lesson,
-  id: num(i + 1),
-}));
+// As chaves de armazenamento e as rotas são independentes da posição na grade.
+const published: Record<string, string> = {
+  "01.01": "01",
+  "01.02": "02",
+  "01.03": "03",
+  "01.04": "04",
+  "01.05": "05",
+  "01.06": "06",
+  "02.01": "07",
+  "02.02": "08",
+  "02.03": "09",
+  "02.04": "10",
+  "02.05": "11",
+  "02.06": "12",
+};
+export const catalog = modules.map((m, i) => {
+  const moduleId = num(i + 1);
+  const entries = m.lessons.map((item, j) => {
+    const local = num(j + 1);
+    const ref = moduleId + "." + local;
+    const id = published[ref] || null;
+    return { ...item, moduleId, local, ref, id, available: !!id };
+  });
+  const available = entries.filter(
+    (l): l is typeof l & { id: string } => l.id !== null,
+  );
+  return { ...m, moduleId, entries, available };
+});
+export const activeModules = catalog.filter((m) => m.available.length);
+export const lessons = catalog.flatMap((m) => m.available);
+export function progressOf(list: typeof lessons, done: string[]) {
+  const count = list.filter((l) => done.includes(l.id)).length;
+  return {
+    count,
+    total: list.length,
+    percent: list.length ? Math.round((count * 100) / list.length) : 0,
+  };
+}
+export function resume(last: string, done: string[]) {
+  const current = lessons.findIndex((l) => l.id === last);
+  const order =
+    current < 0
+      ? lessons
+      : [...lessons.slice(current), ...lessons.slice(0, current)];
+  return order.find((l) => !done.includes(l.id)) || order[0];
+}
 export type Resource = {
   glossary: string[][];
   cards: string[][];

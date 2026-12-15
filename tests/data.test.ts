@@ -2,6 +2,10 @@ import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import {
   modules,
+  catalog,
+  activeModules,
+  progressOf,
+  resume,
   lessons,
   resources,
   schedule,
@@ -64,8 +68,43 @@ describe("Catálogo e publicação", () => {
       });
     });
   });
-  it("publica as seis aulas com um MDX, recursos e banco correspondentes", () => {
-    expect(ids).toEqual(["01", "02", "03", "04", "05", "06"]);
+  it("publica as doze aulas com um MDX, recursos e banco correspondentes", () => {
+    expect(ids).toEqual([
+      "01",
+      "02",
+      "03",
+      "04",
+      "05",
+      "06",
+      "07",
+      "08",
+      "09",
+      "10",
+      "11",
+      "12",
+    ]);
+    expect(activeModules.map((m) => m.moduleId)).toEqual(["01", "02"]);
+    expect(catalog.flatMap((m) => m.entries)).toHaveLength(72);
+    expect(lessons.map((l) => l.ref)).toEqual([
+      "01.01",
+      "01.02",
+      "01.03",
+      "01.04",
+      "01.05",
+      "01.06",
+      "02.01",
+      "02.02",
+      "02.03",
+      "02.04",
+      "02.05",
+      "02.06",
+    ]);
+    expect(
+      catalog
+        .slice(2)
+        .flatMap((m) => m.entries)
+        .every((e) => !e.available && e.id === null),
+    ).toBe(true);
     expect(Object.keys(resources).sort()).toEqual(ids);
     expect(Object.keys(questions).sort()).toEqual(ids);
     expect(
@@ -305,4 +344,84 @@ describe("Persistência e portabilidade", () => {
       vi.unstubAllGlobals();
     }
   });
+});
+
+describe("Transição de Fundamentos para Redes", () => {
+  it("preserva o export v1, os cartões e as notas dos dois módulos", () => {
+    const imported = decode(JSON.stringify(state));
+    const combined = decode(
+      JSON.stringify({
+        ...imported,
+        last: "08",
+        done: [...imported.done, "07"],
+        stars: [...imported.stars, "10"],
+        notes: { ...imported.notes, "08": "VLAN 10" },
+        history: [...imported.history, attempt(6, "08")],
+        reviews: {
+          ...imported.reviews,
+          "10-2": schedule(undefined, false, now),
+        },
+      }),
+    );
+    expect(combined.history[0]).toEqual(state.history[0]);
+    expect(combined.notes).toEqual({
+      "06": state.notes["06"],
+      "08": "VLAN 10",
+    });
+    expect(combined.stars).toEqual(["02", "10"]);
+    expect(combined.reviews["06-0"]).toEqual(state.reviews["06-0"]);
+    expect(average(combined.history)).toBe("70%");
+    expect(
+      activeModules.map((m) =>
+        average(
+          combined.history.filter((t) =>
+            m.available.some((l) => l.id === t.id),
+          ),
+        ),
+      ),
+    ).toEqual(["80%", "60%"]);
+    expect(
+      activeModules.map((m) => progressOf(m.available, combined.done).count),
+    ).toEqual([1, 1]);
+    expect(
+      activeModules.map((m) => progressOf(m.available, imported.done).count),
+    ).toEqual([1, 0]);
+  });
+  it("retoma a última aula, avança pela fronteira e recupera pendências", () => {
+    expect(resume("", []).id).toBe("01");
+    expect(resume("09", []).id).toBe("09");
+    expect(resume("09", ["09"]).id).toBe("10");
+    expect(resume("06", ids.slice(0, 6)).id).toBe("07");
+    expect(resume("12", ids.slice(1)).id).toBe("01");
+    expect(resume("12", ids).id).toBe("12");
+  });
+  for (const id of ids.slice(6)) {
+    it(
+      id + " · conserva o gabarito nas 24 ordens das quatro alternativas",
+      () => {
+        function orders(a: string[]): string[][] {
+          return a.length
+            ? a.flatMap((item) =>
+                orders(a.filter((x) => x !== item)).map((row) => [
+                  item,
+                  ...row,
+                ]),
+              )
+            : [[]];
+        }
+        for (const q of questions[id]) {
+          const permutations = orders(q.a);
+          expect(permutations).toHaveLength(24);
+          for (const options of permutations) {
+            const results = options.map((choice) =>
+              score({ id, date: now, answers: [{ ...q, choice }] }),
+            );
+            expect(results).toEqual(
+              options.map((x) => (x === q.a[0] ? 100 : 0)),
+            );
+          }
+        }
+      },
+    );
+  }
 });

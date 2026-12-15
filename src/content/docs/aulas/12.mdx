@@ -1,0 +1,145 @@
+---
+title: "Diagnóstico por camadas"
+---
+
+import LabDownload from "../../../components/LabDownload.astro";
+
+## Objetivos de aprendizagem
+
+- Localizar a primeira dependência sem evidência de sucesso entre enlace, roteamento, resolução de nomes e aplicação.
+- Usar um controle comparável para distinguir hipóteses e indicar o que permanece desconhecido.
+- Entregar um chamado que outra pessoa consiga validar, com impacto, ação reversível e critério de encerramento.
+
+## Pré-requisitos
+
+Retome as aulas 02.01 a 02.05. Você vai identificar a qual enlace pertence um quadro, decidir se um destino está no prefixo local, escolher uma rota e interpretar registros de DNS, transporte e HTTP. Use apenas os registros fictícios da aula. Nenhuma consulta externa é necessária.
+
+## “A internet caiu” descreve um sintoma
+
+Às 09h10, a recepção informa que a agenda da escola parou. A sala dos professores continua abrindo o mesmo endereço. O chamado ainda precisa de escopo. Quantas estações foram observadas? Em que intervalo? O teste usou a mesma página e a mesma família IP? A segunda estação pode estar mostrando uma cópia antiga?
+
+Pense em localizar o ponto em que uma encomenda deixou de avançar. O último recibo restringe a busca. A ausência do próximo recibo também pode significar que ninguém o registrou. Na rede existe uma dificuldade adicional. A consulta de nome e a página podem seguir caminhos diferentes, e uma resposta em cache pode eliminar etapas. Reconstrua cada transação com os registros daquele instante.
+
+Separe **observação** de **interpretação**. “A consulta A retornou SERVFAIL às 09h10” é observação. “A resolução usada por essa estação falhou” é uma interpretação delimitada. “O servidor DNS queimou” exigiria evidência sobre o equipamento que a resposta não fornece.
+
+## O que cada camada permite concluir
+
+### Enlace, configuração e vizinhança
+
+Comece pela interface efetivamente escolhida. Em Ethernet, “portadora ativa” indica que a interface detectou o sinal físico do enlace. “Sem portadora” indica que ela não detectou esse sinal. Em Wi-Fi, a associação identifica o vínculo com um ponto de acesso. Ainda podem existir problemas de configuração, segmentação entre redes virtuais ou perda de quadros. Uma interface sem enlace e outra conectada na mesma estação pedem atenção especial à rota escolhida.
+
+Considere `192.0.2.70/26`. O bloco tem 64 endereços e vai de `192.0.2.64` a `192.0.2.127`. O resolvedor `192.0.2.66` é local. O portal `198.51.100.12` é remoto. Pela tabela do caso, a rede local sai diretamente pela interface e a rota padrão usa `192.0.2.65`.
+
+Para alcançar o resolvedor, o cliente Ethernet usa **ARP** para obter o endereço de enlace de `192.0.2.66`, se necessário. Para o portal remoto, procura o endereço de enlace do próximo salto `192.0.2.65`. Se faltar resposta ARP para o roteador, confira prefixo, rede virtual e disponibilidade desse vizinho. A falha ainda pode estar em qualquer desses pontos. Uma entrada antiga na tabela tampouco comprova que o vizinho continua acessível.
+
+No IPv6, a descoberta de vizinhos (**ND**) inclui a resolução por solicitações e anúncios de vizinho. A tabela de rotas e o estado dos vizinhos são próprios dessa família. Uma consulta AAAA bem-sucedida pode fornecer um endereço para o qual falta caminho IPv6. Consulte [RFC 826, geração e recepção de pacotes](https://www.rfc-editor.org/rfc/rfc826.html) e [RFC 4861, seções 5.2 e 7.2](https://www.rfc-editor.org/rfc/rfc4861.html).
+
+### Uma rota para cada destino
+
+A estação pode consultar o DNS local mesmo que falte a rota padrão. Sem outra rota aplicável ao portal, a resposta DNS correta ainda deixa a página inacessível. Por outro lado, uma rota específica para o portal permite alcançá-lo sem padrão, desde que o restante do caminho funcione. Confira o prefixo mais específico aplicável antes de concluir. A [RFC 1122, seção 3.3.1](https://www.rfc-editor.org/rfc/rfc1122.html) discute a decisão local ou remota e a [RFC 1812, seção 5.2.4.3](https://www.rfc-editor.org/rfc/rfc1812.html) trata da seleção nos roteadores IPv4.
+
+O diagrama organiza **a leitura dos registros**. Podemos avaliar a rota para um IP de referência mesmo quando a consulta de nome falhou. Na navegação comum, a aplicação pode precisar descobrir esse IP primeiro.
+
+```mermaid Para uma interface e família conhecidas, examine enlace, rota para o IP de referência, resolução e resposta da aplicação. Dados ausentes pedem nova evidência.
+flowchart TD
+  A{"Enlace ativo?"} -->|Não| B["Revisar vínculo"]
+  A -->|Sim| C{"Rota ao portal?"}
+  C -->|Sim| E{"Nome resolvido?"}
+  C -->|Não| D["Conferir tabela"]
+  E -->|Não| F["Usar controle"]
+  E -->|Sim| G["Ver TLS e HTTP"]
+```
+
+Siga uma seta apenas quando houver um resultado registrado. **Sem teste** significa que falta informação. Uma rota listada descreve uma decisão local. A existência de resposta depende também dos demais saltos e do caminho de volta.
+
+### Nome, transporte e serviço
+
+Confira o nome exato, tipo solicitado, resolvedor, horário e indicação de cache. NXDOMAIN e a ausência de um registro de certo tipo são resultados distintos. Uma resposta negativa pode permanecer em cache depois de uma correção. SERVFAIL indica falha do processamento pelo servidor. Se houve apenas prazo esgotado, a resposta ou a pergunta pode ter se perdido. Compare [RFC 1035, seção 4.1.1](https://www.rfc-editor.org/rfc/rfc1035.html) e [RFC 2308, seções 2 e 5](https://www.rfc-editor.org/rfc/rfc2308.html).
+
+Para separar resolução e serviço, use um registro de controle fornecido pela equipe. Ele fixa o IP esperado, preserva o nome do portal, o caminho e a validação TLS. Digitar o IP no lugar do nome poderia selecionar outro site ou gerar erro de identidade. Se o controle devolve a agenda e a resolução normal falha, a investigação ganha foco.
+
+No percurso TCP do caso, uma conexão estabelecida ainda pode ser seguida de falha TLS. Uma resposta HTTP 503 identifica indisponibilidade comunicada por um serviço ou intermediário. Uma resposta 200 com página de login em vez de agenda também deixa o chamado em aberto. Leia o conteúdo esperado junto do [status HTTP](https://www.rfc-editor.org/rfc/rfc9110.html).
+
+O eco **ICMP** descrito na [RFC 792](https://www.rfc-editor.org/rfc/rfc792.html) é uma troca própria. Uma resposta demonstra que aquela troca ocorreu. O silêncio pode refletir perda ou política de tratamento do eco. Se o GET pelo nome trouxe a agenda correta no mesmo intervalo, a ausência de eco sozinha não justifica declarar interrupção da agenda.
+
+## Comparar casos sem misturar evidências
+
+Cada linha representa um caso independente, com o mesmo portal remoto IPv4 e DNS local. O traço indica etapa sem medição.
+
+| Caso | Enlace | Rota ao portal | DNS | Agenda |
+| --- | --- | --- | --- | --- |
+| A | Inativo | — | — | — |
+| B | Ativo | Ausente | IP correto | — |
+| C | Ativo | Via .65 | SERVFAIL | Só no controle |
+| D | Ativo | Via .65 | IP correto | 503 |
+| E | Ativo | Via .65 | IP correto | 200 e conteúdo correto |
+
+No caso A, investigue o vínculo da interface. Em B, a resposta local mostra por que culpar o DNS seria precipitado. Em C, o controle isola o efeito da resolução para o endereço fornecido. Em D, encaminhe horário e caminho à equipe da aplicação, incluindo a possibilidade de intermediários. Em E, registre sucesso naquela janela, mesmo que o eco fique sem resposta. No simulador, antecipe qual dado poderia derrubar sua hipótese antes de escolher cada alternativa.
+
+## Laboratório prático
+
+**Missão.** Redija o chamado da recepção. Às 09h10, duas de duas estações observadas no setor apresentaram o caso C. A sala dos professores tem uma estação de comparação com o caso E. Os registros abaixo pertencem a uma única estação da recepção. Todas as séries pedem a mesma agenda usando novas conexões, sem cópia local da página. O controle mantém nome e TLS e fixa o IP esperado.
+
+Durante um ensaio autorizado e fictício, a equipe restaurou na estação piloto o perfil anterior de resolução às 09h15, preservando uma cópia do perfil inicial para reversão. A segunda estação ainda aguarda reteste. O critério local de aceite é recuperar **três acessos consecutivos pelo nome com o conteúdo correto na mesma janela de reteste, em cada estação afetada**.
+
+1. Antes de executar, marque quais linhas podem contar para o aceite. O controle com IP fixado serve para diagnóstico.
+2. Em um editor local com Python 3.10 ou posterior no Windows, Linux ou macOS, execute o bloco como programa em arquivo novo. Não há acessos à rede, dependências externas ou necessidade de privilégios. Em papel, conte apenas os pares com código 200 e conteúdo `agenda`.
+
+<LabDownload />
+
+```python
+# Cada par registra status e conteúdo. None significa que não houve HTTP.
+amostras = [
+    ("09h10 pelo nome", [(None, "SERVFAIL")] * 3),
+    ("09h12 controle", [(200, "agenda")] * 3),
+    ("09h16 pelo nome", [(200, "agenda"), (200, "login"), (200, "agenda")]),
+    ("09h20 pelo nome", [(200, "agenda")] * 3),
+]
+for janela, serie in amostras:
+    # Uma janela vazia não tem taxa definida.
+    if not serie:
+        print(janela, "sem dados")
+        continue
+    # Cada comparação verdadeira contribui com um sucesso.
+    n = sum(codigo == 200 and texto == "agenda" for codigo, texto in serie)
+    print(janela, n, "de", len(serie), round(100 * n / len(serie), 1), "%")
+```
+
+### Conferência e hipótese concorrente
+
+Para $n$ sucessos em $N$ tentativas observadas, com $N>0$, calcule a porcentagem
+
+$$
+p = 100 \cdot \frac{n}{N}.
+$$
+
+As quatro janelas devem indicar 0%, 100%, 66,7% e 100%. O Python usa ponto decimal. Às 09h16 há três respostas 200, mas apenas duas agendas. Confira manualmente a sequência. Às 09h20, a piloto satisfaz o aceite. Falta confirmar a segunda estação. A melhora após a mudança favorece a hipótese de resolução, sem provar por si só a causa original nem explicar a página de login.
+
+Ao comparar janelas com tamanhos diferentes, subtraia as taxas. Uma passagem de 1 sucesso em 4 tentativas para 3 em 6 equivale a sair de 25% para 50%. O ganho foi de **25 pontos percentuais**. A melhora relativa, calculada sobre os 25% iniciais, foi de 100%. Se a taxa inicial for zero, evite dividir por ela.
+
+Troque a última série por `[]`. Espere `sem dados`. Depois substitua a série por `[(200, "agenda")] * 2`. A taxa volta a 100%, mas duas tentativas ainda não atingem o critério. Se ocorrer erro de sintaxe, confira os colchetes e a indentação. Pare caso o programa solicite acesso à rede. Restaure a série original e repita ou descarte o arquivo. Consulte as [funções do Python](https://docs.python.org/pt-br/3/builtins/functions.html) para conferir a contagem e o arredondamento.
+
+### Produto final e rubrica
+
+Escreva seu chamado antes de ler o modelo. Atribua de zero a dois pontos por linha. Dê dois se o critério estiver completo, um se houver informação parcial e zero se faltar o item ou houver contradição.
+
+| Critério | Para receber dois pontos |
+| --- | --- |
+| Escopo | Identificar serviço, horário e estações afetadas e de comparação |
+| Evidência | Citar SERVFAIL, controle e resultado pelo nome, sem misturar séries |
+| Hipótese | Explicar por que uma indisponibilidade geral é menos provável e registrar uma incerteza |
+| Intervenção | Registrar horário, mudança única e forma autorizada de reversão |
+| Aceite | Comparar conteúdo e status, quantificar o reteste e nomear a pendência |
+
+**Exemplo de encaminhamento.** Às 09h10, as duas estações observadas na recepção falharam ao abrir a agenda. A estação comparável dos professores acessou normalmente. Ambas na recepção registraram SERVFAIL. Na piloto houve três falhas pelo nome e três sucessos com IP fixado, mantendo nome e TLS. Suspeitamos do caminho de resolução usado pelo setor. Uma queda geral da agenda parece improvável. Às 09h15, a equipe restaurou na piloto o perfil anterior de resolução. O perfil salvo permite reverter a alteração se houver regressão. Às 09h16, duas de três respostas exibiram a agenda e uma exibiu login. Às 09h20, três acessos consecutivos pelo nome exibiram a agenda. Suporte deve verificar a segunda estação pelo mesmo critério e investigar o login inesperado antes do encerramento.
+
+## Erros comuns
+
+- **Tratar ausência de teste como falha.** Declare o que falta e qual registro resolveria a dúvida.
+- **Mudar rota e resolvedor juntos.** Mantenha uma variável por comparação e preserve o estado anterior.
+- **Concluir pelo setor inteiro a partir da piloto.** Declare o tamanho da amostra e o escopo ainda pendente.
+- **Omitir a privacidade.** Use identificadores fictícios e retire nomes pessoais, dados de sessão e conteúdo particular dos registros de estudo.
+
+## Resumo
+
+Um diagnóstico útil relaciona cada afirmação com um destino, uma família IP e um instante. O controle testa uma hipótese mantendo as demais condições. O aceite exige reproduzir a tarefa original. Para encerrar o módulo, explique sem consultar a tabela como uma estação pode obter o endereço correto sem alcançar a página e como pode abrir a página mesmo sem resposta de eco.

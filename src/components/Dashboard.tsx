@@ -15,27 +15,46 @@ import {
   Box,
   ClipboardCheck,
   BookOpen,
+  Network,
+  Wifi,
+  Waypoints,
+  Route,
+  Server,
+  ListChecks,
 } from "lucide-react";
+import Topology from "./Topology";
 import Processor from "./Processor";
 import {
   aula,
-  lessons,
-  modules,
+  catalog,
+  activeModules,
+  progressOf,
+  resume,
   href,
   average,
   weaknesses,
-  lesson,
 } from "../lib";
 import { useProgress } from "../store";
 export default function Dashboard() {
   const { last, done, history } = useProgress();
-  const current =
-    lesson(last && !done.includes(last) ? last : "") ||
-    lessons.find((l) => !done.includes(l.id)) ||
-    lesson(last) ||
-    lessons[0];
-  const errors = weaknesses(history).length,
-    pct = Math.round((done.length / lessons.length) * 100);
+  const current = resume(last, done);
+  const group = catalog[+current.moduleId - 1];
+  const { count, total, percent: pct } = progressOf(group.available, done);
+  const errors = weaknesses(history).length;
+  const icons = [
+    Cpu,
+    Binary,
+    Monitor,
+    Power,
+    HardDrive,
+    CircuitBoard,
+    Network,
+    Wifi,
+    Waypoints,
+    Route,
+    Server,
+    ListChecks,
+  ];
   return (
     <>
       <div className="between title">
@@ -45,11 +64,11 @@ export default function Dashboard() {
         </a>
       </div>
       <div className="highlight">
-        <Processor />
+        {current.moduleId === "02" ? <Topology /> : <Processor />}
         <div>
           <span className="eyebrow">
             <BookOpen size={17} />
-            Módulo 01 <i /> Aula {current.id}
+            Módulo {current.moduleId} <i /> Aula {current.local}
           </span>
           <h2>{current.title}</h2>
           <p>
@@ -58,7 +77,7 @@ export default function Dashboard() {
               : current.goal}
           </p>
           <a className="btn" href={aula(current.id)}>
-            {current.id === last
+            {current.id === last && !done.includes(current.id)
               ? "Continuar aula"
               : done.includes(current.id)
                 ? "Revisar aula"
@@ -70,22 +89,20 @@ export default function Dashboard() {
       <div className="dashgrid">
         <section>
           <div className="between">
-            <span className="eyebrow">Módulo 01</span>
-            <small>{lessons.length} aulas</small>
+            <span className="eyebrow">Módulo {current.moduleId}</span>
+            <small>{total} aulas</small>
           </div>
-          <h2>{modules[0].title}</h2>
+          <h2>{group.title}</h2>
           <div className="rows">
-            {lessons.map(({ title, id }, i) => {
-              const Icon =
-                [Cpu, Binary, Monitor, Power, HardDrive, CircuitBoard][i] ||
-                BookOpen;
+            {group.available.map(({ title, id, local }) => {
+              const Icon = icons[+id - 1] || BookOpen;
               return (
                 <a key={id} href={aula(id)} className="lessonrow">
                   <span className="tile">
                     <Icon size={22} />
                   </span>
                   <span>
-                    <small>Aula {id}</small>
+                    <small>Aula {local}</small>
                     <strong>{title}</strong>
                   </span>
                   {done.includes(id) ? (
@@ -106,6 +123,27 @@ export default function Dashboard() {
               );
             })}
           </div>
+          {activeModules
+            .filter((m) => m !== group)
+            .map((m) => (
+              <a
+                key={m.moduleId}
+                className="other-module"
+                href={aula(
+                  m.available.find((l) => !done.includes(l.id))?.id ??
+                    m.available[0].id,
+                )}
+              >
+                <span>
+                  <small>
+                    Módulo {m.moduleId} · {progressOf(m.available, done).count}{" "}
+                    de {m.available.length} concluídas
+                  </small>
+                  <strong>{m.title}</strong>
+                </span>
+                <ArrowRight size={19} />
+              </a>
+            ))}
         </section>
         <aside>
           <section className="panel stats">
@@ -122,9 +160,9 @@ export default function Dashboard() {
               </div>
               <div>
                 <strong>
-                  {done.length} de {lessons.length} aulas
+                  {count} de {total} aulas
                 </strong>
-                <small>Módulo 01</small>
+                <small>Módulo {current.moduleId}</small>
               </div>
             </div>
             <div className="between">

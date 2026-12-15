@@ -2,7 +2,7 @@
 
 [Estudar no GitHub Pages](https://faegod.github.io/Estudafae/) · [Currículo](https://faegod.github.io/Estudafae/curriculo/) · [Primeira aula](https://faegod.github.io/Estudafae/aulas/01/)
 
-Plataforma estática em português brasileiro para estudar, experimentar e revisar fundamentos de TI. As seis aulas do módulo 01 estão disponíveis. Os módulos 02 a 12 apresentam planos de estudo com objetivos, competências e pré-requisitos, totalizando 72 aulas na grade.
+Plataforma estática em português brasileiro para estudar, experimentar e revisar fundamentos de TI. Esta edição local inclui as seis aulas de Fundamentos e as seis de Redes de computadores. Os módulos 03 a 12 continuam no plano de estudo. A grade tem 72 aulas. O endereço público acima depende da versão publicada no GitHub Pages.
 
 ![Painel do módulo de fundamentos](docs/telas/dashboard-1440-light.jpg)
 
@@ -11,6 +11,12 @@ Plataforma estática em português brasileiro para estudar, experimentar e revis
 Abra uma aula, use o sumário para chegar ao laboratório e compare sua previsão com o simulador. Marque a leitura como concluída quando quiser. Uma prova sorteia 10 das 20 questões da aula e embaralha as opções. A nota recomendada é 80%. O histórico preserva a explicação e a resposta de cada tentativa. A revisão lista o último erro por questão até um novo acerto. Cartões voltam em 10 minutos após um erro e em intervalos crescentes após acertos.
 
 O site roda sem conta, servidor de aplicação, API de IA ou serviços pagos. O armazenamento é local ao perfil do navegador. Em **Meus dados**, exporte o JSON antes de limpar o navegador ou mudar de aparelho. Importar substitui os dados após validação e confirmação. Mantenha a cópia privada e não registre informações sensíveis. Provas são formativas, com gabaritos disponíveis no código público.
+
+## Redes de computadores
+
+O módulo 02 começa com uma requisição da biblioteca e termina com um chamado de suporte avaliado por rubrica. Acesse **Currículo → Redes de computadores**. Cada aula oferece um simulador, um experimento em Python que pode ser baixado ou acompanhado no papel, cartões de revisão, glossário e prova comentada. Os exemplos usam dados sintéticos. Nenhum experimento acessa uma rede real.
+
+Consulte o [relatório de validação por aula](docs/validacao-02.md) e a [matriz de objetivos](docs/curriculo-02.md). Para gerar as capturas específicas de Redes, use `FULL_MATRIX=1 SCREEN_MODULE=02 npm run e2e` após o build. No PowerShell, defina `$env:FULL_MATRIX="1"` e `$env:SCREEN_MODULE="02"` antes de rodar os testes.
 
 ## Executar localmente
 

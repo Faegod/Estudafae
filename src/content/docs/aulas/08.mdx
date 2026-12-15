@@ -1,0 +1,148 @@
+---
+title: "Ethernet e redes sem fio"
+---
+
+import LabDownload from "../../../components/LabDownload.astro";
+
+Na biblioteca, o balcão A envia uma ficha para o tablet C. A impressora B, ligada a outra porta, recebe uma cópia do primeiro quadro e nenhuma do terceiro. Ao mudar de sala, C continua mostrando sinal forte, mas as fichas deixam de chegar. Você precisa explicar os dois eventos antes de recomendar qualquer mudança nos equipamentos.
+
+## Objetivos de aprendizagem
+
+- Desenhar as portas de um switch, o ponto de acesso sem fio e os limites de difusão em uma planta.
+- Reconstruir a tabela de endereços após cada quadro e prever em quais portas haverá cópias.
+- Distinguir descoberta de uma rede Wi-Fi, associação, liberação de dados e entrega pela rede local.
+- Comparar dois registros e justificar se o problema está no rádio, no vínculo da estação ou na separação lógica da rede.
+
+## Pré-requisitos
+
+Na aula 02.01, o quadro Ethernet envolvia um pacote IP para atravessar um enlace. Recupere a diferença entre endereço MAC, endereço IP e porta de transporte. Aqui seguiremos o quadro dentro de uma rede local (LAN). O laboratório usa três letras como apelidos de endereços e um programa local em Python 3.
+
+## A planta do escritório
+
+Um **switch** ou comutador liga equipamentos por interfaces chamadas portas. Em Ethernet comutada moderna, um enlace ponto a ponto em *full duplex* permite enviar e receber ao mesmo tempo. Uma **estação** sem fio usa o rádio para chegar ao **ponto de acesso** (AP). No modo ponte, o AP faz a ligação entre a rede local sem fio e a cabeada.
+
+```mermaid No cenário inicial, o switch liga o balcão pela P1, a impressora pela P2 e a ponte Wi-Fi pela P3. O tablet chega pela ponte.
+flowchart TD
+  S["Switch da biblioteca"]
+  S ---|P1| A["A · Balcão"]
+  S ---|P2| B["B · Impressora"]
+  S ---|P3| P["AP · Ponte"]
+  P ---|Rádio| C["C · Tablet"]
+```
+
+P1 e P2 ficam na recepção. P3 termina no AP da sala de leitura. O tablet C se associa ao AP. O switch vê o tráfego de C entrar por P3 e pode aprender vários endereços nessa única porta. O quadro que percorre o rádio tem formato 802.11. A ponte adapta o enquadramento ao Ethernet, preservando no cenário os endereços dos participantes da comunicação local. Uma ponte transparente não consome um salto IP.
+
+Pense em um porteiro que anota por qual corredor cada pessoa apareceu. Ele usa a anotação para encaminhar a próxima entrega. O limite da analogia é importante. O switch aprende observando o remetente no quadro, sem verificar a identidade de quem envia ou perguntar se o destinatário continua lá.
+
+## Como o switch aprende e decide
+
+Um endereço **MAC** de Ethernet identifica uma interface no enlace. Tem 48 bits, normalmente escritos em seis pares hexadecimais, como `02:00:00:00:00:0A`. Para abreviar, usaremos A, B e C como identificadores de unicast, isto é, de um destinatário individual.
+
+Uma **VLAN** é uma divisão lógica da LAN. Cada VLAN deste cenário forma um **domínio de difusão**, o conjunto que pode receber uma transmissão local dirigida a todos. Uma VLAN pode atravessar dois switches interligados. Para contar domínios de difusão, acompanhe a continuidade de cada VLAN na planta. Na planta inicial, as três portas pertencem à VLAN 10. As interfaces estão ativas, sem filtros adicionais, sem laços e com uma única VLAN por porta.
+
+A [documentação de comutação da Cisco](https://www.cisco.com/en/US/docs/internetworking/troubleshooting/guide/tr1923.html) descreve as decisões básicas. Para um quadro válido, aplique-as nesta ordem.
+
+1. **Classifique a entrada.** No nosso switch, a porta determina a VLAN.
+2. **Aprenda pela origem.** Associe o par (VLAN, MAC de origem) à porta de entrada. Se o dispositivo mudou de porta, atualize o registro. Entradas dinâmicas expiram após um período sem observação daquela origem. O intervalo depende da configuração.
+3. **Consulte o destino** na mesma VLAN e escolha a saída. A tabela usada aqui é também chamada de FDB, base de encaminhamento.
+
+| Destino | Decisão do switch |
+| --- | --- |
+| Unicast conhecido em outra porta | Enviar só para a porta indicada |
+| Unicast conhecido na própria entrada | Filtrar, pois o destino já fica daquele lado |
+| Unicast desconhecido | Replicar nas demais portas elegíveis da VLAN (inundação ou *flooding*) |
+| Difusão, MAC `FF:FF:FF:FF:FF:FF` | Replicar nas demais portas elegíveis da VLAN |
+
+No unicast desconhecido, o MAC de destino continua individual. Mesmo se uma cópia chegar ao cabo de B, a interface de B normalmente descarta o quadro destinado a C. Uma difusão (*broadcast*) já nasceu destinada a todos no domínio. **Mesmas saídas físicas podem corresponder a intenções diferentes.**
+
+### Três unicasts e uma difusão
+
+Comece com a tabela vazia e suponha C associado, autorizado e na VLAN 10. Cubra as duas últimas colunas e faça a previsão antes de ler cada linha.
+
+| Entrada | Aprendizado | Decisão | Saídas |
+| --- | --- | --- | --- |
+| A → C, P1 | A em P1 | C desconhecido | P2 e P3 |
+| C → A, P3 | C em P3 | A conhecido | P1 |
+| A → C, P1 | A em P1 renovado | C conhecido | P3 |
+| A → difusão, P1 | A em P1 renovado | Todos na VLAN | P2 e P3 |
+
+A passagem de um quadro por P2 não ensina onde B está. Para isso o switch precisa receber um quadro com origem B. Se a entrada de C expirar, o próximo A → C volta a sair por P2 e P3. Permanecer conectado e ter uma entrada dinâmica ativa são condições distintas.
+
+Para contar cópias de uma difusão, chame de $n$ o número de portas aptas da VLAN **incluindo** a entrada. Saem $n-1$ cópias. Com três portas, são duas. Com P3 em outra VLAN, restam apenas P1 e P2 no domínio da origem, logo sai uma. Essa conta mede as cópias no switch. Várias estações atrás do AP podem compartilhar uma única saída.
+
+## O que significa estar conectado ao Wi-Fi?
+
+Um **SSID** é o nome da rede sem fio, como “Leitura”. Um **BSSID** identifica um conjunto básico de serviço específico, neste cenário uma célula oferecida pelo AP. Dois APs podem anunciar o mesmo nome com BSSIDs distintos. Um rádio também pode oferecer [mais de um BSSID](https://www.cisco.com/c/en/us/td/docs/routers/access/wireless/software/guide/ServiceSetID.pdf#page=8). O nome por si só não determina a qual VLAN o tráfego será entregue.
+
+No exemplo de uma rede de infraestrutura com WPA2 Pessoal, acompanhe a [sequência de associação 802.11](https://documentation.meraki.com/Wireless/Design_and_Configure/Architecture_and_Best_Practices/802.11_Association_Process_Explained).
+
+1. **Descoberta.** A estação ouve anúncios periódicos (*beacons*) ou recebe respostas à busca por redes. Exibir o SSID indica que uma oferta foi detectada.
+2. **Autenticação inicial 802.11 e associação.** No fluxo escolhido, a estação e o AP trocam quadros de gerenciamento. O AP aceita a associação quando há compatibilidade e condições de atendimento.
+3. **Proteção e liberação dos dados.** A troca de chaves do WPA2 ainda precisa terminar. Uma associação aceita pode anteceder uma falha nessa etapa. Outros modos de segurança podem mudar a ordem e os mecanismos.
+4. **Serviços de rede.** Com dados liberados, a estação pode obter configuração IP, por exemplo via DHCP. Um endereço válido, um caminho até outra rede e a resolução de nomes precisam de evidências próprias.
+
+O AP em ponte do simulador usa uma porta de acesso com uma única VLAN. Em outras instalações, o AP pode transportar várias VLANs no mesmo cabo, identificando quadros com etiquetas 802.1Q conforme a [configuração de cada SSID](https://documentation.meraki.com/Wireless/Design_and_Configure/Configuration_Guides/Client_Addressing_and_Bridging/VLAN_Tagging_on_MR_Access_Points). Para comunicar redes IP de VLANs diferentes é necessário encaminhamento de camada 3, sujeito às políticas locais. O cenário não possui esse caminho.
+
+### Sinal forte e pouco tempo de transmissão
+
+Um **canal** ocupa uma faixa de frequências. No acesso convencional por contenção, equipamentos que conseguem ouvir uns aos outros no mesmo canal compartilham tempo de rádio. Eles verificam se o meio está ocupado e podem aguardar um intervalo aleatório antes de transmitir. Ainda podem ocorrer colisões e novas tentativas. Um segundo AP próximo no mesmo canal pode aumentar a disputa, mesmo anunciando outro SSID.
+
+Se dois grupos ocuparem, sem sobreposição, 35 ms e 45 ms de uma janela de 100 ms, restam no máximo 20 ms livres nessa janela. Isso limita oportunidades de transmissão. Converter os 20 ms diretamente em dados úteis exigiria conhecer taxas, quadros de controle e retransmissões. Para investigar lentidão, compare o mesmo serviço por cabo e por Wi-Fi no mesmo horário. Se só o grupo sem fio estiver lento, confira a ocupação do canal antes de atribuir a falha ao servidor. O [guia de canais da Meraki](https://documentation.meraki.com/Wireless/Design_and_Configure/Architecture_and_Best_Practices/Channel_Planning_Best_Practices) discute essa disputa.
+
+Um canal de rádio compartilhado e um domínio de difusão são fronteiras diferentes. Estações em VLANs distintas podem disputar tempo no mesmo canal. Estações em canais diferentes podem compartilhar uma VLAN por meio das pontes.
+
+## Diagnóstico da mudança de sala
+
+O técnico recebe registros sintéticos. Antes, C estava associado ao AP da sala de leitura, com dados autorizados e P3 na VLAN 10. Depois, o AP da sala nova anuncia o mesmo SSID, aceita a associação, libera os dados e encaminha C pela VLAN 20. A e B continuam na VLAN 10. Considere um AP de cada vez em P3.
+
+- **Hipótese de perda de associação.** Um quadro de C aprendido na VLAN 20 confirma que alguns dados atravessaram o rádio. Isso enfraquece a hipótese de desconexão completa.
+- **Hipótese de separação por VLAN.** A difusão de A só alcança P2. A entrada de C na VLAN 20 não serve para uma consulta na VLAN 10. Mesmo com excelente sinal, não há caminho local até A.
+- **Teste reversível.** No simulador, escolha a condição da VLAN 20. Envie C → A e depois A → difusão. Repita com a VLAN 10 e compare a porta de saída e a entrega a C. Restaure a condição inicial. Em suporte real, registre a divergência para conferir a política com a equipe responsável.
+
+A contraprova é escolher C desconectada. P3 continua na VLAN 10, então a difusão pode alcançar o AP. Sem vínculo ativo, C não a recebe. O simples registro de saída em P3 não prova a entrega pelo rádio.
+
+## Laboratório prático
+
+**Missão.** Recrie a decisão do switch sem usar infraestrutura real. Desenhe as três portas e anote quais registros deverão existir após A → C. Depois compare o retorno de C nos dois cenários de VLAN.
+
+**Ambiente.** No IDLE do Python 3 para Windows, Linux ou macOS, salve o bloco em um arquivo temporário novo chamado `ponte.py` e execute com F5. A lista de eventos pressupõe que a estação está associada e autorizada. Nenhuma interface de rede é acessada. Sem o interpretador, reproduza os quatro eventos em ordem no simulador.
+
+<LabDownload />
+
+```python
+# Cada letra representa um MAC. Cada porta aceita uma VLAN.
+portas = {"P1": 10, "P2": 10, "P3": 10}
+eventos = [("P1", "A", "C"), ("P3", "C", "A"),
+           ("P1", "A", "C"), ("P1", "A", "*")]
+tabela = {}
+for entrada, origem, destino in eventos:
+    # Aprenda a origem e procure o destino na mesma VLAN.
+    vlan = portas[entrada]
+    tabela[vlan, origem] = entrada
+    conhecida = tabela.get((vlan, destino))
+    # O asterisco representa difusão e nunca aparece como origem.
+    saidas = []
+    for porta, grupo in portas.items():
+        if grupo == vlan and porta != entrada:
+            if conhecida is None or porta == conhecida:
+                saidas.append(porta)
+    print(origem, destino, sorted(saidas))
+print(tabela)
+```
+
+O dicionário `tabela` usa uma chave composta. A consulta `get` devolve `None` se a chave ainda não existe. Na primeira execução, espere as saídas `['P2', 'P3']`, `['P1']`, `['P3']` e `['P2', 'P3']`. A tabela termina com A em P1 e C em P3, ambos na VLAN 10.
+
+**Variante.** Troque apenas o valor de P3 por 20 e execute todo o bloco novamente. As saídas devem ser `['P2']`, `[]`, `['P2']` e `['P2']`. Na segunda linha, a VLAN 20 só contém P3, que já é a entrada. Confira se a tabela final mostra C na VLAN 20. Se a tabela contiver C nas duas VLANs, reinicie a execução desde `tabela = {}`. Se aparecer `KeyError`, compare as grafias das portas. Restaure P3 em 10 e remova somente o arquivo temporário criado.
+
+**Entrega e conferência.** Entregue as duas plantas, as oito listas de saídas e uma explicação para a mudança do terceiro evento. Em uma frase, explique por que a associação de C ao Wi-Fi pode continuar válida mesmo quando o quadro de A deixa de chegar. Verifique cada lista por dois critérios independentes. Nenhuma saída pode coincidir com a entrada e todas devem pertencer à VLAN recebida. Como desafio, retire o segundo evento com P3 em 10. O próximo unicast ainda deve sair por P2 e P3 porque C nunca apareceu como origem.
+
+## Erros comuns
+
+- **Aprender pelo destino.** A chegada pela P1 informa o caminho de retorno à origem. O caminho até o destinatário pode continuar desconhecido.
+- **Confundir associação com acesso ao serviço.** Examine separadamente vínculo, autorização, rede local e configuração IP.
+- **Contar aparelhos em vez de portas.** Um só enlace até o AP pode atender vários clientes.
+- **Atribuir toda lentidão ao sinal.** Compare também tempo de canal ocupado, novas tentativas e alcance do problema entre estações.
+
+## Resumo
+
+O switch aprende pela origem e decide pelo destino dentro da VLAN. A ponte Wi-Fi estende a rede local a estações aptas a trocar dados. Um sinal forte ainda deixa em aberto o tempo de rádio disponível e o domínio lógico da estação. Para revisar, refaça os três primeiros eventos sem a tabela e explique como C pode estar associada e ainda assim isolada de A. Na aula seguinte, o foco passa dos limites de enlace aos prefixos de rede.

@@ -1,0 +1,139 @@
+{
+  "lab": "Reconstrução do quadro byte a byte",
+  "glossary": [
+    [
+      "Camada",
+      "Layer",
+      "Conjunto de funções que oferece um serviço à camada superior."
+    ],
+    [
+      "Encapsulamento",
+      "Encapsulation",
+      "Inclusão de uma unidade recebida como carga de um protocolo, que acrescenta seus campos de controle."
+    ],
+    [
+      "Carga útil",
+      "Payload",
+      "Dados transportados, definidos em relação à camada observada."
+    ],
+    [
+      "Segmento",
+      "Segment",
+      "Unidade do TCP com cabeçalho e, quando presentes, bytes da aplicação."
+    ],
+    [
+      "Datagrama IP",
+      "IP datagram",
+      "Unidade da camada Internet formada por cabeçalho IP e dados."
+    ],
+    [
+      "Quadro",
+      "Frame",
+      "Unidade do enlace usada para a entrega local."
+    ],
+    [
+      "Sequência de verificação do quadro",
+      "Frame Check Sequence",
+      "Campo de detecção de erros de transmissão do quadro."
+    ],
+    [
+      "Preenchimento",
+      "Padding",
+      "Bytes extras usados no exemplo Ethernet para atingir o comprimento mínimo."
+    ],
+    [
+      "Unidade máxima de transmissão",
+      "Maximum Transmission Unit",
+      "Tamanho máximo, em bytes, que um pacote IP pode ter para atravessar a interface sem fragmentação."
+    ],
+    [
+      "Tempo de serialização",
+      "Serialization delay",
+      "Tempo para colocar no enlace os bits considerados, dada a taxa de transmissão."
+    ]
+  ],
+  "cards": [
+    [
+      "Que unidades envolvem uma mensagem enviada por TCP sobre IPv4 e Ethernet?",
+      "Segmento TCP, pacote IPv4 e quadro Ethernet. Os bits são codificados em sinais."
+    ],
+    [
+      "Por que duas escritas TCP podem chegar em uma única leitura?",
+      "O TCP preserva a ordem dos bytes, sem conservar fronteiras entre escritas."
+    ],
+    [
+      "O que identifica o conteúdo de um quadro Ethernet II com EtherType 0x0800?",
+      "O valor indica IPv4. O campo Protocolo do IPv4 identifica o transporte."
+    ],
+    [
+      "Para qual MAC vai o primeiro quadro destinado a um servidor em outra rede via roteador?",
+      "Para o MAC do próximo salto local, nesse caso a interface do roteador."
+    ],
+    [
+      "O que muda no IPv4 quando o roteador encaminha sem tradução nem fragmentação?",
+      "O TTL diminui e a soma de verificação do cabeçalho precisa ser atualizada. Os endereços permanecem."
+    ],
+    [
+      "Quantos bytes de aplicação cabem em um segmento TCP com MTU 1.500, IPv4 e TCP sem opções?",
+      "1.460. Desconte 20 do cabeçalho IP e 20 do TCP."
+    ],
+    [
+      "Por que um pacote IPv4 de 29 bytes produz um quadro Ethernet II sem etiqueta de 64 bytes?",
+      "São 14 de cabeçalho, 29 de pacote, 17 de preenchimento e 4 de FCS."
+    ],
+    [
+      "Quanto demora a serialização de 100 bytes a 100 Mbit/s?",
+      "8 microssegundos. Divida os 800 bits pela taxa em bits por segundo."
+    ]
+  ],
+  "sources": [
+    [
+      "IETF · RFC 1122, arquitetura e unidades de dados",
+      "https://www.rfc-editor.org/rfc/rfc1122.html"
+    ],
+    [
+      "IBM · Camadas do modelo OSI",
+      "https://www.ibm.com/think/topics/osi-model"
+    ],
+    [
+      "IETF · RFC 9293, fluxo de bytes e segmentos TCP",
+      "https://www.rfc-editor.org/rfc/rfc9293.html"
+    ],
+    [
+      "IETF · RFC 768, formato do UDP",
+      "https://www.rfc-editor.org/rfc/rfc768.html"
+    ],
+    [
+      "IETF · RFC 791, cabeçalho IPv4",
+      "https://www.rfc-editor.org/rfc/rfc791.html"
+    ],
+    [
+      "IETF · RFC 1812, encaminhamento de IPv4 e TTL",
+      "https://www.rfc-editor.org/rfc/rfc1812.html"
+    ],
+    [
+      "IETF · RFC 894, encapsulamento de IPv4 em Ethernet",
+      "https://www.rfc-editor.org/rfc/rfc894.html"
+    ],
+    [
+      "RFC Editor · Correção 5141 sobre o máximo de 1.500 bytes",
+      "https://www.rfc-editor.org/rfc/inline-errata/rfc894.html"
+    ],
+    [
+      "Wireshark · Formato Ethernet e visibilidade do FCS",
+      "https://wiki.wireshark.org/Ethernet"
+    ],
+    [
+      "Python · Funções embutidas, max e print",
+      "https://docs.python.org/3/library/functions.html"
+    ],
+    [
+      "IANA · Identificadores de protocolo IP",
+      "https://www.iana.org/assignments/protocol-numbers/protocol-numbers.xhtml"
+    ],
+    [
+      "Python · Editor IDLE e execução de módulos",
+      "https://docs.python.org/3/library/idle.html"
+    ]
+  ]
+}

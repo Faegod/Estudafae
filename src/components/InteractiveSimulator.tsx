@@ -1,3 +1,5 @@
+import { Range, Choice, Result, fmt } from "./SimulationControls";
+import { NetworkSimulator } from "./NetworkSimulator";
 import { useState, type ReactNode } from "react";
 import {
   weights,
@@ -20,74 +22,13 @@ export const simulators: Record<string, string[]> = {
   "04": ["Inicialização"],
   "05": ["MBR e GPT", "Armazenamento em blocos"],
   "06": ["Circuito resistivo em corrente contínua"],
+  "07": ["Da mensagem ao quadro"],
+  "08": ["O caminho do quadro na VLAN"],
+  "09": ["Plano de endereçamento IPv4 e IPv6"],
+  "10": ["Escolha do próximo salto"],
+  "11": ["Tempo até a primeira resposta"],
+  "12": ["Triagem de chamados"],
 };
-
-const fmt = (n: number) =>
-  n.toLocaleString("pt-BR", { maximumFractionDigits: 3 });
-function Range({
-  label,
-  n,
-  set,
-  max,
-  min = 1,
-  unit = "",
-}: {
-  label: string;
-  n: number;
-  set: (n: number) => void;
-  max: number;
-  min?: number;
-  unit?: string;
-}) {
-  return (
-    <label className="sm-range">
-      <span>
-        {label}{" "}
-        <b>
-          {fmt(n)} {unit}
-        </b>
-      </span>
-      <input
-        aria-label={label}
-        aria-valuetext={fmt(n) + " " + unit}
-        type="range"
-        min={min}
-        max={max}
-        value={n}
-        onChange={(e) => set(e.currentTarget.valueAsNumber)}
-      />
-    </label>
-  );
-}
-function Choice<T extends string>({
-  label,
-  current,
-  set,
-  options,
-}: {
-  label: string;
-  current: T;
-  set: (v: T) => void;
-  options: readonly T[];
-}) {
-  return (
-    <label className="sm-choice">
-      {label}
-      <select value={current} onChange={(e) => set(e.currentTarget.value as T)}>
-        {options.map((o) => (
-          <option key={o}>{o}</option>
-        ))}
-      </select>
-    </label>
-  );
-}
-function Result({ children }: { children: ReactNode }) {
-  return (
-    <div className="sm-result" role="status" aria-atomic="true">
-      {children}
-    </div>
-  );
-}
 
 function Binary() {
   const [n, set] = useState(42);
@@ -640,6 +581,12 @@ const widgets: Record<string, Array<() => ReactNode>> = {
   "04": [Boot],
   "05": [Partition, Storage],
   "06": [Circuit],
+  ...Object.fromEntries(
+    ["07", "08", "09", "10", "11", "12"].map((id) => [
+      id,
+      [() => <NetworkSimulator id={id} />],
+    ]),
+  ),
 };
 export default function InteractiveSimulator({ id }: { id: string }) {
   return (

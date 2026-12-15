@@ -12,7 +12,6 @@ import {
   href,
   lesson,
   lessons,
-  num,
   resources,
   score,
   schedule,
@@ -26,12 +25,13 @@ export function LessonHeader({ id }: { id: string }) {
   const { stars } = useProgress();
   useEffect(() => save({ last: id }), [id]);
   const on = stars.includes(id);
+  const { moduleId, local } = lesson(id);
   return (
     <header className="lesson-head">
       <div className="between">
         <span className="eyebrow">
-          <a href={href("curriculo") + "#m01"}>Módulo 01</a>{" "}
-          <ChevronRight size={15} /> Aula {id}
+          <a href={href("curriculo") + "#m" + moduleId}>Módulo {moduleId}</a>{" "}
+          <ChevronRight size={15} /> Aula {local}
         </span>
         <button
           className="icon"
@@ -129,7 +129,7 @@ export const GlossaryTerm = ({ term }: { term: string[] }) => (
     <dt>
       {term[0]} <em lang="en">{term[1]}</em>
     </dt>
-    <dd>{term[2]}</dd>
+    <dd> {term[2]}</dd>
   </div>
 );
 export function ExamResult({ t }: { t: Attempt }) {
@@ -262,10 +262,10 @@ export function Flashcard({ id }: { id?: string }) {
     const timer = setInterval(() => setClock(Date.now()), 60000);
     return () => clearInterval(timer);
   }, []);
-  const list = Object.entries(resources)
-    .filter(([k]) => !id || id === k)
-    .flatMap(([k, r]) =>
-      r.cards.map(([q, a], i) => ({ k, q, a, key: k + "-" + i })),
+  const list = lessons
+    .filter((l) => !id || id === l.id)
+    .flatMap(({ id: k }) =>
+      resources[k].cards.map(([q, a], i) => ({ k, q, a, key: k + "-" + i })),
     )
     .sort((a, b) => (reviews[a.key]?.due || 0) - (reviews[b.key]?.due || 0));
   const due = list.filter((x) => (reviews[x.key]?.due || 0) <= clock);
@@ -287,7 +287,7 @@ export function Flashcard({ id }: { id?: string }) {
   return (
     <section className="panel flash" aria-live="polite">
       <small>
-        Aula {card.k} · {due.length} pendentes
+        Aula {lesson(card.k).ref} · {due.length} pendentes
       </small>
       <h3>{card.q}</h3>
       {show ? (
@@ -331,6 +331,9 @@ export function Finish({ id }: { id: string }) {
   const ready = useReady();
   const { done } = useProgress();
   const on = done.includes(id);
+  const index = lessons.findIndex((l) => l.id === id);
+  const prev = lessons[index - 1],
+    next = lessons[index + 1];
   return (
     <footer className="finish">
       <button
@@ -343,16 +346,11 @@ export function Finish({ id }: { id: string }) {
         {on ? "Aula concluída · desfazer" : "Marcar como concluída"}
       </button>
       <div className="between">
-        <a href={+id === 1 ? href("curriculo") : aula(num(+id - 1))}>
-          <ArrowLeft size={16} /> {+id === 1 ? "Currículo" : "Aula anterior"}
+        <a href={prev ? aula(prev.id) : href("curriculo")}>
+          <ArrowLeft size={16} /> {prev ? "Aula anterior" : "Currículo"}
         </a>
-        <a
-          href={
-            +id === lessons.length ? href("desempenho") : aula(num(+id + 1))
-          }
-        >
-          {+id === lessons.length ? "Desempenho" : "Próxima aula"}{" "}
-          <ArrowRight size={16} />
+        <a href={next ? aula(next.id) : href("desempenho")}>
+          {next ? "Próxima aula" : "Desempenho"} <ArrowRight size={16} />
         </a>
       </div>
     </footer>

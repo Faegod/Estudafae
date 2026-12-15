@@ -86,6 +86,13 @@ const items = [
       </ul>
       <Finish id={id} client:load />
     </article>
+    <dialog id="figure-viewer" aria-labelledby="figure-title" data-pagefind-ignore>
+      <div class="between">
+        <strong id="figure-title">Diagrama ampliado</strong>
+        <form method="dialog"><button class="btn secondary">Fechar</button></form>
+      </div>
+      <div class="diagram-pan" tabindex="0" role="region" aria-label="Diagrama com rolagem"></div>
+    </dialog>
     <nav class="toc" aria-label="Nesta aula" data-pagefind-ignore>
       <b class="eyebrow">Nesta aula</b>
       {items.map((h) => (
@@ -95,6 +102,25 @@ const items = [
   </div>
 )}
 <script>
+  const viewer = document.querySelector<HTMLDialogElement>("#figure-viewer");
+  if (viewer && typeof viewer.showModal === "function") {
+    const pan = viewer.querySelector<HTMLElement>(".diagram-pan")!;
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('.prose a[href$=".svg"]')) {
+      const diagram = link.querySelector("img");
+      if (!diagram) continue;
+      link.setAttribute("aria-haspopup","dialog");
+      link.addEventListener("click", event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        const expanded = diagram.cloneNode() as HTMLImageElement;
+        expanded.style.width = Math.ceil(1.25 * diagram.naturalWidth) + "px";
+        pan.replaceChildren(expanded);
+        viewer.showModal();
+        pan.scrollTo({left: Math.max(0,(pan.scrollWidth-pan.clientWidth)/2),top:0});
+        viewer.addEventListener("close",()=>link.focus({preventScroll:true}),{once:true});
+      });
+    }
+  }
   const links = [...document.querySelectorAll<HTMLAnchorElement>(".toc a")];
   const mark = () => {
     let current = links[0];

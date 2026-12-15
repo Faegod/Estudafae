@@ -1,0 +1,153 @@
+---
+title: "TCP, UDP e serviços de aplicação"
+---
+
+import LabDownload from "../../../components/LabDownload.astro";
+
+## Objetivos de aprendizagem
+
+- Justificar a escolha de transporte para um arquivo e para uma sequência de medições com prazo.
+- Reconstruir o acesso a uma página a partir da configuração IPv4, da consulta de nome e das mensagens da aplicação.
+- Calcular o tempo até o primeiro byte e identificar qual etapa explica uma diferença observada.
+
+## Pré-requisitos
+
+Retome a aula 02.04. Para um destino fora da sub-rede, a estação escolhe um próximo salto e entrega o quadro a ele. Agora acompanhe dois destinos diferentes, o servidor que informa o endereço do portal e o que fornece a página. Cada um pode ter uma rota própria.
+
+## Por que a segunda abertura é tão rápida?
+
+Na recepção de uma escola, o primeiro acesso a `https://portal.example/agenda` demora. A segunda consulta parece imediata. Um colega atribui tudo ao Wi-Fi. Outro acredita que o navegador guardou a página. Como separar as duas hipóteses se a agenda muda a cada acesso?
+
+Imagine uma ligação para uma biblioteca. Primeiro é preciso ter uma linha disponível, depois obter o número e finalmente pedir uma informação. É possível guardar o número e ainda fazer uma nova pergunta. A analogia tem limites. A rede pode manter várias conversas simultâneas e obter vários endereços para o mesmo nome.
+
+## A entrega que a aplicação recebe
+
+Duas aplicações na mesma máquina compartilham um IP. A **porta** é um número que ajuda o sistema operacional a entregar dados ao serviço correto dentro de um protocolo de transporte. Uma conexão TCP estabelecida se distingue pelo par de extremos, cada qual com IP e porta. Dois clientes podem conversar simultaneamente com a porta 443 do mesmo servidor usando origens distintas. Portas TCP e UDP têm espaços próprios.
+
+### TCP acompanha posições no fluxo
+
+O [TCP, RFC 9293, seções 2.2 e 3.5](https://www.rfc-editor.org/rfc/rfc9293.html) oferece à aplicação um fluxo de bytes ordenado e confiável. Na abertura típica, o cliente envia um segmento **SYN** com o número inicial de sequência. O servidor sincroniza seu próprio número e confirma o do cliente com **SYN e ACK**. O cliente confirma com **ACK**. Cada SYN consome uma posição no sentido em que viaja.
+
+Suponha que o cliente comece em 100. O primeiro byte de dados tem posição 101. Chegam 100 bytes, de 101 a 200. A confirmação cumulativa indica **201**, a próxima posição esperada. Se chegarem os bytes 301 a 400 antes de 201 a 300, o receptor pode guardar o bloco adiantado. A confirmação cumulativa continua em 201. Depois que a lacuna é preenchida, ela pode avançar para 401. O aplicativo recebe a sequência em ordem.
+
+O remetente usa confirmações e temporizadores para decidir sobre retransmissões. A janela anunciada pelo receptor protege sua capacidade de recepção. O controle de congestionamento limita o envio em função das condições da rede. Uma conexão pode falhar definitivamente. Mesmo um ACK válido confirma a recepção pelo TCP remoto, sem garantir que a aplicação gravou uma matrícula.
+
+O TCP também pode juntar ou separar os bytes de duas escritas. A aplicação precisa delimitar seus registros, por exemplo indicando o comprimento de cada mensagem. Para transferir uma planilha, é útil recuperar uma parte perdida mesmo que os próximos bytes precisem esperar.
+
+### UDP preserva mensagens
+
+O [UDP, RFC 768](https://www.rfc-editor.org/rfc/rfc768.html) envia **datagramas**. Cada mensagem entregue conserva seu limite. O protocolo dispensa uma abertura como a do TCP e por si só não assegura entrega, ordem, eliminação de duplicatas ou retransmissão. Isso deixa decisões para a aplicação ou para outro protocolo acima dele.
+
+Uma estação de meteorologia publica uma leitura a cada 100 ms. No painel ao vivo, o valor 52 já substituiu o 51 quando o 51 atrasado chega. Com números de sequência, o painel pode descartar a leitura antiga. Para o arquivo histórico, o mesmo descarte abriria uma lacuna. A equipe precisa recuperar a amostra faltante ou registrar sua ausência.
+
+UDP não promete menor latência. Uma aplicação que espere cada resposta e repita mensagens após um prazo longo pode ser bem mais lenta que uma conexão TCP já aberta. A [RFC 8085, seção 3](https://www.rfc-editor.org/rfc/rfc8085.html) detalha os cuidados com congestionamento e confiabilidade.
+
+## Da entrada na rede à agenda
+
+### Uma concessão de configuração
+
+Na entrada inicial de um cliente **DHCPv4**, considere o caso de sucesso conhecido como DORA.
+
+1. **Discover.** O cliente envia uma descoberta por difusão local. Um agente de retransmissão pode encaminhá-la a um servidor em outra rede.
+2. **Offer.** Um ou mais servidores oferecem endereços e parâmetros. Uma oferta ainda depende da seleção do cliente.
+3. **Request.** Na seleção inicial, o cliente comunica por difusão qual oferta escolheu.
+4. **Acknowledgement.** O servidor confirma a concessão com DHCPACK. O cliente verifica a configuração antes de usar o endereço.
+
+O protocolo usa UDP, com porta 67 no servidor e 68 no cliente. A ausência de uma oferta pode exigir nova tentativa. Com concessão válida, abrir outra página dispensa novo DORA. Na renovação, o cliente pode enviar DHCPREQUEST diretamente ao servidor original. Se expirar o prazo sem nova concessão, deve parar de usar aquele endereço concedido. Consulte a [RFC 2131, seções 3.1, 4.1 e 4.4](https://www.rfc-editor.org/rfc/rfc2131.html).
+
+No exemplo, a estação recebe `192.0.2.34`, máscara `255.255.255.0`, roteador `192.0.2.1` e servidor DNS `192.0.2.53`. As três últimas informações podem vir pelas opções 1, 3 e 6, respectivamente, da [RFC 2132](https://www.rfc-editor.org/rfc/rfc2132.html). Ter IP e máscara basta para decidir que esse DNS é local. Para alcançar o portal em `198.51.100.20`, a estação ainda precisa de uma rota aplicável. O provisionamento IPv6 tem mecanismos próprios.
+
+### Um nome pode ter várias respostas
+
+O **DNS** distribui informações sobre nomes. O resolvedor local consulta um resolvedor recursivo, que pode usar dados em cache ou buscar respostas seguindo delegações até os servidores responsáveis. O registro **A** contém um IPv4 e o **AAAA**, um IPv6. A consulta a um tipo pode voltar vazia mesmo quando há dados do outro tipo.
+
+O TTL de um pacote IPv4 diminui a cada roteador que o encaminha. No DNS a mesma sigla descreve outro limite, medido em segundos. O **TTL** de um registro indica por quanto tempo o dado pode ser reutilizado em cache em condições normais. Se chegou com 120 segundos e se passaram 45 segundos, restam até 75 segundos naquele cache. Uma entrada pode ser descartada antes. A página em si obedece a outras regras de armazenamento. Veja a [RFC 1034, seção 3.6](https://www.rfc-editor.org/rfc/rfc1034.html) sobre a validade dos registros.
+
+No DNS clássico, o servidor atende na porta 53. Uma consulta pequena pode usar UDP. Uma resposta truncada pode levar a uma nova consulta por TCP. Também se pode iniciar com TCP. Veja [RFC 1035, seções 3.4 e 4](https://www.rfc-editor.org/rfc/rfc1035.html), [RFC 3596, seção 2](https://www.rfc-editor.org/rfc/rfc3596.html) e [RFC 7766, seção 5](https://www.rfc-editor.org/rfc/rfc7766.html).
+
+| Resultado visto pelo cliente | O que registrar |
+| --- | --- |
+| NXDOMAIN | A resposta informa que o nome consultado não existe no contexto resolvido |
+| SERVFAIL | O servidor informou falha ao processar a consulta |
+| Prazo esgotado, ou *timeout* | Nenhuma resposta útil chegou dentro do prazo. Ainda falta descobrir o motivo |
+
+### A pergunta HTTP
+
+Com o endereço resolvido, o navegador do exemplo abre uma conexão TCP e negocia **TLS 1.3**, que protege a comunicação e permite verificar a identidade do servidor. Em seguida envia uma requisição HTTP com método `GET` para obter uma representação de `/agenda`. O nome do site continua importante para verificar a identidade e selecionar o serviço correto quando vários sites compartilham um IP.
+
+```mermaid Com a rede configurada, o nome pode vir do cache ou do DNS. Sem endereço utilizável, a requisição do exemplo para antes de abrir a conexão.
+flowchart TD
+  A["Configuração válida"] --> B{"Endereço válido em cache?"}
+  B -->|Sim| E["TCP e TLS"]
+  B -->|Não| C["Consultar DNS"]
+  C -->|Endereço| E
+  C -->|Falha| D["Registrar erro DNS"]
+  E -->|Sucesso| F["GET da agenda"]
+  F --> G["Status e conteúdo"]
+```
+
+O diagrama assume uma nova conexão e uma única família de endereços. Um acerto no cache DNS elimina a consulta externa. Depois de TCP e TLS bem-sucedidos, o status HTTP distingue o resultado do pedido.
+
+- **200** indica sucesso da requisição. Confira se o conteúdo é a agenda esperada.
+- **404** informa que o recurso atual não foi encontrado ou que o servidor prefere não revelar sua existência. Confira o caminho solicitado.
+- **503** indica indisponibilidade temporária do serviço que respondeu. Pode haver um intermediário retornando esse status.
+
+A [RFC 9110, seções 9 e 15](https://www.rfc-editor.org/rfc/rfc9110.html) define essas mensagens. Existe outro caminho frequente. No HTTP/3, o **QUIC** transporta fluxos confiáveis sobre UDP e integra TLS. Uma lacuna em um fluxo não obriga outro fluxo independente a esperar pelos mesmos bytes. Os fluxos ainda compartilham recursos da conexão. Veja [RFC 9114, seção 1.2](https://www.rfc-editor.org/rfc/rfc9114.html) e [RFC 9000, seção 12](https://www.rfc-editor.org/rfc/rfc9000.html).
+
+## Quanto tempo leva o primeiro byte?
+
+Considere uma troca pequena de HTTP/1.1 sobre TCP com TLS 1.3 completo, sem nova tentativa de negociação. O **RTT** é o tempo de ida e volta. Seja $R$ o RTT entre cliente e portal, $D$ o tempo total gasto com DNS e $S$ o processamento no servidor até começar a resposta. Tudo em milissegundos.
+
+$$
+T \approx D + 3R + S
+$$
+
+Contamos um RTT para abrir o TCP, outro para o cliente receber a resposta da negociação TLS e o terceiro para o GET ir e o primeiro byte voltar. O cliente pode enviar a conclusão do TLS junto dos primeiros dados HTTP. A [figura 1 da RFC 8446](https://www.rfc-editor.org/rfc/rfc8446.html) mostra o fluxo completo. A estimativa ignora perdas, sobreposição, filas adicionais e transmissão de grandes volumes. Ela começa depois de obter a configuração e termina antes da renderização da página.
+
+Se $D=25$, $R=40$ e $S=15$, obtemos $25+120+15=160$ ms. Com nome em cache local e nova conexão, esperamos 135 ms. Reutilizar a conexão pronta, sem consulta adicional, reduz a previsão para $40+15=55$ ms. Em todos os casos a agenda é pedida novamente. No simulador, preveja o efeito de dobrar o RTT com conexão nova e depois com conexão reaproveitada.
+
+## Laboratório prático
+
+**Pergunta.** Os 105 ms de diferença podem ser atribuídos só ao DNS? Compare três registros sintéticos. A página e o tempo de processamento são iguais. A coluna DNS representa toda a espera observada pelo cliente naquela etapa.
+
+**Entrega.** Desenhe uma linha do tempo para cada caso A, B e C. Parta de uma concessão DHCP já válida. Marque quando há consulta DNS, quando se aproveita o endereço ou a conexão, onde ocorrem TCP e TLS e quando o GET recebe o primeiro byte. Anote a duração de cada etapa e confronte a soma com a saída do programa.
+
+Use um editor local como o IDLE em Windows, Linux ou macOS com Python 3.10 ou posterior. Abra um arquivo novo, cole o bloco e execute como programa. Dispensa bibliotecas adicionais, rede, acesso administrativo e dados da sua estação. Se Python estiver indisponível, some as colunas em papel.
+
+<LabDownload />
+
+```python
+# Cenário, DNS em ms, RTT em ms, conexão nova e servidor em ms.
+casos = [
+    ("A", 25, 40, True, 15),
+    ("B", 0, 40, True, 15),
+    ("C", 0, 40, False, 15),
+]
+for nome, dns, rtt, nova, servidor in casos:
+    # Só uma conexão nova paga a abertura TCP e a negociação TLS.
+    abertura = 2 * rtt if nova else 0
+    # O GET sempre cruza a rede neste modelo.
+    total = dns + abertura + rtt + servidor
+    print(nome, total, "ms")
+```
+
+1. Preveja a ordem e execute. Esperam-se `A 160 ms`, `B 135 ms` e `C 55 ms`. A diferença A–B isola 25 ms de DNS. B–C isola dois RTTs, ou 80 ms. Somados, explicam os 105 ms.
+2. Troque os três valores de RTT de 40 para 80. Preveja primeiro usando apenas o número de viagens. A e B crescem 120 ms, C cresce 40 ms. Confira os totais de 280, 255 e 95 ms.
+3. Volte aos dados originais. Mude só o último 15 para 120. C agora leva 160 ms. Uma conexão pronta pode coexistir com um servidor lento. Compare a decomposição de A e C para explicar por que os totais iguais escondem causas diferentes.
+
+Se houver erro de indentação, alinhe as instruções dentro de `for` com quatro espaços. Se o programa pedir credenciais ou acesso externo, interrompa e confira o conteúdo copiado. Restaure a lista inicial e execute de novo ou descarte o arquivo. A [documentação de controle de fluxo do Python](https://docs.python.org/pt-br/3/tutorial/controlflow.html) explica a repetição e as decisões.
+
+**Retorno à recepção.** Os registros sustentam a hipótese de reaproveitamento da conexão e do endereço. O RTT idêntico enfraquece a hipótese de mudança no enlace nessa amostra. Os três GETs enfraquecem a explicação de que a página inteira veio do cache local. Antes de propor uma troca de equipamento, peça à equipe uma comparação equivalente em novas amostras, mantendo o mesmo recurso e anotando os tempos por etapa.
+
+## Erros comuns
+
+- **Contar DHCP em cada clique.** Confira primeiro a validade da concessão.
+- **Contar o DNS como um RTT até o site.** O servidor de nomes pode ser local e fazer várias consultas próprias.
+- **Tomar ACK como confirmação do cadastro.** Examine também a resposta da aplicação e o resultado da operação.
+- **Aplicar os três RTTs a toda navegação.** Conexões reutilizadas, HTTP/3 e acessos atendidos pelo cache seguem outros caminhos.
+
+## Resumo
+
+O TCP ordena bytes. O UDP conserva datagramas e permite que camadas superiores definam a recuperação. Uma resposta HTTP descreve o pedido já realizado. Para localizar uma demora, separe cada espera antes de comparar os totais.
+
+Sem olhar a fórmula, desenhe a troca que consome três RTTs. Depois risque as etapas que desaparecem ao usar uma conexão pronta. Explique ao colega da recepção por que a agenda pode chegar mais rápido mesmo com conteúdo novo.

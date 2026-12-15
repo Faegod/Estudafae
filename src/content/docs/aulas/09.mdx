@@ -1,0 +1,126 @@
+---
+title: "Endereçamento IPv4 e IPv6"
+---
+
+import LabDownload from "../../../components/LabDownload.astro";
+
+No mapa de uma clínica, Atendimento e Arquivo ocupam VLANs distintas. A planilha reserva `192.0.2.0/26` para Atendimento e `192.0.2.32/27` para Arquivo. As primeiras impressoras receberam números diferentes. Ainda assim, duas equipes podem entregar o mesmo endereço a equipamentos distintos. Como detectar o problema **antes** de configurar qualquer interface?
+
+## Objetivos de aprendizagem
+
+- Obter rede, difusão e intervalo de interfaces de uma sub-rede IPv4 a partir de um endereço e um prefixo.
+- Dimensionar blocos de tamanhos diferentes e justificar reservas sem sobreposição.
+- Expandir um endereço IPv6, identificar seus bits de sub-rede e repartir um `/56` em redes `/64`.
+
+## Pré-requisitos
+
+Retome AND binário e hexadecimal da aula 01.02 e o domínio de difusão da 02.02. Uma VLAN delimita o alcance de quadros de difusão. Um prefixo organiza endereços IP. Neste projeto usamos uma sub-rede de cada família por VLAN, uma escolha que simplifica o suporte. Criar uma VLAN, por si só, não distribui endereços.
+
+Todos os números dos exercícios pertencem a faixas reservadas para documentação pelas RFCs 5737 e 3849. Use-os apenas no papel ou nos modelos desta aula.
+
+## O que o número depois da barra controla
+
+Um endereço IP unicast identifica uma interface no contexto da rede. Um computador pode ter várias interfaces e uma interface pode ter vários endereços. Pense em um armário de prontuários identificado por sala e gaveta. Dois prontuários podem estar em salas diferentes com o mesmo número de gaveta. No IP a fronteira pode cair **dentro** de um grupo de dígitos. É por isso que comparar os três primeiros números da escrita decimal pode enganar.
+
+IPv4 tem 32 bits em quatro octetos de oito bits, escritos em decimal de 0 a 255. Na notação CIDR descrita na [RFC 4632](https://www.rfc-editor.org/rfc/rfc4632.html), a barra indica a quantidade $p$ de bits iniciais fixos. Os $32-p$ bits livres produzem $2^{32-p}$ endereços. Aumentar $p$ em um corta o bloco pela metade.
+
+### Do endereço da interface à rede
+
+Tome `192.0.2.77/26`. A máscara tem 26 uns seguidos de seis zeros. Os primeiros três octetos da máscara valem 255 e os dois bits seguintes somam 128 e 64. A máscara inteira é `255.255.255.192`. Faça AND bit a bit para conservar só o prefixo.
+
+| Campo | Último octeto | Decimal |
+| --- | --- | ---: |
+| Endereço da interface | `01001101` | 77 |
+| Máscara | `11000000` | 192 |
+| Rede por AND | `01000000` | 64 |
+| Mesma rede, sufixo todo em 1 | `01111111` | 127 |
+
+O prefixo é `192.0.2.64/26`. O primeiro endereço identifica a rede. O último, `192.0.2.127`, é o broadcast dirigido dessa sub-rede. Nas LANs IPv4 convencionais deste exemplo, as interfaces usam de `.65` a `.126`. A diferença inclusiva $126-65+1=62$ confirma $2^6-2$. Se o roteador ocupar `.65`, restam 61 posições antes de outras reservas.
+
+Para conferir sem binário, os blocos `/26` dentro desse `/24` começam de 64 em 64. O endereço 77 fica entre 64 e 127. O próximo bloco começa em 128. Uma entrada como `192.0.2.77/26` descreve uma interface válida, mas um campo que exige **o início do bloco** precisa de `192.0.2.64/26`.
+
+### Onde a conta muda
+
+Um `/31` compatível com a [RFC 3021, seção 2.1](https://www.rfc-editor.org/rfc/rfc3021.html) oferece os dois endereços a duas pontas de um enlace ponto a ponto. Um `/32` descreve um endereço exato. A regra de subtrair dois falha nos dois casos. No simulador, preveja o intervalo de `.77` ao passar de `/26` para `/27`. Depois compare os dois casos especiais. O bloco `/27` vai de `.64` a `.95`, pois agora há cinco bits livres.
+
+## Plano de endereços por setor
+
+Conte interfaces simultâneas, incluindo roteadores, impressoras, equipamentos fixos e a reserva de expansão. Um **gateway** é, neste plano, o roteador que recebe tráfego destinado a outras redes. A interface dele em cada setor também precisa de endereço. Atendimento precisa de 50 endereços já com essa margem. Arquivo precisa de 24. Uma rede de 32 endereços totais atende Arquivo com 30 utilizáveis, mas deixaria Atendimento com 20 faltando.
+
+O planejamento com **máscaras de tamanho variável** (VLSM) usa um prefixo por necessidade. Começar pelo maior bloco ajuda a evitar que sobras dispersas impeçam uma alocação grande. Cada início precisa estar alinhado ao tamanho do bloco.
+
+```mermaid O bloco original se divide em duas metades. Uma delas abriga dois setores e uma reserva menor.
+flowchart TD
+  A["192.0.2.0/24"] --> B[".0 a .127"]
+  A --> C["Reserva .128/25"]
+  B --> D["Atendimento .0/26"]
+  B --> E[".64 a .127"]
+  E --> F["Arquivo .64/27"]
+  E --> G["Reserva .96/27"]
+```
+
+O primeiro setor usa `.0` a `.63`. Dividimos o segundo grupo de 64 em duas partes de 32, uma para Arquivo e outra livre. A metade superior do bloco original continua inteira para expansão. Confira a soma $64+32+32+128=256$. Essa soma sozinha não prova que os intervalos sejam disjuntos.
+
+**Retome o chamado.** Uma hipótese é erro de contagem, outra é sobreposição. As capacidades de 62 e 30 bastam. Já o intervalo inicialmente proposto para Arquivo, de `.32` a `.63`, está contido no de Atendimento. Mesmo que as VLANs separem quadros, no mesmo domínio de roteamento essa ambiguidade compromete a entrega entre setores. Corrija apenas uma cópia do plano, movendo Arquivo para `.64/27`. Verifique limites, reservas e ocupação antes de encaminhar qualquer mudança à equipe.
+
+**Experimento no simulador.** Selecione Atendimento, último octeto 1 e prefixo 26. Anote onde termina o bloco. Passe para Arquivo com octeto 33 e prefixo 27, depois troque somente o octeto para 77. As duas opções atendem à demanda de Arquivo. Compare o início dos blocos com o limite anotado para detectar qual opção invade o espaço de Atendimento.
+
+## Como transportar o raciocínio para IPv6
+
+Um endereço IPv6 tem 128 bits. Escrevemos oito grupos de 16 bits, cada um com até quatro algarismos hexadecimais. A [RFC 4291, seção 2](https://www.rfc-editor.org/rfc/rfc4291.html) define o formato. A [RFC 5952, seção 4](https://www.rfc-editor.org/rfc/rfc5952.html) recomenda uma forma uniforme.
+
+1. Parta de `2001:0db8:1200:ab01:0000:0000:0000:0077`.
+2. Retire zeros à esquerda de cada grupo e use letras minúsculas. Você obtém `2001:db8:1200:ab01:0:0:0:77`.
+3. Comprima a maior sequência de grupos zero com `::` uma única vez. Em empate, use a primeira. A escrita canônica evita comprimir um grupo zero isolado. O resultado é `2001:db8:1200:ab01::77`.
+
+Para expandir, conte os cinco grupos visíveis e complete os três ausentes. O final `77` é hexadecimal, ou $7\times16+7=119$ em decimal.
+
+### Quantas redes cabem no bloco recebido?
+
+Considere `2001:db8:1200:ab00::/56`. Três grupos inteiros ocupam 48 bits. Os oito bits seguintes fixam `ab` no quarto grupo. Ao escolher `/64` por LAN, ficam oito bits para numerar sub-redes, de `00` até `ff`. São $2^{64-56}=256$ redes. Para Atendimento, use o quarto grupo `ab00`. Para Arquivo, `ab01`. O último possível é `abff`. No simulador, antecipe o quarto grupo da sub-rede de índice 16 e confira por que ele termina em `10`.
+
+Cada `/64` contém $2^{64}$ combinações. IPv6 usa multicast para funções de difusão e não define broadcast. Evite descontar dois endereços como no exemplo IPv4 ou presumir que toda combinação esteja disponível para uma estação. Há usos especiais, como endereços anycast, que podem identificar um conjunto de interfaces. Conforme a [RFC 6177](https://www.rfc-editor.org/rfc/rfc6177.html), a alocação de um local deve considerar quantas sub-redes ele precisa. O `/56` aqui é um exemplo de delegação.
+
+## Laboratório prático
+
+**Tarefa.** Entregue uma tabela com rede, faixa de interfaces, capacidade e justificativa para cada setor. Antes de executar, preveja os dois resultados de sobreposição e o último prefixo IPv6.
+
+Use um editor local com Python 3.10 ou posterior, por exemplo o IDLE em Windows, Linux ou macOS. Abra um arquivo de teste vazio, cole o bloco inteiro e execute como script. No IDLE, salve uma cópia nova e use F5. A [biblioteca padrão ipaddress](https://docs.python.org/3/library/ipaddress.html) faz contas em memória, sem privilégios ou consultas à rede. Sem Python, refaça as divisões no papel e use o simulador para conferir os limites.
+
+<LabDownload />
+
+```python
+# Compare o rascunho e a proposta por intervalos inteiros.
+from ipaddress import ip_network
+atendimento = ip_network("192.0.2.0/26")
+rascunho = ip_network("192.0.2.32/27")
+arquivo = ip_network("192.0.2.64/27")
+print(atendimento.overlaps(rascunho), atendimento.overlaps(arquivo))
+
+# Para as duas LANs convencionais, retire as duas extremidades.
+for rede in (atendimento, arquivo):
+    print(rede, rede[1], rede[-2], rede.num_addresses - 2)
+
+# Liste apenas as 256 sub-redes. Nunca enumere todos os endereços do /64.
+bloco = ip_network("2001:db8:1200:ab00::/56")
+redes = list(bloco.subnets(new_prefix=64))
+print(len(redes), redes[16], redes[-1])
+```
+
+O resultado esperado começa em `True False`. A primeira faixa vai de `192.0.2.1` a `192.0.2.62`. A segunda, de `192.0.2.65` a `192.0.2.94`. A última linha traz 256, `2001:db8:1200:ab10::/64` e `2001:db8:1200:abff::/64`.
+
+**Contraprova.** Mantenha `.64` e troque só o prefixo de Arquivo para `/28`. Mesmo sem sobreposição, as 14 posições ficam abaixo das 24 necessárias. Essa variação mostra por que uma planilha precisa de duas verificações. Recupere o `/27` e confirme que o último endereço de Atendimento vem antes do primeiro de Arquivo.
+
+Se aparecer `ValueError` com `host bits set`, confira se digitou um início de rede alinhado. Em caso de erro, interrompa e compare com o original. Nada precisa mudar nas configurações da máquina. Ao terminar, descarte apenas a cópia criada para o exercício.
+
+## Erros comuns
+
+- **Reservar um bloco pelo número de pessoas.** Um posto pode ter telefone, computador e outros dispositivos. Dimensione as interfaces.
+- **Confundir tamanho e comprimento do prefixo.** Um `/27` é mais específico e contém metade dos endereços de um `/26`.
+- **Ler `ab10` como a décima rede depois de `ab00`.** Cada casa hexadecimal vale uma potência de 16. O deslocamento é 16.
+
+## Resumo
+
+O prefixo fixa os bits que todos os endereços do bloco compartilham. Os restantes determinam o intervalo. Uma distribuição defensável mostra capacidade, alinhamento e ausência de interseções. Em IPv6, planeje quantas redes cabem na delegação antes de contar interfaces.
+
+Feche a tabela e explique por que `.32/27` é um bloco alinhado, mas inadequado para Arquivo neste plano. A seguir, use o mesmo raciocínio para prever qual rota atende a um destino.
