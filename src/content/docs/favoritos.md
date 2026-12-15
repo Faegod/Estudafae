@@ -1,0 +1,4 @@
+---
+title: Favoritos
+pagefind: false
+---

@@ -1,0 +1,105 @@
+---
+import Search from "@astrojs/starlight/components/Search.astro";
+import { Menu, Moon, Sun, Database, X } from "lucide-react";
+import { href } from "../lib";
+import { Sidebar } from "./Sidebar";
+import "katex/dist/katex.min.css";
+const { id } = Astro.locals.starlightRoute;
+---
+
+<header class="mast">
+  <button
+    class="icon mobile"
+    id="open-nav"
+    aria-label="Menu"
+    aria-expanded="false"
+    aria-controls="nav"
+  >
+    <Menu />
+    <X />
+  </button>
+  <a class="brand" href={href()}>
+    <img width="34" height="34" src={href() + "logo.svg"} alt="" />
+    IT Academy
+  </a>
+  <div class="bar">
+    <Search />
+    <button
+      id="theme"
+      class="icon"
+      aria-label="Alternar tema"
+      title="Alternar tema"
+    >
+      <Sun />
+      <Moon />
+    </button>
+    <a class="local" href={href("dados")}>
+      <Database size={17} />
+      Meus dados
+    </a>
+  </div>
+</header>
+<div class="shade"></div>
+<aside id="nav">
+  <Sidebar page={id} client:load />
+</aside>
+<div id="warning" role="alert">
+  Não foi possível acessar os dados locais. Exporte seu progresso antes de sair.
+</div>
+<div class:list={["canvas", { reading: id.startsWith("aulas/") }]}>
+  <slot />
+</div>
+<script>
+  const search = document.querySelector<HTMLButtonElement>("[data-open-modal]");
+  const shortcut = search?.querySelector("kbd")?.textContent?.trim();
+  if (search && shortcut)
+    search.setAttribute(
+      "aria-label",
+      search.getAttribute("aria-label") + " " + shortcut,
+    );
+  const keyboardScroll = () =>
+    document
+      .querySelectorAll<HTMLElement>(
+        "article pre, .katex-display, .prose table, .wide",
+      )
+      .forEach((el) => {
+        if (el.scrollWidth > el.clientWidth) el.tabIndex = 0;
+        else el.removeAttribute("tabindex");
+      });
+  keyboardScroll();
+  document.fonts.ready.then(keyboardScroll);
+  addEventListener("resize", keyboardScroll);
+  const root = document.documentElement;
+  const toggle = document.querySelector<HTMLButtonElement>("#open-nav")!;
+  const close = () => {
+    root.classList.remove("menu");
+    toggle.setAttribute("aria-expanded", "false");
+  };
+  toggle.onclick = () => {
+    toggle.setAttribute("aria-expanded", String(root.classList.toggle("menu")));
+  };
+  document.querySelector<HTMLElement>(".shade")!.onclick = close;
+  document.querySelector("#nav")!.addEventListener("click", (e) => {
+    if ((e.target as Element).closest("a")) close();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && root.classList.contains("menu")) {
+      close();
+      toggle.focus();
+    }
+  });
+  document.addEventListener("focusin", (e) => {
+    if (
+      root.classList.contains("menu") &&
+      (e.target as Element).closest(".canvas")
+    )
+      close();
+  });
+  document.querySelector<HTMLButtonElement>("#theme")!.onclick = () => {
+    const t = root.dataset.theme === "dark" ? "light" : "dark";
+    root.dataset.theme = t;
+    try {
+      localStorage.setItem("starlight-theme", t);
+    } catch {}
+  };
+</script>

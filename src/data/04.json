@@ -1,0 +1,100 @@
+{
+  "lab": "Identificar o modo de inicialização do Windows",
+  "glossary": [
+    [
+      "Firmware",
+      "Firmware",
+      "Código de baixo nível que prepara e controla funções da plataforma."
+    ],
+    [
+      "Autoteste de partida",
+      "Power-On Self-Test (POST)",
+      "Verificações iniciais de condições de funcionamento."
+    ],
+    [
+      "Memória não volátil",
+      "Non-volatile RAM (NVRAM)",
+      "Armazenamento persistente para variáveis da plataforma."
+    ],
+    [
+      "Partição do sistema EFI",
+      "EFI System Partition (ESP)",
+      "Partição onde podem residir programas EFI de partida."
+    ],
+    [
+      "Gerenciador de inicialização",
+      "Boot manager",
+      "Componente que escolhe uma opção de partida."
+    ],
+    [
+      "Carregador do sistema",
+      "OS loader",
+      "Programa que prepara o sistema operacional em memória."
+    ],
+    [
+      "Inicialização segura",
+      "Secure Boot",
+      "Política de autorização de imagens durante a inicialização."
+    ]
+  ],
+  "cards": [
+    [
+      "O que o modelo de SSD visível no firmware demonstra?",
+      "Detecção do dispositivo. A presença de um carregador utilizável ainda precisa ser verificada."
+    ],
+    [
+      "Qual é a diferença entre BootOrder e BootNext?",
+      "BootOrder estabelece a ordem normal. BootNext prioriza uma opção em uma partida."
+    ],
+    [
+      "Por que restaurar somente o volume do Windows pode ser insuficiente?",
+      "Os programas EFI podem estar em uma ESP separada e a opção de partida reside no firmware."
+    ],
+    [
+      "O que se encerra com ExitBootServices bem-sucedido?",
+      "Os serviços de boot do firmware. O sistema assume o gerenciamento dos recursos e alguns serviços de execução continuam disponíveis."
+    ],
+    [
+      "UEFI pode estar ativo com Secure Boot desabilitado?",
+      "Sim. A interface de partida e o estado da política de verificação são propriedades diferentes."
+    ],
+    [
+      "O que indica um erro de acesso ao consultar Secure Boot?",
+      "A consulta não obteve permissão. O estado permanece indeterminado."
+    ]
+  ],
+  "sources": [
+    [
+      "UEFI Forum · Boot Manager, capítulo 3",
+      "https://uefi.org/specs/UEFI/2.10/03_Boot_Manager.html"
+    ],
+    [
+      "UEFI Forum · UEFI 2.11, capítulo 7, Boot Services",
+      "https://uefi.org/sites/default/files/resources/UEFI_Spec_Final_2.11.pdf"
+    ],
+    [
+      "Microsoft Learn · Fases de inicialização do Windows",
+      "https://learn.microsoft.com/pt-br/troubleshoot/windows-client/performance/windows-boot-issues-troubleshooting"
+    ],
+    [
+      "Microsoft Learn · Windows e GPT",
+      "https://learn.microsoft.com/pt-br/windows-hardware/manufacture/desktop/windows-and-gpt-faq"
+    ],
+    [
+      "Microsoft Learn · Gerenciamento de chaves do Secure Boot",
+      "https://learn.microsoft.com/pt-br/windows-hardware/manufacture/desktop/windows-secure-boot-key-creation-and-management-guidance?view=windows-11"
+    ],
+    [
+      "Microsoft Learn · Configuração de partida e BitLocker",
+      "https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/bcd-settings-and-bitlocker"
+    ],
+    [
+      "Microsoft Learn · msinfo32",
+      "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/msinfo32"
+    ],
+    [
+      "Microsoft Learn · Confirm-SecureBootUEFI",
+      "https://learn.microsoft.com/en-us/powershell/module/secureboot/confirm-securebootuefi?view=windowsserver2025-ps"
+    ]
+  ]
+}

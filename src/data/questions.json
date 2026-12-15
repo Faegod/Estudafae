@@ -1,0 +1,1334 @@
+{
+  "01": [
+    {
+      "q": "Dois processadores executam o mesmo binário nativamente, mas têm pipelines diferentes. Qual camada define as instruções que o programa pode usar?",
+      "a": [
+        "A arquitetura do conjunto de instruções (ISA)",
+        "A microarquitetura do pipeline",
+        "O número de canais da memória",
+        "A política de substituição da cache"
+      ],
+      "why": "A ISA especifica a interface de instruções visível ao software. Implementações internas distintas podem respeitar o mesmo contrato.",
+      "topic": "Arquitetura de instruções"
+    },
+    {
+      "q": "No modelo sequencial, busca → X → execução. Em X, a CPU identifica a operação e os operandos. Qual é a etapa?",
+      "a": [
+        "Decodificação",
+        "Gravação do resultado",
+        "Tratamento de interrupção",
+        "Alocação de página"
+      ],
+      "why": "Decodificar significa interpretar a instrução buscada. Em CPUs modernas, as fases de várias instruções podem se sobrepor.",
+      "topic": "Ciclo de instrução"
+    },
+    {
+      "q": "Uma instrução soma R1 e R2 e escreve em R3. O que R3 representa nesse modelo?",
+      "a": [
+        "Um registrador de destino",
+        "Uma linha de cache reservada",
+        "O endereço físico do programa",
+        "O terceiro núcleo da CPU"
+      ],
+      "why": "Registradores são locais de armazenamento da CPU acessíveis pelas instruções. O resultado aqui não exige escrita explícita em RAM.",
+      "topic": "Registradores"
+    },
+    {
+      "q": "Qual unidade realiza uma operação AND bit a bit entre dois inteiros em uma CPU didática?",
+      "a": [
+        "Unidade lógica e aritmética",
+        "Controlador de memória",
+        "Unidade de gerenciamento de memória",
+        "Controlador de interrupções"
+      ],
+      "why": "A ULA combina operações lógicas e aritméticas. Traduzir endereços e controlar a memória são outras funções.",
+      "topic": "Unidades funcionais"
+    },
+    {
+      "q": "Uma instrução de salto condicional foi tomada. No modelo sequencial, o que deve refletir o endereço de destino para a próxima busca?",
+      "a": [
+        "Contador de programa",
+        "Registrador de dados da memória",
+        "Contador de ciclos",
+        "Ponteiro da pilha"
+      ],
+      "why": "O contador de programa orienta a busca. Um desvio tomado troca o fluxo sequencial pelo destino do salto.",
+      "topic": "Fluxo de controle"
+    },
+    {
+      "q": "Na consulta CPU → L1 → L2 → RAM, o dado falta em L1 e está em L2. O que ocorre no modelo mostrado?",
+      "a": [
+        "L2 fornece o dado sem exigir leitura da RAM",
+        "O sistema precisa ler o SSD",
+        "O processo recebe uma falha de página obrigatória",
+        "A RAM deve ser consultada antes de L2"
+      ],
+      "why": "O acerto em L2 satisfaz a consulta. Falta em cache de CPU e falha de página são fenômenos distintos.",
+      "topic": "Hierarquia de memória"
+    },
+    {
+      "q": "Um filtro percorre um vetor contíguo do primeiro ao último elemento. Qual propriedade explica o aproveitamento dos vizinhos trazidos na mesma linha de cache?",
+      "a": [
+        "Localidade espacial",
+        "Localidade temporal do mesmo endereço",
+        "Paralelismo entre processos",
+        "Persistência da memória"
+      ],
+      "why": "Uma linha contém bytes adjacentes. Percorrer posições próximas pode aproveitar a transferência anterior mesmo sem repetir um endereço.",
+      "topic": "Localidade"
+    },
+    {
+      "q": "Uma rotina consulta o mesmo contador repetidamente em um intervalo curto. Qual padrão favorece manter o contador perto da CPU?",
+      "a": [
+        "Localidade temporal",
+        "Acesso sequencial a blocos distantes",
+        "Aumento da capacidade do disco",
+        "Fragmentação interna"
+      ],
+      "why": "A reutilização próxima no tempo caracteriza localidade temporal. Um acesso futuro pode aproveitar uma cópia ainda presente na cache.",
+      "topic": "Localidade"
+    },
+    {
+      "q": "Uma cache leva 2 ns em toda consulta. Em 5% delas há 60 ns adicionais. Quanto vale o tempo médio neste modelo?",
+      "a": [
+        "5 ns",
+        "3 ns",
+        "62 ns",
+        "3,1 ns"
+      ],
+      "why": "O custo fixo é 2 ns. A penalidade média é 0,05 × 60 = 3 ns. A soma é 5 ns.",
+      "topic": "Latência média"
+    },
+    {
+      "q": "Um núcleo mantém 2 GHz e executa 3 bilhões de instruções a 2 ciclos por instrução em média. Qual é o tempo de CPU?",
+      "a": [
+        "3 s",
+        "1,5 s",
+        "0,75 s",
+        "6 s"
+      ],
+      "why": "São 6 bilhões de ciclos. Dividir pelos 2 bilhões de ciclos por segundo dá 3 s. O CPI multiplica a contagem de instruções.",
+      "topic": "Ciclos e frequência"
+    },
+    {
+      "q": "Para o mesmo número de instruções, A opera a 4 GHz com CPI 2 e B a 3 GHz com CPI 1. Quem termina primeiro, mantendo essas médias?",
+      "a": [
+        "B, pois executa 3 bilhões de instruções por segundo",
+        "A, pois seu clock é 1 GHz maior",
+        "A, pois CPI maior eleva o rendimento",
+        "Empatam, pois o programa é o mesmo"
+      ],
+      "why": "A taxa é frequência dividida pelo CPI. A realiza 2 bilhões de instruções por segundo e B realiza 3 bilhões.",
+      "topic": "Ciclos e frequência"
+    },
+    {
+      "q": "Um enlace transfere 64 bits por transferência e faz 100 milhões de transferências por segundo. Sem overhead, qual é a vazão decimal?",
+      "a": [
+        "800 MB/s",
+        "100 MB/s",
+        "6.400 MB/s",
+        "8 MB/s"
+      ],
+      "why": "Cada transferência leva 8 bytes. Multiplicando por 100 milhões, obtemos 800 milhões de bytes por segundo.",
+      "topic": "Largura de banda"
+    },
+    {
+      "q": "Duas interfaces entregam 1 GB/s em leituras longas, mas uma demora mais para responder a pedidos pequenos isolados. Qual medida ajuda a distingui-las?",
+      "a": [
+        "Latência por solicitação",
+        "Capacidade nominal em GB",
+        "Número de bits da ISA",
+        "Vazão máxima sequencial já medida"
+      ],
+      "why": "A latência mede a demora de cada operação. Vazão semelhante em grandes transferências não assegura o mesmo tempo por pedido.",
+      "topic": "Latência e vazão"
+    },
+    {
+      "q": "Em uma máquina uniforme, lscpu informa 1 socket, 6 núcleos por socket e 2 threads por núcleo, todas ativas. Quantas CPUs lógicas existem?",
+      "a": [
+        "12",
+        "6",
+        "3",
+        "24"
+      ],
+      "why": "Multiplique 1 × 6 × 2. As duas threads de cada núcleo compartilham recursos físicos, de modo que o ganho de desempenho depende da carga.",
+      "topic": "Núcleos e SMT"
+    },
+    {
+      "q": "Uma exportação ocupa uma única thread de cálculo. Outra máquina tem o dobro de núcleos idênticos, com mesma frequência. Por que o tempo pode mudar pouco?",
+      "a": [
+        "O trecho serial não se distribui sozinho entre núcleos",
+        "Uma thread exige dois processadores físicos",
+        "O dobro de núcleos reduz a frequência pela metade por definição",
+        "O sistema divide cada instrução entre todos os núcleos"
+      ],
+      "why": "Mais núcleos permitem executar trabalho independente. Para acelerar a parte serial, importa o desempenho da thread ou a mudança do algoritmo.",
+      "topic": "Núcleos e SMT"
+    },
+    {
+      "q": "Uma aplicação exige uma extensão de instruções e falha em uma VM. Qual dado conferir primeiro no Linux convidado?",
+      "a": [
+        "Arquitetura e flags expostas em lscpu",
+        "Tamanho da partição de inicialização",
+        "Modelo da fonte do hospedeiro",
+        "Espaço livre em /home"
+      ],
+      "why": "A aplicação depende das instruções disponíveis no convidado. A VM pode expor um subconjunto dos recursos do hospedeiro.",
+      "topic": "Diagnóstico de CPU"
+    },
+    {
+      "q": "Em SSD → controlador com DMA → RAM, qual tarefa a CPU pode evitar?",
+      "a": [
+        "Copiar cada palavra da transferência em um laço de software",
+        "Programar o endereço inicial do buffer no driver",
+        "Executar o programa que solicitou o dado",
+        "Verificar as permissões do arquivo no kernel"
+      ],
+      "why": "O DMA permite movimentar dados entre dispositivo e memória após configuração. Ainda pode haver trabalho de preparação e de conclusão para o sistema.",
+      "topic": "Entrada e saída"
+    },
+    {
+      "q": "O driver quer evitar consultar continuamente um dispositivo ocioso. Qual mecanismo permite que o dispositivo sinalize uma conclusão à CPU?",
+      "a": [
+        "Interrupção de hardware",
+        "Consulta ativa em laço",
+        "Aumento do tamanho do registrador",
+        "Predição de desvios"
+      ],
+      "why": "Uma interrupção pode avisar que há trabalho a tratar. A consulta ativa, ou polling, gasta ciclos verificando o estado repetidamente.",
+      "topic": "Entrada e saída"
+    },
+    {
+      "q": "Uma edição mantida somente na RAM convencional desaparece após perda total de energia. Qual explicação é consistente?",
+      "a": [
+        "A DRAM depende de alimentação e renovação periódica",
+        "A RAM é persistente até o sistema encerrar normalmente",
+        "Uma falta de cache apaga a memória de trabalho",
+        "A memória virtual grava cada edição em arquivo por definição"
+      ],
+      "why": "A DRAM é volátil. Para recuperar a edição é necessário que exista alguma cópia persistente, como um salvamento automático.",
+      "topic": "Volatilidade"
+    },
+    {
+      "q": "O tempo de resposta piora quando os dados deixam de caber na cache. Qual experimento testa essa hipótese com menos variáveis?",
+      "a": [
+        "Variar o conjunto de trabalho e medir faltas de cache por acesso na mesma rotina",
+        "Trocar CPU e sistema operacional ao mesmo tempo",
+        "Comparar somente a frequência nominal de duas CPUs",
+        "Medir espaço de disco após reiniciar a máquina"
+      ],
+      "why": "Controlar a rotina e normalizar as faltas pelo número de acessos ajuda a relacionar o tamanho dos dados ao custo de memória.",
+      "topic": "Diagnóstico de desempenho"
+    }
+  ],
+  "02": [
+    {
+      "q": "Qual decimal corresponde a 101101₂ sem sinal?",
+      "a": [
+        "45",
+        "41",
+        "43",
+        "53"
+      ],
+      "why": "Os bits ligados valem 32, 8, 4 e 1. Somando os pesos, obtemos 45.",
+      "topic": "Base dois"
+    },
+    {
+      "q": "Um registrador de 8 bits sem sinal deve guardar 68 em decimal. Qual padrão gravar?",
+      "a": [
+        "01000100",
+        "01001000",
+        "00100100",
+        "10000100"
+      ],
+      "why": "68 é 64 + 4. Ative os bits de pesos 2⁶ e 2² e mantenha os demais em zero.",
+      "topic": "Base dois"
+    },
+    {
+      "q": "Um protocolo precisa identificar 512 sensores distintos e reservar um padrão extra para falha. Qual é o mínimo de bits para um campo de tamanho fixo?",
+      "a": [
+        "10",
+        "8",
+        "9",
+        "16"
+      ],
+      "why": "São 513 padrões. Nove bits permitem 512, faltando o reservado. Com dez bits há até 1.024 combinações.",
+      "topic": "Largura de campo"
+    },
+    {
+      "q": "Um contador sem sinal de 8 bits começa em zero. Qual o maior valor que ele representa?",
+      "a": [
+        "255",
+        "256",
+        "127",
+        "128"
+      ],
+      "why": "Há 2⁸ padrões. Como um deles representa zero, o maior valor é 2⁸ − 1.",
+      "topic": "Inteiros sem sinal"
+    },
+    {
+      "q": "Um contador de 8 bits faz aritmética módulo 256. Qual é o resultado armazenado após 250 + 12?",
+      "a": [
+        "6",
+        "262",
+        "255",
+        "5"
+      ],
+      "why": "262 deixa resto 6 na divisão por 256. Um contador com saturação teria outro comportamento.",
+      "topic": "Transbordamento"
+    },
+    {
+      "q": "O padrão 11110110 representa qual inteiro em complemento de dois de 8 bits?",
+      "a": [
+        "−10",
+        "246",
+        "−9",
+        "−118"
+      ],
+      "why": "O valor sem sinal é 246. Com o bit mais significativo ligado, subtraia 256 para interpretar em complemento de dois.",
+      "topic": "Complemento de dois"
+    },
+    {
+      "q": "Por que negar −128 em complemento de dois de 8 bits exige atenção?",
+      "a": [
+        "+128 excede o limite superior de +127",
+        "O menor inteiro possível é −127",
+        "O zero usa dois padrões diferentes",
+        "Apenas números pares admitem negação"
+      ],
+      "why": "A faixa é assimétrica, de −128 a +127. Para guardar o resultado matemático da negação é preciso um tipo maior.",
+      "topic": "Complemento de dois"
+    },
+    {
+      "q": "Em complemento de dois de 8 bits, somam-se 01111111 e 00000001, preservando os 8 bits baixos. Como interpretar o resultado?",
+      "a": [
+        "10000000, com overflow da soma com sinal",
+        "10000000, representando +128 com sinal",
+        "00000000, pois houve transporte para o nono bit",
+        "01111110, com perda do bit menos significativo"
+      ],
+      "why": "127 + 1 excede +127. O padrão retido corresponde a −128. Não é necessário transporte para fora do byte para ocorrer overflow com sinal.",
+      "topic": "Transbordamento"
+    },
+    {
+      "q": "Um depurador exibe o byte 0xB3. Qual expansão binária está correta?",
+      "a": [
+        "10110011",
+        "11010011",
+        "10110101",
+        "00111011"
+      ],
+      "why": "Cada dígito hexadecimal corresponde a quatro bits. B vale 11, ou 1011, e 3 corresponde a 0011.",
+      "topic": "Hexadecimal"
+    },
+    {
+      "q": "Endereço menor → maior contém os bytes 5A 0C em hexadecimal. Um leitor little-endian interpreta o inteiro de 16 bits como qual valor?",
+      "a": [
+        "0x0C5A",
+        "0x5A0C",
+        "0xC0A5",
+        "0xA5C0"
+      ],
+      "why": "O byte menos significativo, 5A, fica no menor endereço. A ordem dentro de cada byte é preservada.",
+      "topic": "Ordem de bytes"
+    },
+    {
+      "q": "Um emissor envia 0x0100 em 16 bits big-endian. O receptor lê os mesmos dois bytes como little-endian. Qual valor decimal ele vê?",
+      "a": [
+        "1",
+        "256",
+        "16",
+        "65.536"
+      ],
+      "why": "Os bytes transmitidos são 01 e 00. Lidos com o menos significativo primeiro, formam 0x0001. É preciso combinar a ordem entre as pontas.",
+      "topic": "Ordem de bytes"
+    },
+    {
+      "q": "Qual o resultado de 11010101 AND 00001111?",
+      "a": [
+        "00000101",
+        "11010000",
+        "11011111",
+        "11011010"
+      ],
+      "why": "Um bit 1 na máscara preserva o bit correspondente. Um 0 o limpa. Restam os quatro bits inferiores do valor original.",
+      "topic": "Operações bit a bit"
+    },
+    {
+      "q": "Como ligar o bit de máscara 00000100 em um byte, preservando os outros e mantendo o bit ligado caso já esteja em 1?",
+      "a": [
+        "Aplicar OR com 00000100",
+        "Aplicar XOR com 00000100",
+        "Aplicar AND com 00000100",
+        "Somar 4 sem testar o bit"
+      ],
+      "why": "OR com 1 força o bit à saída 1 e OR com 0 preserva os demais. XOR alternaria o estado.",
+      "topic": "Operações bit a bit"
+    },
+    {
+      "q": "Considere (A, B) → XOR → NOT. Se A = 1 e B = 1, quais são as saídas intermediária e final?",
+      "a": [
+        "0 e 1",
+        "1 e 0",
+        "1 e 1",
+        "0 e 0"
+      ],
+      "why": "XOR de duas entradas é 1 quando elas diferem. Entradas iguais dão 0, que NOT inverte para 1.",
+      "topic": "Lógica digital"
+    },
+    {
+      "q": "Uma captura contém 2 MiB de dados úteis. Quantos bytes são esses?",
+      "a": [
+        "2.097.152",
+        "2.000.000",
+        "2.048",
+        "16.777.216"
+      ],
+      "why": "MiB usa potências de dois. Multiplique 2 × 1.024 × 1.024 bytes. O número em bits seria oito vezes maior.",
+      "topic": "Unidades"
+    },
+    {
+      "q": "Uma conexão entrega 80 Mb/s úteis constantes. Quanto tempo leva para transferir 50 MB, usando unidades decimais?",
+      "a": [
+        "5 s",
+        "0,625 s",
+        "40 s",
+        "6,25 s"
+      ],
+      "why": "Converta 50 megabytes em 400 megabits e divida por 80 megabits por segundo.",
+      "topic": "Unidades"
+    },
+    {
+      "q": "A palavra café usa os pontos U+0063, U+0061, U+0066 e U+00E9. Quantos bytes ocupa em UTF-8 sem BOM nem terminador?",
+      "a": [
+        "5",
+        "4",
+        "8",
+        "6"
+      ],
+      "why": "As três letras ASCII ocupam um byte cada e U+00E9 ocupa dois. A sequência explícita evita confusão com um acento separado.",
+      "topic": "Texto e UTF-8"
+    },
+    {
+      "q": "Um arquivo UTF-8 com a palavra ação é aberto como Windows-1252 e mostra aÃ§Ã£o. Qual primeira medida preserva os dados originais?",
+      "a": [
+        "Reabrir os bytes originais selecionando UTF-8",
+        "Salvar o texto exibido por cima do arquivo",
+        "Trocar cada byte de posição com o seguinte",
+        "Excluir todos os bytes acima de 127"
+      ],
+      "why": "O mesmo conjunto de bytes foi interpretado com outra codificação. Abrir com a decodificação correta evita persistir a leitura equivocada.",
+      "topic": "Texto e UTF-8"
+    },
+    {
+      "q": "Qual é o valor decimal da fração binária 0,101₂?",
+      "a": [
+        "0,625",
+        "0,101",
+        "0,75",
+        "0,5"
+      ],
+      "why": "Após a vírgula os pesos são 1/2, 1/4 e 1/8. Apenas o primeiro e o terceiro entram na soma.",
+      "topic": "Frações binárias"
+    },
+    {
+      "q": "Por que somar 0,1 e 0,2 em ponto flutuante binário de precisão dupla pode falhar na comparação exata com 0,3?",
+      "a": [
+        "As frações e o resultado sofrem arredondamentos na representação finita",
+        "O ponto flutuante descarta toda parte fracionária",
+        "O processador troca bytes em cada soma decimal",
+        "A vírgula decimal consome um bit de precisão"
+      ],
+      "why": "Décimos como 0,1 têm expansão binária infinita. Ao comparar medições, escolha tolerâncias compatíveis com a escala e o erro admissível.",
+      "topic": "Ponto flutuante"
+    }
+  ],
+  "03": [
+    {
+      "q": "Um editor é aberto duas vezes, em processos separados, a partir do mesmo arquivo executável. O que distingue essas execuções?",
+      "a": [
+        "Cada processo tem seu próprio contexto e espaço virtual",
+        "Cada execução usa uma ISA diferente",
+        "Cada processo precisa de uma cópia física exclusiva de todo o código",
+        "O nome do arquivo serve como identificador único dos processos"
+      ],
+      "why": "O arquivo contém o programa. Cada instância em execução tem estado próprio, mesmo quando páginas de código são compartilhadas.",
+      "topic": "Processos e threads"
+    },
+    {
+      "q": "Duas threads comuns do mesmo processo trabalham no mesmo vetor global. Qual recurso normalmente é próprio de cada thread?",
+      "a": [
+        "Pilha de chamadas",
+        "Espaço de endereçamento do processo",
+        "Vetor global",
+        "Código executável compartilhado"
+      ],
+      "why": "Cada thread tem pilha e contexto de execução próprios. Compartilhar o espaço de endereçamento permite que ambas acessem o vetor.",
+      "topic": "Processos e threads"
+    },
+    {
+      "q": "Duas threads leem um contador igual a 7. Cada uma calcula 7 + 1 e grava 8. Como evitar perder um incremento?",
+      "a": [
+        "Usar um incremento atômico ou proteger a operação inteira com um mutex",
+        "Alternar threads com maior frequência",
+        "Proteger somente a gravação após ambas lerem 7",
+        "Aumentar a prioridade das duas threads"
+      ],
+      "why": "A leitura, a alteração e a gravação precisam formar uma operação indivisível para os participantes. Serializar somente as escritas ainda permite usar leituras antigas.",
+      "topic": "Concorrência"
+    },
+    {
+      "q": "No fluxo aplicativo → chamada de sistema → kernel → driver, quem normalmente verifica se o processo pode abrir o arquivo solicitado?",
+      "a": [
+        "O kernel, aplicando a política de acesso",
+        "A biblioteca gráfica do aplicativo",
+        "O controlador físico do SSD pela extensão do arquivo",
+        "O escalonador, comparando a prioridade dos processos"
+      ],
+      "why": "A abertura atravessa a fronteira de privilégio. O kernel pode validar as credenciais e os direitos no caminho antes de conceder acesso.",
+      "topic": "Chamadas de sistema"
+    },
+    {
+      "q": "Uma calculadora já tem dois inteiros em registradores. Qual operação normalmente pode executar em modo usuário sem invocar o kernel?",
+      "a": [
+        "Somar os inteiros",
+        "Criar um processo no sistema",
+        "Alterar a tabela de páginas ativa diretamente",
+        "Configurar o temporizador global de interrupções"
+      ],
+      "why": "A soma comum é uma instrução não privilegiada. Operações que controlam recursos protegidos dependem do sistema operacional.",
+      "topic": "Chamadas de sistema"
+    },
+    {
+      "q": "No diagrama executando → bloqueado por leitura → X → executando, a leitura terminou e a CPU ainda está ocupada. Qual é X?",
+      "a": [
+        "Pronto",
+        "Encerrado",
+        "Aguardando a mesma leitura",
+        "Removido da tabela de processos"
+      ],
+      "why": "A conclusão da leitura torna a tarefa apta a executar. O escalonador ainda precisa conceder tempo de CPU.",
+      "topic": "Estados de execução"
+    },
+    {
+      "q": "Em uma CPU, A e B chegam juntos nessa ordem. Com FCFS sem preempção, A usa 8 ms e B usa 2 ms, sem bloqueios ou sobrecarga. Quanto B espera antes de executar?",
+      "a": [
+        "8 ms",
+        "2 ms",
+        "10 ms",
+        "4 ms"
+      ],
+      "why": "B só recebe a CPU quando A termina. Os 10 ms incluem a execução de B e medem o tempo até sua conclusão.",
+      "topic": "Escalonamento"
+    },
+    {
+      "q": "A e B estão prontos nessa ordem, com demandas de 5 ms e 3 ms. Com Round Robin de 2 ms em uma CPU e sem sobrecarga, quando B termina?",
+      "a": [
+        "No instante 7 ms",
+        "No instante 3 ms",
+        "No instante 5 ms",
+        "No instante 8 ms"
+      ],
+      "why": "A roda de 0 a 2, B de 2 a 4, A de 4 a 6 e B de 6 a 7. Resta 1 ms para A.",
+      "topic": "Escalonamento"
+    },
+    {
+      "q": "Em Round Robin com muitas tarefas prontas, qual risco surge ao reduzir demais o quantum se cada troca tem custo fixo?",
+      "a": [
+        "Gastar parcela maior do tempo trocando contextos",
+        "Impedir qualquer preempção do processo atual",
+        "Transformar cada thread em um processo separado",
+        "Reservar uma CPU física por tarefa pronta"
+      ],
+      "why": "Fatias menores aumentam a frequência das trocas. Salvar e restaurar estados pode consumir parte importante do tempo disponível.",
+      "topic": "Escalonamento"
+    },
+    {
+      "q": "Uma CPU suspendeu A para executar B. O que permite retomar A no ponto correto?",
+      "a": [
+        "Salvar o contexto de A, incluindo registradores e posição de execução",
+        "Copiar todo o disco de A para B",
+        "Reiniciar o executável de A desde a primeira instrução",
+        "Remover o identificador de A da tabela do kernel"
+      ],
+      "why": "O contexto preserva o estado necessário para a retomada. Copiar todos os dados do processo a cada mudança seria desnecessário.",
+      "topic": "Troca de contexto"
+    },
+    {
+      "q": "Na tradução endereço virtual → tabela de páginas → quadro físico, por que dois processos podem usar o mesmo endereço virtual para dados privados diferentes?",
+      "a": [
+        "Podem ter mapeamentos distintos para aquele endereço",
+        "Um endereço virtual identifica sempre a mesma célula física global",
+        "O endereço muda de significado pela frequência do núcleo",
+        "Cada endereço pertence exclusivamente a um arquivo em disco"
+      ],
+      "why": "O espaço virtual dá contexto à tradução. Tabelas distintas podem apontar para quadros físicos diferentes sem conflito.",
+      "topic": "Memória virtual"
+    },
+    {
+      "q": "Com páginas de 4 KiB numeradas desde zero, qual página e deslocamento correspondem ao endereço virtual decimal 8.205, contado em bytes?",
+      "a": [
+        "Página 2 e deslocamento 13",
+        "Página 3 e deslocamento 13",
+        "Página 2 e deslocamento 205",
+        "Página 1 e deslocamento 4.109"
+      ],
+      "why": "Cada página contém 4.096 bytes. A divisão de 8.205 por 4.096 dá quociente 2 e resto 13.",
+      "topic": "Paginação"
+    },
+    {
+      "q": "Um intervalo de 10 KiB começa na fronteira de uma página de 4 KiB. Quantas páginas são necessárias para cobri-lo?",
+      "a": [
+        "3",
+        "2",
+        "4",
+        "10"
+      ],
+      "why": "Duas páginas cobrem 8 KiB. Os 2 KiB restantes exigem uma terceira página, ainda que parte dela fique sem uso pelo intervalo.",
+      "topic": "Paginação"
+    },
+    {
+      "q": "A tradução de um endereço falta na TLB, mas a entrada válida aponta para uma página residente e o acesso é permitido. Qual conclusão é correta?",
+      "a": [
+        "A tradução pode ser recuperada sem buscar dados no disco",
+        "A página foi obrigatoriamente enviada à swap",
+        "O acesso viola a proteção de memória",
+        "O arquivo que originou os dados está corrompido"
+      ],
+      "why": "A TLB guarda traduções recentes. Sua falta exige localizar a tradução por outro caminho e não implica ausência da página na RAM.",
+      "topic": "Tradução de endereços"
+    },
+    {
+      "q": "O kernel atende uma falha de página fornecendo uma página zerada ao processo, sem ler armazenamento. Como interpretar o evento?",
+      "a": [
+        "É um caso possível de alocação sob demanda",
+        "É uma falha física confirmada no módulo de RAM",
+        "Toda falha de página exige ler a swap",
+        "O processo necessariamente perdeu seus dados"
+      ],
+      "why": "Uma página válida pode receber um quadro físico apenas no primeiro acesso. A resolução de uma falha nem sempre exige entrada e saída.",
+      "topic": "Falhas de página"
+    },
+    {
+      "q": "Um processo Linux mostra VSZ muito maior que RSS em ps. O que esses campos sugerem?",
+      "a": [
+        "Parte do espaço virtual não está residente em RAM",
+        "A diferença corresponde exatamente a bytes em swap",
+        "RSS mede toda a memória virtual reservada",
+        "VSZ mostra o tamanho do executável no disco"
+      ],
+      "why": "Mapeamentos virtuais podem incluir áreas ainda não tocadas e arquivos mapeados. RSS mede páginas residentes e pode incluir compartilhamento.",
+      "topic": "Diagnóstico de memória"
+    },
+    {
+      "q": "Em free -h, free está baixo e available continua alto. O que verificar antes de recomendar mais RAM?",
+      "a": [
+        "Quanto da memória usada pode ser recuperado e se há sinais de pressão",
+        "Se todo o cache já está permanentemente indisponível",
+        "Se o valor de free coincide com o tamanho da swap",
+        "Se os núcleos estão com frequências diferentes"
+      ],
+      "why": "O Linux usa memória ociosa como cache. A estimativa available considera memória recuperável e ajuda a contextualizar um valor baixo de free.",
+      "topic": "Diagnóstico de memória"
+    },
+    {
+      "q": "Durante lentidão, várias amostras de vmstat mostram si e so elevados e pouca memória disponível. Qual hipótese investigar primeiro?",
+      "a": [
+        "Paginação intensa por pressão de memória",
+        "Falha definitiva do firmware",
+        "Excesso de espaço livre no disco",
+        "Conflito de identificadores de processo"
+      ],
+      "why": "si e so descrevem movimentação de swap. Compare a atividade com a carga e o desempenho para avaliar se a troca de páginas domina o trabalho.",
+      "topic": "Diagnóstico de memória"
+    },
+    {
+      "q": "Para relacionar identificador, processo pai, estado e comando em um retrato do Linux, qual comando é adequado?",
+      "a": [
+        "ps -eo pid,ppid,stat,comm",
+        "free -h",
+        "lsblk -f",
+        "lscpu"
+      ],
+      "why": "ps com -e seleciona todos os processos visíveis e -o escolhe os campos. O resultado é uma fotografia, não uma medida contínua.",
+      "topic": "Diagnóstico de processos"
+    },
+    {
+      "q": "Uma tarefa aparece com estado S no ps durante uma espera por dados. Qual interpretação é mais precisa?",
+      "a": [
+        "Está em sono interrompível, aguardando um evento",
+        "Terminou e aguarda que o pai colete seu estado",
+        "Está executando instruções continuamente",
+        "Está parada por um sinal de suspensão"
+      ],
+      "why": "No ps do Linux, S indica espera interrompível. Uma tarefa nessa condição pode acordar com um evento. O estado isolado não comprova travamento.",
+      "topic": "Diagnóstico de processos"
+    }
+  ],
+  "04": [
+    {
+      "q": "O que permite ao PC iniciar antes de existir um sistema operacional em execução?",
+      "a": [
+        "Código de firmware armazenado em memória não volátil da plataforma",
+        "O serviço de login já residente na DRAM desligada",
+        "Um aplicativo de manutenção instalado no perfil do usuário",
+        "A tabela de diretórios do sistema de arquivos"
+      ],
+      "why": "Após o reset, o processador começa pelo caminho definido pela plataforma. O firmware prepara recursos que o restante da inicialização utilizará.",
+      "topic": "Firmware"
+    },
+    {
+      "q": "A placa exibe um código de diagnóstico antes de mostrar qualquer carregador de sistema. Qual referência consultar primeiro?",
+      "a": [
+        "Manual do modelo e firmware em uso",
+        "Tabela de erros do navegador padrão",
+        "Códigos de saída do instalador de aplicativos",
+        "Histórico de atualizações do editor de texto"
+      ],
+      "why": "A interpretação do POST depende da plataforma. Não há significado universal para cada sequência de bipes ou LEDs.",
+      "topic": "POST"
+    },
+    {
+      "q": "Um computador passa no POST, mas falha após uma hora sob carga. O que o POST permite concluir?",
+      "a": [
+        "As verificações iniciais realizadas não impediram o avanço",
+        "Toda a RAM foi validada sob todas as temperaturas",
+        "O sistema de arquivos foi integralmente reparado",
+        "Todos os drivers do sistema são compatíveis"
+      ],
+      "why": "Os testes iniciais têm escopo limitado. Falhas intermitentes ou dependentes de carga podem surgir depois.",
+      "topic": "POST"
+    },
+    {
+      "q": "No fluxo simplificado firmware → gerenciador de boot → carregador do SO → X → serviços, quem ocupa X?",
+      "a": [
+        "Kernel",
+        "Editor de partições",
+        "Aplicativo de login",
+        "Assistente de acesso à conta"
+      ],
+      "why": "O carregador prepara a entrada no núcleo. O kernel inicializa os recursos necessários para executar o restante do sistema.",
+      "topic": "Cadeia de inicialização"
+    },
+    {
+      "q": "No caminho clássico de um PC com BIOS e disco MBR, o que o firmware lê para iniciar a execução do código de boot do disco escolhido?",
+      "a": [
+        "O setor inicial com código do MBR",
+        "O último arquivo alterado na partição de dados",
+        "O cabeçalho de reserva da GPT",
+        "A primeira biblioteca do diretório do sistema"
+      ],
+      "why": "O caminho clássico transfere o controle ao pequeno código do setor inicial. Etapas posteriores podem carregar componentes maiores.",
+      "topic": "BIOS legado"
+    },
+    {
+      "q": "Qual diferença caracteriza o caminho usual de inicialização UEFI por disco em relação ao BIOS legado?",
+      "a": [
+        "Carregar uma imagem EFI de um arquivo",
+        "A CPU executa diretamente uma tabela de partições como programa",
+        "A placa precisa copiar todo o SSD para a RAM",
+        "O firmware deixa de participar da escolha do destino"
+      ],
+      "why": "Uma opção de inicialização UEFI pode identificar dispositivo, partição e arquivo de imagem EFI. O setor de bootstrap legado não é a base desse caminho.",
+      "topic": "UEFI"
+    },
+    {
+      "q": "Num PC Windows em UEFI, qual é a função típica da ESP?",
+      "a": [
+        "Armazenar arquivos EFI usados para iniciar o sistema",
+        "Conter a memória virtual de todos os processos",
+        "Reservar setores físicos defeituosos do SSD",
+        "Guardar exclusivamente documentos do usuário"
+      ],
+      "why": "A ESP é uma partição de sistema que hospeda componentes de inicialização. Ela pode existir separada do volume que contém o Windows.",
+      "topic": "Partição do sistema EFI"
+    },
+    {
+      "q": "Um carregador UEFI obtém o mapa de memória e faz outra alocação, que altera o mapa. ExitBootServices rejeita a chave. Qual ajuste atende ao contrato?",
+      "a": [
+        "Obter o mapa atual e usar a nova chave",
+        "Usar a chave do primeiro mapa da inicialização",
+        "Enviar o tamanho do arquivo EFI como chave",
+        "Reiniciar a leitura do setor MBR como serviço de boot"
+      ],
+      "why": "A chave identifica uma versão do mapa. Uma nova alocação pode invalidá-la. O carregador precisa obter o mapa vigente antes de repetir a transição.",
+      "topic": "Serviços de boot"
+    },
+    {
+      "q": "BootOrder aponta para 0003 → 0001 → 0008. Todas estão ativas, sem BootNext. A opção 0003 não consegue carregar e 0001 funciona. Qual opção inicia o sistema?",
+      "a": [
+        "0001",
+        "0003",
+        "0008",
+        "A de identificador numérico mais alto"
+      ],
+      "why": "O gerenciador segue a ordem configurada. A falha no carregamento da primeira opção permite tentar a próxima disponível.",
+      "topic": "Ordem de boot"
+    },
+    {
+      "q": "BootOrder começa em 0002, mas BootNext aponta para 0007. Ambas funcionam. Sem novas mudanças, qual sequência se espera nos dois próximos boots normais?",
+      "a": [
+        "0007 e depois 0002",
+        "0002 e depois 0007",
+        "0007 nas duas vezes",
+        "0002 nas duas vezes"
+      ],
+      "why": "BootNext dá precedência a uma opção por uma inicialização. Depois, prevalece a ordem persistente.",
+      "topic": "Ordem de boot"
+    },
+    {
+      "q": "Após clonar um PC, o firmware lista o SSD, mas não há entrada do Windows e o sistema não inicia. Qual investigação preserva o máximo de informações?",
+      "a": [
+        "Conferir modo, ESP e caminho de boot",
+        "Reparticionar o SSD antes de verificar o conteúdo",
+        "Descartar o disco apenas pela ausência de entrada",
+        "Reinstalar aplicativos do perfil de usuário"
+      ],
+      "why": "Detectar o dispositivo não prova que o firmware possui um destino de boot utilizável. A clonagem do disco também não transfere automaticamente as variáveis da placa.",
+      "topic": "Diagnóstico de boot"
+    },
+    {
+      "q": "Um SSD não aparece nem no inventário de armazenamento do firmware. Qual camada merece atenção antes dos arquivos da ESP?",
+      "a": [
+        "Conectividade e alimentação do SSD",
+        "Prioridade do primeiro aplicativo iniciado após login",
+        "Ordem das bibliotecas do ambiente gráfico",
+        "Permissões de documentos na pasta pessoal"
+      ],
+      "why": "Primeiro confirme se a plataforma detecta o dispositivo e o controlador. Uma lista de destinos de boot é diferente do inventário de dispositivos.",
+      "topic": "Diagnóstico de boot"
+    },
+    {
+      "q": "Aparece a mensagem do kernel de que não consegue montar o volume raiz. Qual etapa certamente já foi alcançada?",
+      "a": [
+        "Execução do núcleo do sistema",
+        "Autenticação bem-sucedida do usuário",
+        "Inicialização de todos os serviços",
+        "Carregamento completo da área de trabalho"
+      ],
+      "why": "A mensagem do kernel confirma que o controle chegou a ele. Investigue identificação do volume, drivers e sistema de arquivos.",
+      "topic": "Diagnóstico de boot"
+    },
+    {
+      "q": "Da energização ao gerenciador passam 9 s. Até o carregador são mais 2 s, e até o login mais 19 s. Se apenas a última fase cai pela metade, qual será o total?",
+      "a": [
+        "20,5 s",
+        "15 s",
+        "21 s",
+        "9,5 s"
+      ],
+      "why": "Mantenha os primeiros 11 s e some 19 ÷ 2. Medir fases evita atribuir ao firmware um ganho ocorrido depois da carga do sistema.",
+      "topic": "Cadeia de inicialização"
+    },
+    {
+      "q": "No Windows, qual consulta gráfica ajuda a identificar em que modo a instalação atual iniciou?",
+      "a": [
+        "Consultar Modo da BIOS em msinfo32",
+        "Abrir o Gerenciador de Tarefas e ler o uso de CPU",
+        "Abrir as propriedades do volume e consultar a compactação",
+        "Consultar a resolução nas configurações de vídeo"
+      ],
+      "why": "Informações do Sistema expõe o modo de inicialização. A capacidade UEFI do equipamento por si só não informa o modo efetivamente usado.",
+      "topic": "Windows e UEFI"
+    },
+    {
+      "q": "No PowerShell com privilégios adequados, Confirm-SecureBootUEFI retorna False sem erro. Como interpretar?",
+      "a": [
+        "Secure Boot é suportado, mas está desativado",
+        "O computador necessariamente iniciou em modo BIOS legado",
+        "O firmware rejeitou o carregador em execução",
+        "O volume do sistema está criptografado"
+      ],
+      "why": "False indica recurso desativado em plataforma compatível. Falta de suporte ou de permissão pode gerar erro em vez desse valor.",
+      "topic": "Secure Boot"
+    },
+    {
+      "q": "Confirm-SecureBootUEFI retorna acesso negado. Qual conclusão é sustentada pelo resultado?",
+      "a": [
+        "Estado indeterminado por falta de acesso",
+        "Secure Boot está desativado",
+        "O disco usa MBR",
+        "O equipamento não possui UEFI"
+      ],
+      "why": "Falha de autorização não equivale a uma resposta booleana. Confirme o contexto de execução antes de interpretar o estado.",
+      "topic": "Secure Boot"
+    },
+    {
+      "q": "Qual objetivo diferencia Secure Boot da criptografia de disco?",
+      "a": [
+        "Verificar se as imagens de boot são autorizadas pela política de confiança",
+        "Manter documentos ilegíveis após retirar o SSD",
+        "Recuperar arquivos apagados na ESP",
+        "Aumentar a velocidade de leitura de setores"
+      ],
+      "why": "Secure Boot controla a confiança no código carregado. A confidencialidade dos dados armazenados depende de mecanismos próprios.",
+      "topic": "Secure Boot"
+    },
+    {
+      "q": "O instalador do Windows foi iniciado em UEFI e informa que o disco de destino usa MBR. Qual procedimento inicial minimiza risco aos dados?",
+      "a": [
+        "Conferir modo, esquema e backup antes de converter",
+        "Excluir as partições e repetir a instalação a partir da mesma mídia",
+        "Formatar apenas o volume de dados como FAT32",
+        "Trocar a quantidade de memória reservada ao vídeo"
+      ],
+      "why": "A instalação do Windows em modo UEFI espera GPT no disco de sistema. Formatar um volume não muda o esquema de partições do disco.",
+      "topic": "Modo de instalação"
+    },
+    {
+      "q": "Com Secure Boot ativo, uma imagem tem assinatura reconhecida, mas o hash da própria imagem consta como proibido na dbx. Qual decisão se espera?",
+      "a": [
+        "Recusar a imagem pela revogação",
+        "Executá-la pela presença da assinatura na base de confiança",
+        "Ignorar a proibição se a ESP estiver em FAT32",
+        "Usar a prioridade em BootOrder para substituir a regra"
+      ],
+      "why": "A revogação aplicável à imagem impede sua execução mesmo que outra verificação indique confiança. A ordem de opções não anula a política.",
+      "topic": "Secure Boot"
+    }
+  ],
+  "05": [
+    {
+      "q": "Por que um HDD costuma levar mais tempo que um SSD para pequenas leituras aleatórias em posições distantes?",
+      "a": [
+        "O HDD movimenta o cabeçote e espera a rotação",
+        "O SSD lê todos os dados diretamente da RAM do computador",
+        "O HDD precisa desmontar o sistema de arquivos a cada pedido",
+        "O SSD não usa controlador nem fila de solicitações"
+      ],
+      "why": "No HDD, posicionamento e espera rotacional aumentam a latência. O SSD acessa memória flash sem esse movimento mecânico.",
+      "topic": "Dispositivos de armazenamento"
+    },
+    {
+      "q": "Um notebook aceita apenas SSD M.2 SATA. É seguro comprar qualquer SSD M.2 NVMe pelo formato?",
+      "a": [
+        "Não, é preciso verificar interface e protocolo do slot",
+        "Sim, o formato M.2 converte automaticamente SATA em PCIe",
+        "Sim, se ambos tiverem a mesma capacidade de armazenamento",
+        "Não, pois SSDs SATA só existem no formato de 2,5 polegadas"
+      ],
+      "why": "M.2 descreve aspectos físicos do módulo e do encaixe. O suporte elétrico e o protocolo precisam ser compatíveis.",
+      "topic": "Interfaces e protocolos"
+    },
+    {
+      "q": "Um disco expõe setores lógicos de 512 bytes. Quantos deles cobrem um bloco alinhado de 4 KiB?",
+      "a": [
+        "8",
+        "4",
+        "16",
+        "1"
+      ],
+      "why": "O bloco tem 4.096 bytes. A divisão por 512 dá oito setores lógicos, independentemente do tamanho dos setores físicos.",
+      "topic": "Setores e blocos"
+    },
+    {
+      "q": "O sistema informa setor lógico de 512 B e físico de 4.096 B. O que significa essa diferença?",
+      "a": [
+        "O disco apresenta unidades lógicas menores que a unidade física informada",
+        "Cada bloco do sistema de arquivos precisa obrigatoriamente ter 512 bytes",
+        "Todos os pedidos do programa transferem exatamente 512 bytes físicos",
+        "Os oito primeiros setores do dispositivo ficam sem endereço lógico"
+      ],
+      "why": "Um dispositivo 512e, por exemplo, apresenta setores lógicos de 512 B sobre setores físicos de 4 KiB. A interface lógica não revela cada operação interna.",
+      "topic": "Setores e blocos"
+    },
+    {
+      "q": "Com endereços de setor de 32 bits, partindo de zero, e setores lógicos de 512 B, que capacidade abrange o espaço de endereços clássico do MBR?",
+      "a": [
+        "2 TiB",
+        "4 TiB",
+        "512 GiB",
+        "16 TiB"
+      ],
+      "why": "São 2³² posições de 2⁹ bytes. O produto é 2⁴¹ bytes, ou 2 TiB. A área útil das partições ainda depende do layout.",
+      "topic": "MBR e GPT"
+    },
+    {
+      "q": "Como acomodar mais de quatro volumes no esquema MBR tradicional de PC sem mudar para GPT?",
+      "a": [
+        "Usar uma das quatro entradas para uma partição estendida com unidades lógicas",
+        "Aumentar o tamanho do bloco do sistema de arquivos até liberar novas entradas",
+        "Transformar cada volume em partição primária sem alterar a tabela do MBR",
+        "Criar um cabeçalho GPT secundário mantendo as entradas MBR como tabela principal"
+      ],
+      "why": "A tabela MBR tradicional tem quatro entradas. A estendida permite descrever partições lógicas além das entradas primárias usuais.",
+      "topic": "MBR e GPT"
+    },
+    {
+      "q": "Em um disco GPT, o que explica existir um MBR protetor no LBA 0?",
+      "a": [
+        "Reduzir o risco de ferramentas antigas tratarem o disco como vazio",
+        "Gerar cópias automáticas de todos os arquivos de usuário",
+        "Guardar em quatro entradas todos os identificadores da GPT",
+        "Definir a codificação de nomes de arquivo das partições"
+      ],
+      "why": "O MBR protetor sinaliza ocupação para ferramentas que só compreendem MBR. Ele não é a tabela principal da GPT.",
+      "topic": "MBR e GPT"
+    },
+    {
+      "q": "O mapa mostra início → cabeçalho e entradas GPT → partições → entradas e cabeçalho de reserva. O que a redundância pode ajudar a recuperar?",
+      "a": [
+        "Os metadados de particionamento",
+        "O conteúdo anterior de arquivos sobrescritos",
+        "A última versão de cada diretório excluído",
+        "Os arquivos apagados independentemente dos setores reutilizados"
+      ],
+      "why": "A GPT mantém estruturas de particionamento redundantes e somas de verificação. Os dados das partições exigem backup próprio.",
+      "topic": "MBR e GPT"
+    },
+    {
+      "q": "No caminho simplificado disco → partição → ext4 → /dados, o que representa /dados?",
+      "a": [
+        "Ponto de montagem",
+        "Modelo do controlador do disco",
+        "Tipo da tabela de partições",
+        "Identificador do primeiro bloco físico"
+      ],
+      "why": "A montagem conecta a raiz do sistema de arquivos a um caminho da árvore de diretórios do Linux.",
+      "topic": "Camadas de armazenamento"
+    },
+    {
+      "q": "É preciso comparar discos, partições, sistemas de arquivos e pontos de montagem sem alterar o host. Qual comando escolher?",
+      "a": [
+        "lsblk -o NAME,TYPE,SIZE,FSTYPE,MOUNTPOINT",
+        "df --output=source,fstype,size,target",
+        "ps -eo pid,ppid,stat,comm",
+        "lscpu -e=CPU,CORE,SOCKET,ONLINE"
+      ],
+      "why": "lsblk combina a hierarquia dos dispositivos de bloco com as colunas pedidas em -o. df concentra-se nos sistemas montados.",
+      "topic": "Inspeção no Linux"
+    },
+    {
+      "q": "Antes de copiar dados para /var/log, como identificar a ocupação do sistema de arquivos que contém esse caminho?",
+      "a": [
+        "df -h /var/log",
+        "du -sh /var/log",
+        "ls -lh /var/log",
+        "lsblk -d"
+      ],
+      "why": "df consulta o sistema de arquivos correspondente ao caminho. du estima o uso pela árvore de arquivos e não informa o espaço livre total.",
+      "topic": "Inspeção no Linux"
+    },
+    {
+      "q": "Um ext4 mostra espaço disponível em df -h, mas não permite criar mais arquivos pequenos. Qual consulta testa esgotamento de inodes?",
+      "a": [
+        "df -i",
+        "df -h",
+        "lsblk -d",
+        "free -m"
+      ],
+      "why": "Cada arquivo novo normalmente exige um inode. Quando acabam os inodes, ainda podem restar blocos de dados livres.",
+      "topic": "Diagnóstico de espaço"
+    },
+    {
+      "q": "Durante um teste o computador envia 20 GB de gravações e a memória flash recebe 32 GB físicos. Qual é o fator de amplificação de escrita?",
+      "a": [
+        "1,6",
+        "0,625",
+        "12",
+        "2,6"
+      ],
+      "why": "Divida os bytes gravados fisicamente pelos enviados ao dispositivo. O gerenciamento de blocos pode gerar gravações adicionais, elevando o fator acima de 1.",
+      "topic": "Memória flash"
+    },
+    {
+      "q": "Um pendrive FAT32 tem 12 GiB livres, mas uma imagem de 5 GiB não cabe como arquivo único. Qual é a explicação provável?",
+      "a": [
+        "O limite de tamanho de arquivo do FAT32 é inferior a 5 GiB",
+        "Uma tabela GPT limita arquivos individuais a 4 GiB",
+        "O tamanho lógico do setor precisa ultrapassar 5 GiB",
+        "O espaço livre deve ser pelo menos o triplo do arquivo"
+      ],
+      "why": "O campo de tamanho do FAT32 comporta até 2³² − 1 bytes por arquivo. Ter mais espaço disponível no volume não amplia esse campo.",
+      "topic": "Limites de arquivos"
+    },
+    {
+      "q": "Um modelo usa blocos de 4 KiB sem compressão, arquivos esparsos ou dados embutidos. Um arquivo de 6 KiB ocupa quanto em blocos de dados?",
+      "a": [
+        "8 KiB",
+        "6 KiB",
+        "4 KiB",
+        "12 KiB"
+      ],
+      "why": "São necessários dois blocos completos. Há 2 KiB sem uso no último bloco, um exemplo de fragmentação interna.",
+      "topic": "Alocação"
+    },
+    {
+      "q": "Após queda de energia, o ext4 usa o journal. No modo usual de registro de metadados, qual expectativa é razoável?",
+      "a": [
+        "Auxiliar a retomar um estado consistente das estruturas do sistema de arquivos",
+        "Recuperar automaticamente cada versão de qualquer documento excluído",
+        "Garantir que dados ainda no buffer privado de um aplicativo estejam no disco",
+        "Reparar danos físicos nas células de memória do SSD sem intervenção"
+      ],
+      "why": "O journal permite reaplicar transações pertinentes após uma interrupção. Não é histórico de versões nem garantia de toda escrita recente.",
+      "topic": "Journaling"
+    },
+    {
+      "q": "Um aplicativo informa que escreveu dados, mas eles ainda estão em cache volátil. Que distinção importa ao avaliar perda de energia?",
+      "a": [
+        "Aceitar a escrita e torná-la durável são etapas diferentes",
+        "A cópia em cache prova que a mídia terminou a gravação",
+        "Uma chamada de escrita equivale a um backup em outro dispositivo",
+        "O sistema de arquivos dispensa qualquer sincronização se o disco usa GPT"
+      ],
+      "why": "Uma escrita pode retornar antes da persistência. A durabilidade depende da sincronização apropriada e do respeito às garantias pela pilha de armazenamento.",
+      "topic": "Persistência"
+    },
+    {
+      "q": "Uma carga sustenta 1.024 operações por segundo, cada uma de 4 KiB úteis. Qual a vazão em MiB/s?",
+      "a": [
+        "4 MiB/s",
+        "1 MiB/s",
+        "16 MiB/s",
+        "4.096 MiB/s"
+      ],
+      "why": "Multiplique 1.024 operações por 4 KiB para obter 4.096 KiB a cada segundo. Isso equivale a 4 MiB/s.",
+      "topic": "Desempenho de E/S"
+    },
+    {
+      "q": "Após reiniciar, /dados parece vazio. lsblk mostra o volume esperado sem ponto de montagem e df /dados aponta para a raiz. Qual hipótese testar antes de restaurar um backup?",
+      "a": [
+        "O volume de dados deixou de ser montado no diretório",
+        "A instalação apagou obrigatoriamente todos os blocos do volume",
+        "A partição perdeu sua capacidade física por causa do nome do diretório",
+        "O kernel converteu automaticamente o conteúdo do volume em memória swap"
+      ],
+      "why": "Um diretório pode existir na raiz mesmo sem o volume sobre ele. Confirme o dispositivo e a configuração de montagem antes de gravar dados.",
+      "topic": "Diagnóstico de montagem"
+    },
+    {
+      "q": "Um SSD anunciado com 1 TB decimal oferece 1.000.000.000.000 bytes. Aproximadamente quantos GiB isso representa, antes de descontar estruturas de dados?",
+      "a": [
+        "931,3 GiB",
+        "1.024 GiB",
+        "1.000 GiB",
+        "976,6 GiB"
+      ],
+      "why": "Cada GiB vale 2³⁰ bytes. Dividindo a capacidade decimal por 1.073.741.824, obtemos cerca de 931,3 GiB. A mudança de unidade não é perda física.",
+      "topic": "Capacidade e unidades"
+    }
+  ],
+  "06": [
+    {
+      "q": "No modelo de um circuito em corrente contínua, qual grandeza indica a energia transferida por unidade de carga entre dois pontos?",
+      "a": [
+        "Tensão em volts",
+        "Corrente em amperes",
+        "Resistência em ohms",
+        "Potência em watts"
+      ],
+      "why": "Um volt corresponde a um joule por coulomb. A corrente mede fluxo de carga e a potência mede energia por unidade de tempo.",
+      "topic": "Grandezas elétricas"
+    },
+    {
+      "q": "Uma saída indica 5 V e corrente máxima de 3 A. Uma carga compatível solicita 0,8 A em operação normal. Qual leitura faz sentido?",
+      "a": [
+        "5 V e 0,8 A",
+        "5 V e 3 A obrigatórios",
+        "0,8 V e 3 A",
+        "15 V e 0,8 A"
+      ],
+      "why": "O valor de corrente máxima expressa a capacidade da saída nas condições especificadas. A carga determina a corrente efetiva em operação normal.",
+      "topic": "Grandezas elétricas"
+    },
+    {
+      "q": "Em um modelo ideal, uma fonte de 12 V alimenta somente um resistor de 240 Ω. Qual corrente circula?",
+      "a": [
+        "50 mA",
+        "20 mA",
+        "0,5 A",
+        "2,88 A"
+      ],
+      "why": "I = V/R. Dividir 12 por 240 dá 0,05 A. A conversão para miliampères multiplica por 1.000.",
+      "topic": "Lei de Ohm"
+    },
+    {
+      "q": "Um resistor ôhmico conduz 20 mA sob 5 V. Mantendo a temperatura constante, que resistência corresponde à medição?",
+      "a": [
+        "250 Ω",
+        "100 Ω",
+        "4 Ω",
+        "0,25 Ω"
+      ],
+      "why": "R = V/I. Primeiro converta 20 mA para 0,020 A. A razão 5/0,020 vale 250 Ω.",
+      "topic": "Lei de Ohm"
+    },
+    {
+      "q": "Um capacitor sozinho fornece 1 A adicional por 10 µs. Sua capacitância é de 100 µF. Desprezando perdas, qual é a magnitude da queda de tensão?",
+      "a": [
+        "0,1 V",
+        "10 V",
+        "1 V",
+        "0,01 V"
+      ],
+      "why": "No modelo ideal, ΔV = I × Δt / C. Os fatores de micro se cancelam em 10 µs / 100 µF e a diferença é de 0,1 V. Esse modelo não prevê toda a resposta de uma placa real.",
+      "topic": "Regulação de tensão"
+    },
+    {
+      "q": "O esquema ideal é fonte de 9 V → 100 Ω → 200 Ω → retorno. Qual a queda de tensão no resistor de 200 Ω?",
+      "a": [
+        "6 V",
+        "3 V",
+        "4,5 V",
+        "9 V"
+      ],
+      "why": "A resistência total é 300 Ω, então circulam 0,03 A. A queda no segundo resistor vale 0,03 × 200 = 6 V.",
+      "topic": "Circuitos em série"
+    },
+    {
+      "q": "Uma saída lógica garante ao menos 2,8 V em nível alto e a entrada exige no mínimo 2,1 V para reconhecer esse nível. Qual é a margem estática de nível alto?",
+      "a": [
+        "0,7 V",
+        "4,9 V",
+        "2,1 V",
+        "2,8 V"
+      ],
+      "why": "Subtraia o mínimo aceito pela entrada do mínimo garantido na saída. A diferença de 0,7 V é a margem para o nível alto nas condições especificadas.",
+      "topic": "Sinais digitais"
+    },
+    {
+      "q": "Uma fonte ideal de 5 V alimenta dois ramos resistivos independentes em paralelo. Um ramo é aberto. O que acontece no outro?",
+      "a": [
+        "A tensão continua em 5 V",
+        "A tensão cai para 2,5 V",
+        "A corrente dobra em qualquer resistência",
+        "O circuito restante deixa de ter caminho de retorno"
+      ],
+      "why": "Cada ramo permanece ligado aos mesmos terminais da fonte. A corrente total cai, mas a corrente no ramo intacto e sua tensão continuam iguais.",
+      "topic": "Circuitos em paralelo"
+    },
+    {
+      "q": "Uma ventoinha consome 0,25 A em 12 V contínuos. Qual é a potência elétrica de entrada?",
+      "a": [
+        "3 W",
+        "48 W",
+        "0,021 W",
+        "12,25 W"
+      ],
+      "why": "Em corrente contínua estável, P = V × I. A potência elétrica de entrada inclui perdas e não equivale apenas à potência mecânica.",
+      "topic": "Potência"
+    },
+    {
+      "q": "Uma carga resistiva ideal recebe o dobro da tensão inicial sem variar a resistência. Por qual fator muda a potência dissipada?",
+      "a": [
+        "Multiplica por 4",
+        "Multiplica por 2",
+        "Divide por 2",
+        "Permanece igual"
+      ],
+      "why": "Combinando P = VI e I = V/R, obtemos P = V²/R. Dobrar a tensão quadruplica a dissipação no modelo proposto.",
+      "topic": "Potência"
+    },
+    {
+      "q": "Uma estação mantém consumo médio de 150 W por 4 horas. Qual é a energia consumida?",
+      "a": [
+        "0,6 kWh",
+        "0,15 kWh",
+        "37,5 kWh",
+        "600 kWh"
+      ],
+      "why": "Potência média vezes tempo resulta em 600 Wh. Dividindo por mil, temos 0,6 kWh. Watts e quilowatts-hora medem grandezas distintas.",
+      "topic": "Energia"
+    },
+    {
+      "q": "Uma fonte fornece 240 W em corrente contínua com eficiência de 80% nesse ponto. Qual potência ativa aproximada absorve da rede?",
+      "a": [
+        "300 W",
+        "192 W",
+        "240 W",
+        "320 W"
+      ],
+      "why": "Eficiência é a razão entre a saída útil e a entrada. Divida 240 W por 0,8 para obter 300 W. A diferença de 60 W corresponde às perdas.",
+      "topic": "Potência"
+    },
+    {
+      "q": "Em um circuito ideal de uma única malha com resistor e fonte, um condutor se rompe. Qual efeito caracteriza a abertura?",
+      "a": [
+        "A corrente no resistor cai a zero",
+        "A corrente cresce até o limite da fonte por curto",
+        "A resistência total da malha tende a zero",
+        "A tensão entre as pontas do rompimento necessariamente zera"
+      ],
+      "why": "Sem caminho fechado em regime contínuo, não há corrente na malha. Pode existir diferença de potencial entre as pontas abertas.",
+      "topic": "Falhas elétricas"
+    },
+    {
+      "q": "Na simulação, um caminho de resistência muito baixa surge diretamente entre os terminais de uma fonte real. Qual risco merece atenção?",
+      "a": [
+        "Sobrecorrente, aquecimento ou atuação de proteção",
+        "Interrupção da corrente por ausência de caminho condutor",
+        "Redução da corrente a zero pela lei de Ohm em qualquer fonte",
+        "Aumento garantido da tensão nominal fornecida à carga"
+      ],
+      "why": "O caminho de baixa resistência caracteriza um curto. A corrente depende da fonte, das impedâncias reais e das proteções. Não reproduza fisicamente a falha.",
+      "topic": "Falhas elétricas"
+    },
+    {
+      "q": "Um desktop apresenta cheiro de queimado e ruído anormal vindo da fonte. Qual conduta é adequada?",
+      "a": [
+        "Interromper o uso, isolar a alimentação se for seguro e acionar assistência",
+        "Manter uma carga intensa para identificar em qual temperatura o ruído começa",
+        "Abrir a fonte assim que o cabo for retirado para procurar a origem do cheiro",
+        "Repetir a partida até que o firmware registre a tensão de todos os componentes"
+      ],
+      "why": "O sintoma justifica interromper o teste. Uma fonte pode reter energia perigosa mesmo desconectada. Não abra a unidade.",
+      "topic": "Segurança de bancada"
+    },
+    {
+      "q": "Ao manusear um módulo de RAM removido de equipamento desenergizado conforme o manual, qual prática reduz o risco de ESD?",
+      "a": [
+        "Usar bancada protegida contra ESD e segurar o módulo pelas bordas",
+        "Apoiar o módulo em tecido sintético e tocar os contatos para conferir o encaixe",
+        "Retirar a embalagem de proteção muito antes de preparar o posto de trabalho",
+        "Deslizar a placa sobre uma superfície plástica comum para facilitar o alinhamento"
+      ],
+      "why": "A descarga eletrostática pode danificar componentes sem uma faísca perceptível. Controle de potencial e manuseio pelas bordas reduzem a exposição.",
+      "topic": "Descarga eletrostática"
+    },
+    {
+      "q": "A CPU mantém alta utilização, a temperatura chega ao limite térmico e o clock cai. Qual hipótese explica o conjunto?",
+      "a": [
+        "Redução de frequência por proteção térmica",
+        "Perda de capacidade do SSD por fragmentação interna",
+        "Aumento obrigatório da frequência por carga alta",
+        "Mudança do firmware de UEFI para BIOS legado"
+      ],
+      "why": "A limitação térmica reduz a dissipação e pode diminuir o desempenho. Confira o limite do modelo e a telemetria de refrigeração antes de atribuir a causa.",
+      "topic": "Diagnóstico térmico"
+    },
+    {
+      "q": "Um PC reinicia após uma expansão de RAM. Não há sinais de risco elétrico. Qual estratégia ajuda a separar defeito do módulo de problema no slot?",
+      "a": [
+        "Comparar combinações válidas, variando um fator por vez segundo o manual",
+        "Trocar simultaneamente placa, fonte e os dois módulos antes de observar o resultado",
+        "Concluir que o novo módulo está danificado somente pela ordem temporal",
+        "Formatar o disco para eliminar as demais causas antes de verificar a instalação"
+      ],
+      "why": "Registre a configuração de referência, compatibilidade e resultados. Uma falha que acompanha um módulo sustenta hipótese diferente de uma falha associada ao slot. Desenergize antes de cada intervenção.",
+      "topic": "Diagnóstico de hardware"
+    },
+    {
+      "q": "Get-WinEvent mostra um evento Kernel-Power 41 após reinício inesperado. O que ele comprova por si só?",
+      "a": [
+        "O sistema voltou a iniciar sem um encerramento limpo anterior",
+        "A fonte entregou tensão acima do limite por pelo menos um segundo",
+        "O dissipador falhou e provocou o desligamento por temperatura",
+        "Um módulo de memória sofreu descarga eletrostática na montagem"
+      ],
+      "why": "O evento registra a condição observada na inicialização seguinte. Há várias causas possíveis. Procure eventos anteriores e dados adicionais de erro.",
+      "topic": "Eventos do Windows"
+    },
+    {
+      "q": "Qual consulta PowerShell busca eventos de ID 41 no log System usando um filtro aplicado à leitura?",
+      "a": [
+        "Get-WinEvent -FilterHashtable @{LogName='System'; Id=41}",
+        "Get-WinEvent -LogName System -MaxEvents 41",
+        "Get-WinEvent -FilterHashtable @{LogName='Application'; Id=41}",
+        "Get-WinEvent -ListLog System"
+      ],
+      "why": "Id filtra o identificador, enquanto MaxEvents limita a quantidade. Para atribuir o evento ao Kernel-Power, confira também o provedor, pois IDs podem se repetir entre fontes.",
+      "topic": "Eventos do Windows"
+    }
+  ]
+}

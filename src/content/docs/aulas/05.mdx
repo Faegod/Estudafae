@@ -1,0 +1,149 @@
+---
+title: "Armazenamento e sistemas de arquivos"
+---
+
+## Objetivos de aprendizagem
+
+- Traçar o caminho do nome de um arquivo até uma operação no dispositivo.
+- Calcular limites de endereçamento, alocação e desempenho com unidades explícitas.
+- Separar falta de blocos, falta de inodes, limites por arquivo e falhas de montagem antes de propor uma intervenção.
+
+## Pré-requisitos
+
+Use a representação em bits da aula 02, a separação entre aplicativo e kernel da aula 03 e os conceitos de partição e ESP da aula 04. Nesta aula, 1 KiB vale 1.024 bytes e 1 GiB corresponde a 1.024 MiB. GB e TB, sem o “i”, usam potências de mil.
+
+## Quando há espaço e a gravação falha
+
+Um analista tenta transferir um arquivo de imagem de 6 GiB para um dispositivo USB que informa 18 GiB livres. A cópia falha por tamanho excessivo. Em outra máquina, um serviço Linux não consegue criar um arquivo de 80 bytes, embora a partição ainda tenha vários gigabytes disponíveis.
+
+Nos dois chamados, a pergunta “quanto espaço sobrou?” fornece uma pista incompleta. Precisamos descobrir **qual recurso a operação exige e em qual camada ele é controlado**. Começaremos pelo dispositivo e voltaremos aos dois casos.
+
+## Do dispositivo ao arquivo
+
+Um dispositivo de blocos oferece ao computador uma sequência de posições numeradas. **LBA** é o endereço de um bloco lógico. Com setores lógicos de 512 bytes e numeração iniciada em zero, o LBA 8 começa no deslocamento de 4.096 bytes. O setor físico pode ser maior que o lógico. Um disco 512e, por exemplo, apresenta setores lógicos de 512 bytes sobre setores físicos de 4 KiB.
+
+| Camada | Pergunta que resolve | Exemplo |
+| --- | --- | --- |
+| Dispositivo | Onde emitir leituras e gravações? | SSD exposto como `/dev/nvme0n1` |
+| Tabela de partições | Quais faixas pertencem a cada partição? | GPT |
+| Partição | Que intervalo foi delimitado? | `/dev/nvme0n1p2` |
+| Volume | Qual espaço lógico será usado em conjunto? | Uma partição simples ou um volume lógico que reúne regiões |
+| Sistema de arquivos | Como representar nomes, permissões e conteúdo? | ext4, NTFS, FAT32 |
+| Montagem | Onde esse sistema aparece na árvore de nomes? | `/home` |
+
+Em um arranjo simples, uma partição serve diretamente como volume. Com um gerenciador de volumes, o mesmo volume pode abranger mais de um dispositivo. Há também sistemas de arquivos diretamente sobre um dispositivo inteiro, sistemas em memória e montagens de rede. Uma pasta não revela sozinha qual topologia existe por baixo.
+
+Imagine uma biblioteca. A estante oferece posições físicas, o acervo ocupa uma parte delas e o catálogo associa títulos a localizações. Dois leitores podem chegar ao mesmo livro por entradas diferentes. A analogia tem um limite importante. Um único arquivo pode estar espalhado por diversas regiões, e o controlador de um SSD pode mudar sua localização física sem alterar o endereço visto pelo sistema.
+
+## HDD, SSD e o custo de uma leitura
+
+No disco rígido magnético, ou **HDD**, cabeças se deslocam entre trilhas de pratos magnéticos. Para uma leitura fora do cache, pode ser necessário mover a cabeça, esperar o setor passar por ela e então transferir os dados. Um fluxo sequencial tende a amortizar os dois primeiros custos. Leituras pequenas e distantes podem pagar por eles repetidamente.
+
+Em um disco de 7.200 rotações por minuto, há 120 voltas por segundo. Uma volta leva aproximadamente 8,33 ms. Se a posição angular da próxima leitura for aleatória, a espera rotacional média ideal é de meia volta, cerca de 4,17 ms. Esse valor exclui busca, filas e transferência.
+
+No **SSD** baseado em flash NAND, a leitura e a programação ocorrem em páginas, enquanto o apagamento opera sobre blocos maiores de apagamento. Ao atualizar dados, o controlador pode escrever uma nova página e atualizar sua **camada de tradução** (FTL). A versão anterior fica inválida. Mais tarde, a coleta de lixo copia páginas ainda válidas e libera blocos inteiros para reutilização.
+
+Isso ajuda a explicar a **amplificação de escrita**. Se, durante um intervalo, o computador envia 10 GB e a flash recebe 15 GB, a razão física sobre lógica é 1,5. A atividade interna e a disponibilidade de blocos livres afetam a latência. A indicação de descarte, conhecida como TRIM em ATA, permite comunicar áreas sem uso ao dispositivo. Ela não certifica que os dados foram imediatamente apagados.
+
+**M.2** descreve um formato e suas conexões possíveis. Há SSDs M.2 SATA e modelos M.2 que usam PCI Express com **NVMe**, uma interface de comandos para armazenamento não volátil. No uso local típico, NVMe admite múltiplas filas de submissão e conclusão. Verifique os protocolos aceitos pelo slot e pela unidade antes de inferir compatibilidade a partir do aspecto físico.
+
+### Latência, IOPS e vazão
+
+Latência mede tempo por operação. IOPS conta operações concluídas por segundo. Vazão mede dados por segundo. Para operações concluídas do mesmo tamanho e na mesma janela, a relação é
+
+$$
+\text{vazão em bytes/s} = \text{IOPS} \times \text{bytes por operação}.
+$$
+
+Assim, 25.600 leituras de 4 KiB por segundo correspondem a 100 MiB/s. Uma gravação sequencial de vídeo e uma consulta que lê muitos índices pequenos podem reagir de modo diferente ao mesmo disco. Para comparar dispositivos, mantenha iguais tamanho das operações, proporção de leituras e escritas, paralelismo, política de cache e tempo de ensaio. Inclua uma medida dos tempos mais altos, como o percentil 99. Para visualizar essa medida, ordene as durações de 100 operações e observe a 99ª posição, usando o método do posto mais próximo. Uma média baixa pode ocultar pausas que afetam usuários.
+
+## MBR e GPT por dentro
+
+Uma tabela **MBR** clássica guarda quatro entradas primárias no setor inicial. Uma delas pode descrever uma partição estendida que leva a unidades lógicas. O endereço inicial e a contagem de setores usam campos de 32 bits. A escala de endereçamento convencional, com setores lógicos de 512 bytes, é
+
+$$
+2^{32} \times 512\ \text{bytes} = 2^{41}\ \text{bytes} = 2\ \text{TiB}.
+$$
+
+Esse é o limite prático de endereçamento no esquema convencional com esse tamanho de setor. Lembre que 1 TiB equivale a 1.024 GiB. Portanto, 2 TiB correspondem a aproximadamente 2,20 TB decimais. No simulador, mantenha a capacidade fixa e compare os limites do MBR para setores de 512 e 4.096 bytes. O número de endereços permanece igual, mas cada endereço passa a cobrir oito vezes mais bytes. Uma contagem de 32 bits sem sinal representa no máximo $2^{32}-1$ setores. O início da partição e as áreas reservadas também influenciam o espaço utilizável.
+
+A **GPT** usa endereços de 64 bits e identificadores globais para distinguir tipos e instâncias de partições. Um MBR protetor no LBA 0 sinaliza ocupação a ferramentas antigas. O cabeçalho primário fica no LBA 1 e aponta para um vetor de entradas. Próximo ao fim ficam as entradas de reserva e, no último LBA, o cabeçalho alternativo.
+
+Há verificações CRC32 para cabeçalho e vetor de entradas. Cada uma compara o valor armazenado com um código de 32 bits recalculado a partir da estrutura lida. Elas ajudam a detectar corrupção acidental das estruturas. As cópias não contêm os arquivos do usuário. A quantidade de entradas depende da implementação e do espaço reservado. O limite de 128 partições comum no Windows é uma escolha da plataforma. Veja o [capítulo sobre GPT do UEFI Forum](https://uefi.org/specs/UEFI/2.10/05_GUID_Partition_Table_Format.html).
+
+## Como o kernel encontra um arquivo
+
+Considere `/home/ana/notas.txt` em um volume ext4 montado em `/home`. O kernel percorre componentes do caminho, respeita permissões, encontra a montagem e localiza entradas de diretório. No ext4, uma entrada associa o nome a um número de **inode**. O inode reúne metadados como tamanho e permissões e informações que permitem localizar o conteúdo. Uma extensão (*extent*) pode representar uma sequência contígua de blocos com um início e um comprimento.
+
+```mermaid Na leitura comum, o kernel resolve o caminho e o inode e consulta o cache. Se necessário, lê blocos do dispositivo antes de devolver os dados.
+flowchart TD
+  A["Caminho solicitado"] --> B["Diretório e montagem"]
+  B --> C["Inode do arquivo"]
+  C --> D{"Dados em cache?"}
+  D -->|Sim| E["Entregar bytes"]
+  D -->|Não| F["Mapear blocos e ler"]
+  F --> G["Preencher cache"]
+  G --> E
+```
+
+O diagrama simplifica uma leitura comum de dados já alocados. Os próprios metadados também podem estar em cache. Uma segunda leitura rápida pode refletir RAM, mesmo quando o primeiro acesso dependeu do disco.
+
+Um bloco do sistema de arquivos é uma unidade de alocação e pode reunir vários setores lógicos do dispositivo. Por exemplo, um bloco de 4 KiB corresponde a oito setores de 512 bytes. O ext4 costuma usar [blocos de 4 KiB](https://www.kernel.org/doc/html/latest/filesystems/ext4/blocks.html). Num modelo simples, sem compressão, lacunas, dados internos ao inode ou compartilhamento, um arquivo de 4.097 bytes exige dois blocos de dados. São 8.192 bytes alocados e 4.095 bytes sem uso no último bloco. Metadados têm custo adicional. Um arquivo esparso pode, ao contrário, ter tamanho lógico muito maior que a alocação física.
+
+### Gravar, confirmar e recuperar
+
+Uma chamada de escrita pode retornar depois de modificar páginas em RAM. O kernel pode postergar o envio ao dispositivo. Aplicações com requisitos de durabilidade precisam tratar erros e solicitar sincronização apropriada. Em Linux, `fsync` sobre um arquivo solicita a sincronização dos dados e metadados necessários. Para tornar durável a criação do nome, pode ser necessário sincronizar também o diretório que o contém.
+
+Outra questão é manter as estruturas coerentes. Criar um arquivo exige várias atualizações relacionadas. O **journal** do ext4 registra transações que podem ser reaplicadas após uma interrupção. Na configuração padrão, o diário cobre metadados. No modo ordenado, os dados associados devem chegar ao armazenamento antes da confirmação dos metadados correspondentes no diário. Ainda pode haver perda das alterações recentes. Veja a [documentação do kernel sobre recuperação](https://docs.kernel.org/filesystems/ext4/journal.html).
+
+| Sistema | Aplicação frequente | Limitação a considerar |
+| --- | --- | --- |
+| FAT32 | Mídias de intercâmbio e ESP do Windows | Um arquivo comum fica abaixo de 4 GiB |
+| NTFS | Volumes de trabalho do Windows | Outros ambientes podem oferecer suporte parcial a recursos como permissões |
+| ext4 | Sistemas e dados em Linux | Requer suporte compatível para intercâmbio com outros sistemas |
+
+## Dois chamados de suporte
+
+**A imagem de 6 GiB.** Confira o formato do destino. No FAT32, o tamanho em bytes do arquivo usa 32 bits sem sinal. O teto é 4.294.967.295 bytes. Liberar outros 10 GiB não resolve esse limite. Uma resposta conservadora é escolher outro destino já compatível com a origem e o leitor final, com espaço suficiente. Confirme a integridade da cópia antes de liberar a origem.
+
+**O serviço que não cria 80 bytes.** Em um volume ext4 com milhões de arquivos temporários, podem acabar os inodes livres antes dos blocos. Confirme o sistema montado no diretório afetado e compare as duas ocupações. Se os inodes estiverem esgotados, identifique com a equipe responsável a origem dos temporários e a política de retenção. Antes de qualquer limpeza, valide o que pode ser removido. O aceite inclui verificar que a aplicação consegue voltar a criar arquivos e que o crescimento anormal cessou.
+
+## Laboratório prático
+
+Em Linux com GNU coreutils e util-linux, abra um terminal na pasta de um projeto pequeno que você possa consultar. Todos os comandos abaixo fazem leitura. Evite varrer diretórios grandes ou compartilhamentos de produção.
+
+```bash
+# Descobre a montagem responsável pelo diretório atual
+findmnt -T . -o TARGET,SOURCE,FSTYPE
+
+# Mostra dispositivos e partições acessíveis ao ambiente
+lsblk -o NAME,TYPE,SIZE,FSTYPE,MOUNTPOINT
+
+# Compara ocupação por blocos e por inodes na mesma montagem
+df -h .
+df -i .
+
+# Estima o espaço alocado na árvore escolhida
+du -sh .
+```
+
+1. Anote a origem e o tipo que `findmnt` exibe. Procure a origem na árvore do `lsblk`. Um contêiner pode mostrar uma montagem virtual e não ter acesso às informações de dispositivos em `/sys`.
+2. Compare `Use%` com `IUse%` ou as respectivas traduções. Alguns sistemas usam alocação dinâmica e não apresentam uma contagem fixa de inodes. Nessa situação registre a limitação.
+3. Compare o total do `du` com o espaço usado mostrado pelo `df`. O primeiro percorre uma árvore de nomes acessíveis. O segundo consulta a montagem inteira. Registre o escopo antes de comparar os números.
+
+**Desafio de interpretação.** Um processo continua gravando em um arquivo cujo último nome foi removido. O `du` deixa de localizá-lo, mas o `df` ainda conta seus blocos. Em Linux, com o arquivo ainda aberto, a remoção do nome não libera imediatamente o conteúdo. A última referência precisa ser liberada. Coordene com o responsável pelo serviço o procedimento normal de reabertura dos arquivos. Evite encerrar processos por tentativa.
+
+**Entrega.** Monte uma tabela com montagem, sistema de arquivos, uso de blocos, uso de inodes e próxima observação. Sem Linux, use o cenário didático de uma montagem ext4 com 42% dos blocos e 100% dos inodes usados. Justifique por que a criação pode falhar e por que ampliar o tamanho máximo por arquivo não resolve o caso.
+
+**Nos simuladores**, compare a alocação de 4.097 bytes com blocos de 1 KiB e 4 KiB. Depois, explique por que aumentar o setor lógico em um modelo MBR pode ampliar o endereçamento sem criar uma quinta entrada primária. Blocos do sistema de arquivos e setores do dispositivo são grandezas diferentes.
+
+## Erros comuns
+
+- **Somar disco e partições no inventário.** São representações sobrepostas de capacidade.
+- **Esperar 1.000 GiB em um disco de 1 TB.** Um trilhão de bytes equivale a cerca de 931,3 GiB antes de particionamento e metadados.
+- **Tomar o journal por cópia de segurança.** Uma exclusão legítima pode ser registrada e recuperada como transação válida. Restaurar conteúdo anterior exige outra estratégia.
+- **Medir a pasta errada.** Se a montagem esperada estiver ausente, o mesmo caminho pode apontar para o sistema de arquivos de base. Confirme a origem antes de interpretar o espaço.
+
+## Resumo
+
+O dispositivo oferece endereços, a tabela delimita regiões e o sistema de arquivos administra nomes, metadados e alocação. A leitura pode ser atendida pelo cache. A gravação pode exigir sincronização posterior. Diante de uma falha, identifique o destino efetivo, o recurso necessário e a evidência que permite distinguir uma limitação de formato de uma falta de capacidade.

@@ -1,0 +1,183 @@
+---
+title: "Eletrônica básica e diagnóstico de hardware"
+---
+
+## Objetivos de aprendizagem
+
+- Calcular corrente, potência e energia em modelos simples e reconhecer quando o modelo deixa de valer.
+- Relacionar níveis elétricos, comutação digital, alimentação, temperatura e estabilidade.
+- Organizar uma investigação segura com hipóteses concorrentes, registros e critérios de parada.
+
+## Pré-requisitos
+
+Recupere o caminho entre CPU, RAM e periféricos da aula 01 e os estágios de partida da aula 04. Você vai usar multiplicação, divisão e conversão entre unidades. Não é preciso possuir ferramentas de eletrônica.
+
+## Antes de apontar uma peça
+
+Uma estação de edição funciona durante a navegação, fica lenta ao exportar vídeos e às vezes reinicia. Em um chamado anterior, a equipe encontrou o evento 41 do Windows e suspeitou da fonte. Qual observação ajudaria a testar essa interpretação?
+
+A investigação começa separando três perguntas. A máquina consegue distribuir energia nas condições de trabalho? Consegue remover o calor produzido? Há evidência de que o sistema registrou uma falha antes da interrupção? Cada pergunta pede um tipo de dado. Vamos descobrir por quê.
+
+> **Segurança.** Esta aula usa cálculos, observações externas e leitura de registros. Não abra a fonte de alimentação. Componentes internos podem reter energia mesmo após a desconexão. Não faça medições em tomadas, fontes ou placas ligadas, nem improvise pontes em conectores. Se houver fumaça, cheiro de queimado, bateria estufada ou dano elétrico visível, interrompa o uso e acione o atendimento especializado conforme o procedimento local.
+
+## As grandezas que explicam a alimentação
+
+Trabalharemos com modelos de **corrente contínua**. A corrente percorre o circuito em um único sentido e, nos primeiros exemplos, tem intensidade constante.
+
+A **tensão** é uma diferença de potencial elétrico entre dois pontos. Um volt corresponde a um joule de energia por coulomb de carga. Joule (J) é a unidade de energia. Coulomb (C) é a unidade de carga elétrica. A **corrente** mede a quantidade de carga que atravessa uma seção do circuito por unidade de tempo. Um ampere corresponde a um coulomb por segundo.
+
+Uma analogia útil é a circulação de água em uma tubulação fechada. A diferença de pressão representa a tensão e a vazão representa a corrente. Uma restrição dificulta a passagem. No circuito elétrico, a energia pode ser transferida ao longo do caminho sem que a carga seja consumida. A analogia hidráulica também deixa de explicar adequadamente sinais digitais rápidos e os campos eletromagnéticos envolvidos.
+
+Para um resistor ôhmico com resistência aproximadamente constante nas condições do ensaio, vale a relação
+
+$$
+V = R I
+$$
+
+A resistência mede a oposição à passagem de corrente nesse modelo. Aqui, $V$ é a tensão sobre o resistor em volts, $R$ é a resistência em ohms e $I$ é a corrente em amperes. Para descobrir a corrente, divida a tensão pela resistência. Num circuito ideal de 5 V com um resistor de 1.000 Ω, a corrente é 0,005 A, ou 5 mA. O prefixo mili representa um milésimo. Se a resistência dobrar com a tensão fixa, a corrente cai pela metade. Confira essa previsão no simulador com a chave fechada. Mantenha 5 V e compare primeiro 500 Ω, depois 1.000 Ω.
+
+Um diodo, um processador e um regulador eletrônico têm comportamento mais complexo. No processador, blocos podem entrar e sair de atividade em instantes diferentes. Uma resistência calculada dividindo a tensão pela corrente em um instante não permite prever a próxima carga. A [discussão da OpenStax sobre a lei de Ohm](https://openstax.org/books/university-physics-volume-2/pages/9-4-ohms-law) explica essa limitação.
+
+### Potência e energia
+
+Em corrente contínua estável, a potência transferida em watts é $P = VI$. Multiplicando a potência constante pelo intervalo, obtemos a energia $E = Pt$. No exemplo anterior, o resistor dissipa $5 \times 0{,}005 = 0{,}025$ W. Ao longo de 60 segundos, são 1,5 J. Para uma carga que varia, a energia se obtém somando as contribuições ao longo do tempo.
+
+Um equipamento hipotético consome em média 100 W durante três horas. Sua energia consumida no ponto de medição é de 300 Wh, ou 0,3 kWh. Agora considere uma fonte que entrega 180 W em corrente contínua e opera com eficiência de 90% naquele ponto. A potência ativa de entrada é $180 / 0{,}90 = 200$ W. A diferença de 20 W se converte principalmente em calor dentro da fonte.
+
+A capacidade nominal da fonte descreve quanto ela foi projetada para entregar sob condições especificadas. Uma unidade de 650 W não consome 650 W permanentemente. O consumo depende da carga e das perdas. Também é necessário respeitar os limites por saída e conector definidos pelo fabricante.
+
+### Série e paralelo
+
+Compare dois resistores ideais de 1.000 Ω ligados a uma fonte ideal de 6 V. Faça a experiência apenas no papel.
+
+| Arranjo | Resistência equivalente | Corrente fornecida | Tensão em cada resistor |
+| --- | --- | --- | --- |
+| Série, um único caminho | 2.000 Ω | 3 mA | 3 V |
+| Paralelo, dois caminhos | 500 Ω | 12 mA | 6 V |
+
+Em série, a mesma corrente atravessa os dois resistores e as quedas de tensão se somam. Em paralelo, cada ramo recebe a mesma tensão e as correntes se somam. Para dois resistores em paralelo, $1/R_{eq} = 1/R_1 + 1/R_2$. Cada ramo do exemplo conduz 6 mA.
+
+Um circuito aberto interrompe o caminho de corrente. Um curto cria um caminho de impedância muito baixa entre pontos que deveriam estar separados. A corrente real depende também das limitações da fonte, das conexões e das proteções. A divisão por uma resistência ideal de zero não fornece uma previsão física útil.
+
+## Como a energia chega à lógica digital
+
+A fonte de um desktop converte a energia da rede em saídas contínuas. Na placa, um **módulo regulador de tensão** (VRM) adapta uma dessas saídas às necessidades de componentes como a CPU. Num conversor redutor chaveado, transistores funcionam como interruptores controlados eletronicamente, alternando estados de condução. O indutor limita a velocidade de mudança da corrente, e capacitores ajudam a sustentar a tensão durante mudanças rápidas de carga. Uma malha de controle compara a saída com uma referência e ajusta a comutação.
+
+Imagine que vários núcleos comecem a trabalhar ao mesmo tempo. A demanda por corrente pode subir antes que o regulador consiga ajustar a saída. Em uma aproximação ideal em que um capacitor fornece sozinho a diferença de corrente por um curto intervalo, a magnitude da queda de tensão é
+
+$$
+|\Delta V| \approx \frac{\Delta I \cdot \Delta t}{C}.
+$$
+
+Na expressão, $\Delta I$ é a corrente adicional em amperes, $\Delta t$ é a duração em segundos e $C$ é a capacitância em farads. A capacitância indica quanta carga o capacitor armazena por volt. No modelo, dobrar a duração do desequilíbrio dobra a queda de tensão, mantendo os outros fatores constantes.
+
+A aproximação supõe corrente adicional constante nesse intervalo e ignora perdas, indutâncias parasitas e a resposta do regulador. Ela explica por que uma média de consumo aparentemente baixa pode coexistir com eventos rápidos. O cálculo não serve para escolher componentes de uma placa real. A [Texas Instruments](https://www.ti.com/document-viewer/lit/html/SSZTCQ4) discute os limites da resposta transitória.
+
+### De volts a bits
+
+Um circuito digital interpreta **faixas** de tensão. Na ficha técnica, $V_{IL(max)}$ indica o maior valor de entrada garantido como baixo, e $V_{IH(min)}$ indica o menor garantido como alto. Entre esses limites, a interpretação pode variar. A região intermediária não é um terceiro bit utilizável.
+
+Suponha, apenas para estudo, uma saída alta garantida de pelo menos 2,9 V e uma entrada que reconhece nível alto a partir de 2,0 V. A margem no nível alto é de 0,9 V. Para o nível baixo, subtraia o maior nível baixo de saída permitido do maior nível baixo de entrada aceito. Os números dependem da família lógica, da alimentação e das condições de carga. Um nível lógico 1 não corresponde universalmente a 5 V.
+
+Em uma porta **E**, as duas entradas precisam ser altas para a saída ser alta. Em uma porta **OU**, basta uma. Uma porta **OU exclusivo** exige valores diferentes. A porta **NÃO** inverte um único valor. Transistores realizam essas funções por meio de redes de comutação. A tabela-verdade descreve o resultado lógico estável, enquanto o circuito físico também tem atraso de propagação e limites elétricos.
+
+## Calor, frequência e estabilidade
+
+Quase toda a potência consumida por um processador termina como calor. A energia precisa atravessar interfaces térmicas, chegar ao dissipador e ser transferida ao ambiente. Fluxo de ar restrito ou temperatura ambiente elevada podem reduzir essa capacidade.
+
+Em processadores que contam com proteção térmica, a aproximação dos limites pode provocar **redução de desempenho por temperatura** (*thermal throttling*). Em condições extremas pode haver desligamento de proteção. Os limites e a telemetria dependem do modelo. Consulte o [material da Intel sobre redução de frequência](https://www.intel.com/content/www/us/en/support/articles/000088048/processors.html) e a documentação específica da máquina.
+
+Observar apenas uma frequência baixa é insuficiente. Um computador ocioso também pode reduzi-la para economizar energia. Compare demanda, temperatura, frequência efetiva e indicadores de limitação **no mesmo intervalo**. Se a demanda permanece alta, a temperatura se aproxima do limite informado para o modelo e o indicador térmico aparece junto da queda de frequência, ganha força a hipótese térmica.
+
+## Separar sintomas antes de testar
+
+```mermaid A triagem começa pelos riscos. Sem sinais de perigo, observe alimentação, vídeo, POST e inicialização para localizar a etapa da falha.
+flowchart TD
+  A["Triagem externa segura"] --> B{"Sinal de risco?"}
+  B -->|Sim| C["Parar e encaminhar"]
+  B -->|Não| D{"Há sinais de energia?"}
+  D -->|Não| E["Verificar alimentação externa"]
+  D -->|Sim| F{"Há evidência de POST concluído?"}
+  F -->|Não| G["Distinguir vídeo e POST"]
+  F -->|Sim| H["Investigar partida e estabilidade"]
+```
+
+Sem sinais de energia, investigue primeiro a disponibilidade da alimentação externa e o estado aparente dos cabos, sem desmontar o aparelho. Se há energia e a tela permanece apagada, o computador pode estar executando o sistema sem exibir vídeo. Confira a entrada selecionada no monitor e os indicadores de diagnóstico documentados pelo fabricante. A ausência de uma confirmação de POST deixa a etapa indeterminada.
+
+Uma mensagem explícita do gerenciador de partida desloca a análise para a cadeia da aula 04. Quando já há sessão de usuário e a falha surge em determinada tarefa, examine a linha do tempo. Os padrões de bipes e LEDs variam por modelo. Consulte o manual correspondente antes de atribuir significado a um código.
+
+### Um teste que separa duas hipóteses
+
+Após uma expansão de memória, o computador começa a reiniciar. Examine a matriz de resultados fornecida por uma equipe de manutenção habilitada. O ensaio considera um equipamento cujo manual admite um módulo isolado em qualquer um dos dois slots.
+
+| Módulo | Slot 1 | Slot 2 |
+| --- | --- | --- |
+| Original | Passou | Passou |
+| Novo | Falhou | Falhou |
+
+A falha acompanha o módulo novo, o que favorece defeito ou incompatibilidade dessa peça. Um erro que aparecesse sempre na mesma posição com ambos os módulos apontaria para o caminho do slot, incluindo conexões ou controlador. Antes de concluir, confira suporte ao modelo de RAM, configuração e repetibilidade do teste. O exercício é de interpretação, sem necessidade de abrir o computador.
+
+### Descarga eletrostática
+
+Uma diferença de potencial entre o corpo e um componente pode produzir uma descarga eletrostática (**ESD**) capaz de danificar estruturas sensíveis sem sensação perceptível. O risco existe inclusive no transporte de peças soltas. Uma equipe habilitada usa estação protegida, aterramento e embalagem apropriados conforme instruções do fabricante. Durante intervenções autorizadas, a equipe desenergiza a máquina conforme o manual e segura módulos de memória pelas bordas, evitando contatos e chips. A proteção contra ESD cuida dos componentes e não torna seguro trabalhar com equipamentos energizados.
+
+## Estudo de caso de suporte
+
+Volte à estação de edição. O [evento 41 do Kernel-Power](https://learn.microsoft.com/pt-br/troubleshoot/windows-client/performance/event-id-41-restart) é registrado ao iniciar o Windows depois de um encerramento incompleto. Pode acompanhar perda de energia, travamento, desligamento forçado ou erro de parada. O horário do registro pode corresponder ao retorno da máquina.
+
+Construa uma matriz de hipóteses a partir de evidências já disponíveis, sem provocar novos desligamentos. Uma das fontes é a WHEA (*Windows Hardware Error Architecture*), estrutura do Windows que recebe e registra informações sobre erros de hardware.
+
+| Hipótese | Evidência que a favorece | Próxima verificação |
+| --- | --- | --- |
+| Limitação térmica | Queda de frequência sob demanda alta acompanhada de alerta térmico | Comparar registros com limites do modelo e observar ventilação externa |
+| Interrupção de alimentação | Outras máquinas no mesmo circuito perderam energia no mesmo intervalo | Solicitar os registros do nobreak à equipe responsável |
+| Falha de sistema ou driver | Código de parada e relatório de erro antes do reinício | Correlacionar com a versão do driver e o histórico de alterações |
+| Erro reportado pelo hardware | Eventos WHEA relacionados ao período | Encaminhar evento completo para análise especializada |
+
+Se um alerta térmico explicar a lentidão, ainda resta demonstrar a causa dos reinícios. Pode haver dois problemas independentes. O critério de aceite é recuperar o desempenho na atividade normal, sem novos alertas ou interrupções durante uma janela acordada com a equipe.
+
+## Laboratório prático
+
+**Objetivo.** Montar uma linha do tempo com consultas de leitura em um Windows autorizado. Não cause uma falha para gerar registros. Se o computador apresentar sinais de risco, use apenas o exercício em papel. O parâmetro `-FilterHashtable` seleciona as condições de leitura. A combinação de identificador e provedor é importante porque diferentes fontes podem usar o mesmo número. Já `-MaxEvents` limita a quantidade de linhas.
+
+```powershell
+# Seleciona reinícios após desligamento incompleto
+$filtro = @{
+  LogName = 'System'
+  ProviderName = 'Microsoft-Windows-Kernel-Power'
+  Id = 41
+}
+
+# Mostra até cinco registros, começando pelo mais recente
+Get-WinEvent -FilterHashtable $filtro -MaxEvents 5 |
+  Select-Object TimeCreated, Id, ProviderName
+
+# Consulta eventos da arquitetura de erros de hardware do Windows
+$hardware = @{
+  LogName = 'System'
+  ProviderName = 'Microsoft-Windows-WHEA-Logger'
+}
+Get-WinEvent -FilterHashtable $hardware -MaxEvents 5 |
+  Select-Object TimeCreated, Id, LevelDisplayName
+```
+
+1. Anote apenas horários, identificadores e níveis pertinentes. O primeiro filtro, quando encontra registros, deve retornar somente o ID 41 desse provedor. O segundo pode retornar diferentes IDs e níveis.
+2. Uma mensagem de que nenhum evento corresponde ao filtro é possível. Diferencie-a de acesso negado ou provedor ausente. A ausência de registros não exclui uma falha, pois nem todo evento consegue ser gravado.
+3. Compare os horários com o relato do usuário. Registros de um mesmo minuto podem ter causas distintas. Para avaliar a natureza de um evento WHEA, o responsável deve consultar os detalhes no Visualizador de Eventos e a documentação do equipamento.
+
+**Sem registros disponíveis?** Use um exercício hipotético. Às 14h10, houve relato de lentidão. Às 14h12, duas estações perderam energia. Às 14h15, uma delas registrou o evento 41. Indique a evidência externa que buscaria e por que a lentidão anterior ainda exige investigação.
+
+**Entrega.** Escreva um parecer curto com sintomas, evidências, duas hipóteses, uma condição que enfraqueceria cada hipótese e a próxima ação segura. O parecer deve separar fato observado de conclusão provisória.
+
+**No simulador de circuito**, ajuste 5 V e 100 Ω. Antes de abrir a chave, estime a potência com $P = V^2/R$, expressão obtida ao substituir a corrente na fórmula da potência. Com a chave fechada, são 250 mW. Ao abri-la, a corrente cai a zero, a tensão sobre o resistor desaparece e os 5 V aparecem entre os contatos da chave ideal.
+
+## Erros comuns
+
+- **Trocar mA por A.** Converta 250 mA em 0,25 A antes de calcular potência com volts.
+- **Confundir watts e watts-hora.** O primeiro expressa uma taxa de transferência de energia. O segundo representa energia acumulada.
+- **Trocar várias peças ao mesmo tempo.** Mesmo que a falha desapareça, perde-se a capacidade de distinguir as causas. Registre uma mudança autorizada por vez.
+- **Tratar o evento 41 como laudo da fonte.** Ele estabelece que a sessão anterior não terminou normalmente. A causa depende das evidências complementares.
+
+## Resumo
+
+O circuito distribui energia e transporta sinais sujeitos a limites físicos. Tensão, corrente e potência descrevem aspectos diferentes desse trabalho. A resposta a mudanças de carga e a remoção de calor afetam a estabilidade. No suporte, identifique riscos primeiro, localize a última fase confirmada e escolha uma observação capaz de separar hipóteses concorrentes.

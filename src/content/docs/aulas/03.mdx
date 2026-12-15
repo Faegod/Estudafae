@@ -1,0 +1,167 @@
+---
+title: "Sistemas operacionais"
+---
+
+Durante uma exportação, o editor de vídeo deixa de responder ao mouse. Outro aplicativo ainda toca música. Se os dois compartilham o mesmo computador, como um pode travar enquanto o outro continua funcionando? A resposta começa pela unidade que o sistema consegue suspender, retomar ou deixar esperando.
+
+## Objetivos de aprendizagem
+
+- Seguir uma operação entre aplicativo, núcleo do sistema e dispositivo.
+- Identificar estados de execução, separar processo de thread e reconhecer uma condição de corrida.
+- Calcular tempos de espera e resposta em duas políticas de escalonamento.
+- Traduzir um endereço virtual simples e distinguir falhas de página, faltas na TLB e pressão de memória.
+- Interpretar um retrato de processos junto a amostras de atividade da máquina.
+
+## Pré-requisitos
+
+Retome registradores, núcleos e RAM da aula 01. Da aula 02, use a equivalência entre 4 KiB e 4.096 bytes, potências de dois e a ideia de separar um valor em campos. Para o laboratório, use Bash em Linux com `procps` ou acompanhe as medições de exemplo.
+
+## O trabalho do sistema operacional
+
+Uma aplicação pede para abrir um arquivo pelo nome. Seria impraticável que cada editor tivesse que conhecer todos os modelos de SSD, arbitrar o uso do dispositivo com outros programas e descobrir quais blocos contêm o arquivo. O sistema operacional oferece **abstrações** como arquivos e processos. Também distribui tempo de execução e protege recursos entre usuários e programas.
+
+O **kernel** é a parte central que opera com privilégios para controlar recursos protegidos. Drivers implementam operações de dispositivos. Bibliotecas, serviços, interpretadores de comandos e interfaces gráficas completam o ambiente e muitos deles funcionam em modo usuário. O terminal pode encerrar enquanto o kernel continua ativo.
+
+### Uma leitura por dentro
+
+Acompanhe a **thread**, o fluxo de execução que faz o pedido. Pense no **processo** como o ambiente que reúne a memória e os recursos de que esse fluxo precisa. Um mesmo processo pode conter várias threads.
+
+1. O aplicativo em modo usuário solicita a abertura de um arquivo. Uma biblioteca pode converter o pedido numa chamada de sistema, também chamada *syscall*.
+2. A CPU entra por um ponto de entrada controlado do kernel. O sistema resolve o caminho e verifica permissões. No Linux, o sucesso da abertura normalmente fornece um descritor, um pequeno número que identifica uma entrada na tabela de arquivos abertos do processo.
+3. Uma chamada `read` informa o descritor, a região de destino e a quantidade máxima de bytes. O kernel valida os parâmetros e verifica se consegue atender ao pedido. Dados já em cache podem evitar uma operação física.
+4. Se a leitura precisar do dispositivo, o kernel pode emitir a operação pelo driver e colocar a thread em espera. Outro trabalho pode ocupar a CPU nesse intervalo. Quando os dados chegam, a thread pode voltar à fila de execução.
+5. A aplicação recebe o resultado. Numa leitura comum de arquivo regular com tamanho solicitado positivo, zero indica fim de arquivo naquela posição. Um retorno positivo pode ser menor que o solicitado. O programa precisa tratar leituras parciais e erros.
+
+Uma soma de dois inteiros já em registradores geralmente ocorre em modo usuário. Invocar o kernel seria desnecessário para essa operação. A passagem para modo privilegiado numa chamada de sistema também pode terminar com a mesma thread ainda em execução. Uma mudança de privilégio e uma troca de tarefa são eventos distintos. Veja o [contrato da função read no Linux](https://man7.org/linux/man-pages/man2/read.2.html).
+
+## Processos, threads e dados compartilhados
+
+O arquivo executável descreve um programa. Um **processo** é uma instância em execução com identidade e recursos próprios, incluindo um espaço de endereços. Abrir duas instâncias independentes de um editor pode criar dois processos com identificadores diferentes, mesmo que suas páginas de código sejam compartilhadas fisicamente.
+
+Uma **thread** é um fluxo de execução. Threads de um mesmo processo normalmente compartilham dados globais, memória alocada dinamicamente e descritores. Cada uma mantém seu próprio contexto de registradores, contador de programa e pilha de chamadas. A pilha de cada thread tem uma região própria no espaço comum. Isso não cria uma barreira de proteção equivalente à de processos distintos.
+
+Pense numa redação com várias pessoas trabalhando no mesmo documento. Cada pessoa mantém seu ponto de leitura, mas todas veem as edições compartilhadas. A analogia explica tanto a colaboração quanto o risco de duas pessoas substituírem a mesma linha. No computador, até um único núcleo pode produzir esse conflito ao alternar fluxos entre a leitura e a escrita.
+
+### Como perder um incremento
+
+Duas threads registram a conclusão de tarefas. Ambas executam uma sequência de leitura, soma e gravação sobre o mesmo contador. Considere acessos individuais bem definidos e uma atualização composta sem sincronização:
+
+| Etapa | Thread A | Thread B | Contador |
+| --- | --- | --- | ---: |
+| 1 | Lê 7 | — | 7 |
+| 2 | — | Lê 7 | 7 |
+| 3 | Calcula 8 e grava | — | 8 |
+| 4 | — | Calcula 8 e grava | 8 |
+
+Esperávamos 9. A ordem dos eventos mudou o resultado, uma **condição de corrida**. Uma solução usa um mecanismo de exclusão mútua, o *mutex*, para proteger a sequência inteira em todos os participantes. Outra usa uma operação atômica de incremento adequada à linguagem. Proteger apenas a gravação deixa as duas leituras antigas possíveis. Em linguagens como C e C++, acessos conflitantes a objetos comuns sem sincronização podem ter comportamento indefinido. O quadro é um modelo de intercalamento, sem promessa sobre o resultado de código inválido.
+
+## Quem recebe a CPU?
+
+O escalonador escolhe uma tarefa apta para ocupar uma CPU lógica. Neste modelo de três estados ativos e um estado final, **pronta** significa que a tarefa pode avançar assim que receber a CPU. **Bloqueada** significa que ainda depende de um evento. Um temporizador pode permitir a **preempção**, em que o sistema interrompe o uso da CPU mesmo sem um pedido voluntário da tarefa.
+
+```mermaid Uma tarefa pronta recebe a CPU, pode ser suspensa e voltar à fila ou aguardar um evento antes de voltar à fila.
+flowchart TD
+  P["Pronta"] -->|"selecionada"| E["Em execução"]
+  E -->|"preempção"| P
+  E -->|"aguarda leitura"| B["Bloqueada"]
+  B -->|"dados disponíveis"| P
+  E -->|"conclusão"| F["Encerrada"]
+```
+
+Concluir uma leitura permite voltar à fila. Outra tarefa pode estar usando o núcleo naquele instante. Para alternar tarefas, o kernel salva o contexto necessário para retomar a anterior, incluindo registradores e posição de execução, e restaura o da próxima. A troca pode exigir ainda mudar o espaço de endereços ativo. Perder parte da localidade de cache acrescenta um custo indireto.
+
+### Duas políticas, três medidas
+
+Considere uma CPU, duas tarefas prontas no instante zero na ordem A, B e nenhum bloqueio. A precisa de 6 ms e B de 2 ms. Ignore o custo das trocas.
+
+- **FCFS**, por ordem de chegada e sem preempção neste exemplo. A executa de 0 a 6 e B de 6 a 8 ms.
+- **Round Robin**, em rodízio com fatia de tempo (*quantum*) de 2 ms. A executa de 0 a 2, B de 2 a 4 e A de 4 a 8 ms. Aos 6 ms, A continua porque é a única pronta.
+
+O **tempo de resposta inicial** é a diferença entre o primeiro uso de CPU e a chegada. O **tempo de retorno** é a diferença entre conclusão e chegada. A **espera** soma intervalos na fila de prontas. Sem bloqueios nem sobrecarga, subtraia a demanda de CPU do tempo de retorno para obter a espera.
+
+| Política | Tarefa | Resposta inicial | Retorno | Espera |
+| --- | --- | ---: | ---: | ---: |
+| FCFS | A | 0 ms | 6 ms | 0 ms |
+| FCFS | B | 6 ms | 8 ms | 6 ms |
+| Rodízio | A | 0 ms | 8 ms | 2 ms |
+| Rodízio | B | 2 ms | 4 ms | 2 ms |
+
+Para conferir a espera de A no rodízio, marque o único intervalo em que A estava pronta, mas B ocupava a CPU. Ele vai de 2 a 4 ms. É por isso que a espera de A foi de 2 ms mesmo tendo começado imediatamente.
+
+A resposta inicial de B melhorou 4 ms e a conclusão de A atrasou 2 ms. Um quantum muito pequeno pode gastar uma parte importante do tempo em trocas. Um muito longo aproxima o comportamento do FCFS nesse cenário. Sistemas reais combinam políticas, prioridades e restrições de afinidade. Estes são [modelos de comparação de escalonamento](https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched.pdf), sem pretensão de reproduzir a política padrão de uma versão específica do Linux.
+
+## Memória virtual por dentro
+
+O mesmo endereço virtual pode indicar conteúdos diferentes em processos diferentes. Pense no número de um apartamento. O número 203 sozinho é ambíguo, pois falta indicar o prédio. Aqui, o espaço de endereços fornece esse contexto. A analogia tem um limite útil. O kernel pode mapear deliberadamente a mesma região física em dois processos para compartilhar dados.
+
+Com **paginação**, o endereço virtual se divide em número da página e deslocamento interno. A memória física também é dividida em blocos, chamados quadros. A unidade de gerenciamento de memória (MMU) usa informações das tabelas de páginas para traduzir endereços e aplicar permissões. Neste exercício, cada página tem 4.096 bytes, portanto os 12 bits inferiores identificam o deslocamento.
+
+Para o endereço decimal 12.305, divida por 4.096. O quociente inteiro é 3 e o resto é 17. Se a tabela aponta a página virtual 3 para o quadro físico 9, então:
+
+$$
+A_{\text{físico}} = 9 \times 4096 + 17 = 36881
+$$
+
+A tradução muda o número do bloco e preserva o deslocamento. Como as páginas começam em zero, o último byte da página 2 tem endereço virtual 12.287. Um intervalo de 8 KiB alinhado ao início de página cobre duas páginas de 4 KiB. Se começar um byte depois, precisará de uma terceira para o último byte.
+
+**Experimente no simulador de memória virtual.** Neste modelo, uma falta ocorre quando a página pedida está fora da RAM. Com três quadros vazios, reproduza a sequência 0, 1, 2, 0, 3. O quarto pedido reutiliza a página 0. Na última leitura, a política FIFO retira a primeira página que entrou, a 0. A política LRU retira a que ficou mais tempo sem uso, a 1. Preveja em qual política uma nova leitura da página 0 causaria outra falta e teste sua resposta.
+
+### Três situações que parecem iguais
+
+1. **Falta na TLB.** A TLB (*Translation Lookaside Buffer*) é uma cache de traduções de endereços. A tradução ausente pode ser encontrada nas tabelas de páginas. Em CPUs com percurso de tabela por hardware, isso pode ocorrer sem intervenção do kernel.
+2. **Falha de página recuperável.** Um acesso válido pode exigir um quadro novo zerado, uma cópia privada na primeira escrita ou a leitura de uma página de arquivo. Somente algumas dessas situações precisam buscar dados no armazenamento. Após resolver a falta, o sistema pode repetir a instrução.
+3. **Acesso inválido.** Se nenhuma região válida autoriza a operação, o sistema precisa tratar o erro. No Linux, pode enviar `SIGSEGV` ao processo. Consultar a tradução novamente não cria a permissão ausente.
+
+A memória virtual permite isolamento e mapeamentos mesmo em sistemas sem área de troca. Sob pressão, o kernel pode descartar cópias limpas de páginas de arquivo que possam ser relidas. Páginas modificadas podem exigir gravação. A **swap** oferece um destino para retirar da RAM parte do conteúdo elegível. Quando os conjuntos de trabalho ativos excedem a memória efetivamente disponível, o sistema pode passar grande parte do tempo removendo e recuperando páginas. Essa situação de baixo progresso é chamada *thrashing*.
+
+## Diagnóstico de uma estação travando
+
+Volte ao editor de vídeo. Se a thread que processa os cliques estiver aguardando uma leitura síncrona, pode deixar de atender a interface mesmo com outras CPUs livres. Também pode estar esperando um bloqueio mantido pela exportação. Compare a atividade do editor e a do restante do sistema antes de atribuir o problema à memória.
+
+| Observação repetida | Hipótese a testar | Próxima medida |
+| --- | --- | --- |
+| Uma thread ocupada, outras aplicações rápidas | Trabalho serial pesado na interface | Comparar uso por thread com a duração do travamento |
+| Editor em espera e pouca CPU usada | Operação síncrona ou bloqueio | Correlacionar com registros do aplicativo e latência de leitura |
+| Várias aplicações lentas, pouca RAM disponível e troca intensa | Pressão de memória | Comparar atividade de troca e progresso com uma carga menor |
+| RAM livre baixa, disponibilidade alta e execução normal | Cache reaproveitável | Acompanhar variação antes de propor expansão |
+
+Uma correção profissional para uma interface que bloqueia durante exportação pode ser mover a operação demorada para uma tarefa separada, com comunicação de progresso e sincronização. Se a máquina inteira estiver perdendo tempo com paginação, aumentar a concorrência pode piorar o problema. Meça novamente a duração e a capacidade de interação depois de mudar uma variável.
+
+## Laboratório prático
+
+**Retrato e série temporal no Linux.** Execute em Bash sem privilégios elevados. Use uma atividade já conhecida, como abrir um documento local. Evite publicar a lista de processos, que pode revelar informações de trabalho.
+
+```bash
+# Liste identificador, processo pai, estado e comando
+LC_ALL=C ps -eo pid,ppid,stat,comm
+
+# Restrinja a coleta ao shell atual e acrescente threads e memória
+LC_ALL=C ps -p $$ -o pid,ppid,stat,nlwp,vsz,rss,comm
+
+# Confira recursos de memória e tamanho da página básica em bytes
+LC_ALL=C free -h
+getconf PAGESIZE
+
+# Colete uma linha inicial e mais quatro a cada segundo
+LC_ALL=C vmstat 1 5
+```
+
+Na primeira saída, veja `PID`, `PPID`, `STAT` e `COMMAND`. A letra inicial `R` abrange execução ou aptidão para executar. `S` significa sono interrompível, comum enquanto se espera um evento. `D` indica espera ininterruptível, frequentemente relacionada a entrada e saída. As letras adicionais qualificam o estado. Um `S` isolado é insuficiente para declarar travamento.
+
+Na segunda saída, `NLWP` conta threads. `VSZ` indica o tamanho virtual e `RSS` estima a parcela residente em RAM, ambos em KiB no `ps` usado aqui. Reservas e mapeamentos podem tornar VSZ muito maior que RSS. Somar RSS de vários processos pode contar páginas compartilhadas mais de uma vez. `getconf PAGESIZE` pode retornar 4096 ou outro tamanho conforme o sistema.
+
+No `vmstat`, a primeira linha de dados resume taxas desde a inicialização, enquanto campos como memória e processos refletem o estado atual. Compare as quatro linhas seguintes. A coluna `r` conta tarefas executáveis, incluindo as em execução. `b` indica bloqueadas aguardando entrada e saída. `si` e `so` medem atividade de entrada e saída da área de troca. `id` representa a porcentagem de tempo ocioso da CPU na classificação da ferramenta.
+
+**Exercício com amostras didáticas.** Numa estação com swap configurada, a linha de base mostra `si` e `so` zerados e 3 GiB disponíveis. Durante o travamento, quatro amostras mostram entradas e saídas de swap, e `available` cai para 90 MiB. A hipótese inicial é pressão de memória. Repita a observação reduzindo a quantidade de documentos simultâneos. Se melhorarem os tempos e a atividade de troca cair, a evidência se fortalece. Em uma máquina sem swap, as duas colunas zeradas não descartam pressão.
+
+**Entrega.** Registre duas medidas do processo, a janela observada, uma hipótese e o resultado que a enfraqueceria. Se `vmstat` estiver ausente, use a amostra didática e identifique a limitação. Ambientes virtualizados podem expor valores globais diferentes da cota da aplicação.
+
+## Erros comuns
+
+- **Ler um retrato como tendência.** O `ps` mostra um instante. Colete amostras durante o sintoma e em um período normal.
+- **Somar tempo bloqueado à espera na fila de prontas.** Uma tarefa bloqueada não disputa CPU até que o evento necessário ocorra.
+- **Confundir uso de swap com troca intensa no presente.** Uma página pouco usada pode permanecer fora da RAM por muito tempo. Observe taxas e atraso efetivo.
+
+## Resumo
+
+O kernel coordena operações protegidas, escolhe tarefas prontas e administra traduções de memória. A resposta de um aplicativo depende de qual thread precisa avançar e do recurso que está impedindo esse avanço. Compare o estado de uma tarefa com a atividade da máquina no mesmo intervalo. A próxima aula investiga o que precisa funcionar antes de o kernel assumir o controle.

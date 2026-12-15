@@ -1,0 +1,162 @@
+---
+title: "Arquitetura de computadores"
+---
+
+Você abre um relatório grande. A primeira consulta demora vários segundos. Repetindo a mesma consulta, a resposta parece instantânea. O processador continua o mesmo. **Que trabalho deixou de ser feito?** Para investigar, vamos seguir um número desde o arquivo até a instrução que o soma e separar o que medimos do que apenas supomos.
+
+## Objetivos de aprendizagem
+
+- Rastrear uma leitura entre armazenamento, memória principal, cache e registradores.
+- Explicar por que processadores compatíveis podem apresentar desempenhos diferentes.
+- Estimar o custo de uma tarefa com frequência, ciclos por instrução e taxas de falta na cache.
+- Ler a topologia exposta pelo sistema e propor um teste para um gargalo.
+
+## Pré-requisitos
+
+Bastam multiplicação, divisão e porcentagens. Um terminal é uma janela em que você digita comandos e lê as respostas do sistema. Para o laboratório, use um terminal Linux com os pacotes `util-linux` e `procps`. Quem está no celular pode trabalhar com a amostra comentada na própria aula.
+
+## Um programa em movimento
+
+Um arquivo de programa guarda instruções codificadas como números. Ao iniciá-lo, o sistema operacional organiza um **espaço de endereços** para o código e os dados. Pense no endereço como o número de uma posição que pode ser consultada. O sistema pode trazer partes do arquivo para a memória conforme elas são necessárias. Abrir um arquivo de 30 GB não exige carregar todos os 30 GB de uma vez.
+
+A **CPU**, unidade central de processamento, executa instruções. A **RAM**, memória de acesso aleatório, mantém o conjunto de dados e instruções em uso. Nos computadores pessoais convencionais, ela é volátil e perde o conteúdo quando deixa de ser alimentada. Um **SSD**, ou unidade de estado sólido, mantém informação sem alimentação. Persistir uma alteração exige que o sistema efetivamente a faça chegar a um meio durável.
+
+Antes de seguir as setas, identifique três escalas. Um **byte** é um grupo de oito bits, cada qual com valor 0 ou 1. Um bloco reúne vários bytes. Dentro de um núcleo, a parte da CPU que executa instruções, um **registrador** guarda um valor usado diretamente por uma operação. Entre a RAM e a execução ficam as **caches**, memórias rápidas que guardam cópias de dados e instruções.
+
+```mermaid Do SSD para a RAM por DMA, da RAM às caches e aos registradores e destes para a unidade aritmética, que retorna o resultado.
+flowchart TD
+  A["SSD e controlador"] -->|"leitura por DMA"| B["Memória RAM"]
+  B -->|"linhas de dados"| C["Caches da CPU"]
+  C -->|"carregamento"| D["Registradores"]
+  D -->|"operandos"| E["Unidade aritmética"]
+  E -->|"resultado"| D
+```
+
+Leia as setas como **fluxo lógico de dados** de uma leitura convencional. O controlador traz o bloco solicitado, a CPU consulta os bytes de interesse e a unidade aritmética devolve o resultado a um registrador. Se os dados ainda estiverem em cache, o percurso encurta. O desenho omite traduções de endereço, caminhos de escrita e variações de hardware.
+
+### Quem transporta os bytes?
+
+Um **barramento** reúne regras e sinais de comunicação entre componentes. O modelo clássico separa endereço, dados e controle. Em uma interconexão moderna como PCI Express, requisições e respostas viajam em pacotes por enlaces ponto a ponto, com elementos de roteamento quando necessários. Cada dispositivo fala um protocolo. Um driver é o software que conhece a interface do dispositivo e coordena as operações.
+
+No **acesso direto à memória** (DMA), o driver prepara uma região de memória para a transferência e informa ao controlador como alcançá-la. O controlador move os dados sem exigir uma sequência de instruções da CPU para copiar cada byte. Pode avisar ao concluir por meio de uma interrupção ou ser consultado pelo software. Preparar a operação, sincronizar acessos e tratar a conclusão ainda consomem processamento. O endereço usado pelo dispositivo pode ser traduzido antes de chegar à RAM, como explica o [guia de DMA do Linux](https://docs.kernel.org/core-api/dma-api-howto.html).
+
+## Por dentro de um núcleo
+
+O **conjunto de instruções** (ISA) define o contrato visível ao software, incluindo operações, registradores e efeitos de cada instrução. A **microarquitetura** é a implementação desse contrato. Dois modelos podem executar o mesmo código de máquina e divergir na quantidade de unidades de execução e no tamanho das caches. A compatibilidade de um programa também depende das extensões que usa, do formato do executável e das convenções do sistema operacional.
+
+Considere duas posições com os valores inteiros 7 e 5. Esta é uma máquina didática com operações separadas de leitura, cálculo e escrita. Os nomes abaixo são pseudocódigo, sem sintaxe específica de fabricante. Os colchetes indicam o conteúdo numa posição de memória. R1, R2 e R3 são registradores. Antes de ler os comentários, preveja onde o resultado estará depois de cada instrução.
+
+```text
+LOAD  R1, [A]     # R1 recebe 7
+LOAD  R2, [B]     # R2 recebe 5
+ADD   R3, R1, R2  # R3 recebe 12
+STORE [C], R3     # C passa a conter 12 na visão do programa
+```
+
+1. **Busca.** O contador de programa indica o endereço da instrução a buscar. Um fluxo sequencial avança pelo código. Um desvio pode mudar o próximo endereço.
+2. **Decodificação.** Circuitos identificam a operação e os operandos. Em algumas CPUs uma instrução vira várias operações internas.
+3. **Execução.** Para `LOAD`, calcula-se o endereço e solicita-se a leitura. Para `ADD`, a unidade lógica e aritmética (ULA ou ALU) soma os valores lidos dos registradores.
+4. **Atualização de estado.** O resultado se torna parte do estado observável do programa. Uma escrita pode permanecer temporariamente em estruturas internas e na cache. `STORE` por si só não salva nenhum arquivo.
+
+Os **registradores** guardam operandos e resultados imediatos. Como na bancada de uma oficina, as ferramentas já à mão economizam deslocamentos. A analogia termina aí. Nas instruções acima, o programa nomeia R1 e R2 explicitamente, enquanto é o hardware que decide reter ou substituir as linhas de cache.
+
+### Sobreposição e dependências
+
+Com um *pipeline*, a CPU divide o processamento em etapas e pode buscar uma instrução enquanto outra executa. Depois de encher o pipeline, uma máquina ideal de cinco etapas de um ciclo poderia terminar uma instrução por ciclo, embora cada instrução percorresse cinco etapas. A **latência** é o intervalo entre o início e o término de uma operação. A **vazão** conta quantas operações terminam por unidade de tempo. Neste modelo, a latência é de cinco ciclos e a vazão em regime contínuo chega a uma instrução por ciclo.
+
+No exemplo, as duas leituras são independentes se A e B já forem conhecidos, mas a soma precisa dos dois resultados. Um núcleo capaz de executar fora de ordem pode adiantar trabalho independente enquanto aguarda a leitura. Quando prevê incorretamente o destino de um desvio, precisa descartar trabalho especulativo no caminho errado. Essas variações ajudam a explicar por que contar instruções é insuficiente para estimar o tempo.
+
+## Quanto vale um acerto na cache?
+
+Em geral, uma cache L1 pequena fica próxima do núcleo, frequentemente separada em instruções e dados. Uma L2 costuma ser maior e uma L3 pode servir vários núcleos. A organização depende do produto. A cache guarda blocos chamados **linhas**. Ao consultar um endereço, o hardware identifica o conjunto de posições candidatas, confere uma etiqueta de identificação e verifica se a cópia é válida.
+
+- **Localidade temporal.** Reutilizar a mesma tabela de preços em um intervalo curto aumenta a chance de encontrá-la perto do núcleo.
+- **Localidade espacial.** Ler valores vizinhos pode aproveitar uma linha trazida por uma leitura anterior. Numa linha de 64 bytes cabem 16 inteiros de 4 bytes se o primeiro começar no início da linha.
+- **Conflito.** Duas regiões podem competir pelo mesmo conjunto de posições. Mesmo com espaço livre em outros conjuntos, uma linha útil pode ser substituída.
+
+Para uma cache única consultada antes da RAM, sem sobreposição, o tempo médio é:
+
+$$
+T_{\text{médio}} = T_{\text{consulta}} + P_{\text{falta}} \times T_{\text{penalidade}}
+$$
+
+Uma **falta** ocorre quando a cache consultada não contém uma cópia válida do dado solicitado. Na fórmula, a penalidade é o tempo adicional pago nesse caso. A unidade ns representa um nanossegundo, um bilionésimo de segundo.
+
+Se cada consulta custa 2 ns e 5% delas exigem **mais** 80 ns, a média é $2 + 0{,}05 \times 80 = 6$ ns. Reduzindo as faltas a 1%, chega-se a 2,8 ns. Se o enunciado fornecer o tempo **total** da falta, use uma média ponderada entre os dois tempos totais. Somar a consulta outra vez duplicaria seu custo. Veja a [análise de hierarquia de memória do MIT](https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c14/c14s1/).
+
+Em várias camadas, uma falta em L1 pode encontrar o dado em L2. Se 10% das consultas falham na L1 e 20% **das que chegam à L2** também falham lá, 2% das consultas iniciais seguem além da L2. No simulador, limpe o histórico e peça o bloco 1 duas vezes. Depois limpe outra vez, peça o bloco 1 e em seguida o 2. Compare as médias e explique por que apenas o primeiro cenário aproveita a localidade temporal.
+
+## Como comparar processadores
+
+A frequência de relógio (*clock*) conta ciclos por segundo. Um núcleo a 3 GHz percorre três bilhões de ciclos por segundo nessa frequência. O custo médio de uma instrução concluída, em ciclos, é chamado **CPI**. Em um intervalo de frequência estável, para um único fluxo, chame de $N$ a quantidade de instruções e de $f$ a frequência em ciclos por segundo. Dividir o total de ciclos pela frequência fornece o tempo em segundos.
+
+$$
+T_{\text{CPU}} = \frac{N_{\text{instruções}} \times CPI}{f}
+$$
+
+Com 600 milhões de instruções, CPI de 1,5 e 3 GHz, o custo é 900 milhões de ciclos, ou 0,30 s. Outro núcleo a 2,5 GHz com CPI de 1 para o mesmo fluxo leva 0,24 s. Uma CPU que completa várias instruções por ciclo pode ter CPI menor que 1. O tempo no relógio da parede ainda inclui esperas por outros processos e dispositivos.
+
+Um **núcleo** tem recursos de execução. Com *multithreading* simultâneo (SMT), pode manter mais de um fluxo de instruções ativo e aparecer ao sistema como vários processadores lógicos. Eles dividem recursos do núcleo. Dobrar a quantidade de processadores lógicos raramente permite prever o ganho sem conhecer a carga.
+
+| Medida | Pergunta que responde | O que ainda falta saber |
+| --- | --- | --- |
+| GHz | Quantos ciclos ocorrem por segundo? | Quanto trabalho se conclui por ciclo? |
+| Latência | Quanto demora uma operação? | Quantas podem ocorrer juntas? |
+| Vazão | Quantas operações terminam por segundo? | Quanto demora a mais lenta? |
+| Utilização média | Que fração da capacidade foi ocupada? | Algum fluxo individual atingiu seu limite? |
+
+Para calcular a **largura de banda** teórica de um enlace, multiplique a quantidade de bits por transferência pela taxa de transferências. Com 32 bits por transferência e 50 milhões de transferências por segundo, obtemos 1,6 bilhão de bits/s. Dividindo por oito, são 200 milhões de bytes/s ou 200 MB/s em unidades decimais. A vazão útil tende a ser menor por causa de cabeçalhos, intervalos e contenção. Não presuma uma transferência por ciclo sem verificar a especificação.
+
+## Diagnóstico de lentidão
+
+**Chamado de suporte.** Um relatório é lento na primeira execução do dia. O time cogita trocar os processadores. Antes de aprovar a compra, separe hipóteses que explicam a melhora na segunda execução.
+
+1. Registre duração, volume e parâmetros da consulta. Compare execuções com a mesma entrada, na mesma máquina e sob carga semelhante.
+2. Observe se a primeira leitura gera tráfego no dispositivo e se a segunda lê menos. O sistema operacional pode conservar dados de arquivos na RAM, a chamada *page cache*. Ela atua numa escala diferente das caches do processador.
+3. Varie apenas um filtro da consulta. Se a aplicação acelera sobretudo consultas idênticas, investigue a reutilização do resultado calculado. Se a melhoria permanece em outras consultas sobre os mesmos dados, examine leituras de arquivo e dados já residentes.
+4. Verifique o uso por núcleo. Em oito CPUs lógicas, um único fluxo sempre ocupado representa cerca de 12,5% da capacidade agregada no modelo de capacidades iguais. Uma média baixa pode esconder execução serial.
+
+A ausência de tráfego no disco local também é compatível com uma fonte remota. Confirme onde os dados estão. Evite limpar caches de serviços em produção para criar um teste. Reproduza em ambiente isolado e registre as limitações. Uma conclusão útil diz qual observação favorece uma hipótese e que medida ainda falta para decidir.
+
+## Laboratório prático
+
+**Inventário de CPU e memória.** Em Linux, abra um terminal comum. Os comandos abaixo são de leitura. O prefixo `LC_ALL=C` padroniza os nomes de campos para facilitar a comparação.
+
+```bash
+# Identifique arquitetura e resumo de CPU, incluindo eventuais caches
+LC_ALL=C lscpu
+
+# Relacione cada CPU lógica a núcleo, soquete e estado
+LC_ALL=C lscpu -e=CPU,CORE,SOCKET,ONLINE
+
+# Compare RAM disponível e espaço de troca
+LC_ALL=C free -h
+```
+
+A primeira saída deve conter `Architecture` e `CPU(s)`. Na segunda, procure linhas como neste **exemplo didático**, com quatro CPUs lógicas online:
+
+```text
+CPU CORE SOCKET ONLINE
+  0    0      0    yes
+  1    1      0    yes
+  2    0      0    yes
+  3    1      0    yes
+```
+
+Agrupe as linhas pelo par soquete e núcleo. Há dois pares distintos, cada um com duas CPUs lógicas. A topologia é compatível com dois fluxos por núcleo. Em uma máquina virtual, o hipervisor pode apresentar uma topologia diferente da física. Em contêineres, cotas podem limitar o tempo de CPU mesmo que muitas linhas apareçam.
+
+A terceira saída apresenta `Mem:` e `Swap:`. Na linha de memória, `available` estima o que pode ser usado por novas aplicações sem troca. Parte da RAM ocupada por caches pode ser reaproveitada. `free` indica apenas a porção ociosa.
+
+**Se falhar.** Um erro relativo a `/sys/devices/system/cpu/possible` indica que a ferramenta não encontrou a interface esperada. Isso ocorre em ambientes restritos. Use a amostra e identifique a limitação no relatório. Se faltar `lscpu`, procure um Linux com `util-linux` disponível. Um campo ausente não prova ausência do componente.
+
+**Entrega.** Registre arquitetura, CPUs online, pares soquete/núcleo e RAM disponível. Calcule a ocupação agregada esperada de um fluxo plenamente ocupado na amostra de quatro CPUs de igual capacidade. O resultado de 25% é uma previsão sobre ocupação. Para transformá-la em diagnóstico, ainda é preciso observar a carga em execução.
+
+## Erros comuns
+
+- **Somar os valores de todas as caches como se fossem RAM adicional.** Vários níveis podem reter cópias do mesmo bloco. Também há diferenças entre tamanho por instância e agregado nas versões do `lscpu`.
+- **Estimar velocidade pelo espaço livre no SSD.** Capacidade mede quantos dados cabem. Latência e vazão dependem do padrão de acessos e do dispositivo.
+- **Atribuir a segunda execução rápida à L1.** Uma consulta pode ter pulado etapas inteiras no aplicativo. Identifique primeiro qual camada reaproveitou trabalho.
+
+## Resumo
+
+O software escolhe instruções permitidas pela ISA. O núcleo as sobrepõe quando as dependências permitem e a hierarquia de memória tenta entregar operandos perto da execução. No suporte, compare o trabalho concluído, a distribuição da carga e os acessos aos dispositivos. A próxima aula examina o significado dos próprios bits que circularam entre essas camadas.

@@ -1,0 +1,133 @@
+{
+  "lab": "Correlacionar eventos de reinicialização e hardware",
+  "glossary": [
+    [
+      "Tensão",
+      "Voltage",
+      "Diferença de potencial elétrico entre dois pontos, medida em volts."
+    ],
+    [
+      "Corrente elétrica",
+      "Electric current",
+      "Taxa de passagem de carga, medida em amperes."
+    ],
+    [
+      "Resistência",
+      "Resistance",
+      "Relação entre a tensão e a corrente em um elemento resistivo, expressa em ohms."
+    ],
+    [
+      "Potência",
+      "Power",
+      "Energia transferida por unidade de tempo, em watts."
+    ],
+    [
+      "Descarga eletrostática",
+      "Electrostatic discharge (ESD)",
+      "Transferência súbita de carga causada por diferença de potencial eletrostático."
+    ],
+    [
+      "Regulador de tensão",
+      "Voltage regulator module (VRM)",
+      "Circuito que adapta e estabiliza a tensão fornecida a uma carga."
+    ],
+    [
+      "Limitação térmica",
+      "Thermal throttling",
+      "Redução do desempenho para manter o componente dentro dos limites térmicos."
+    ],
+    [
+      "Margem de ruído",
+      "Noise margin",
+      "Folga entre níveis de saída e entrada garantidos para o mesmo estado lógico."
+    ]
+  ],
+  "cards": [
+    [
+      "Qual é a corrente em 1.000 Ω sob 5 V?",
+      "5 mA, pois 5 dividido por 1.000 é 0,005 A."
+    ],
+    [
+      "O que dois resistores em série compartilham?",
+      "A corrente. Em paralelo, compartilham a tensão."
+    ],
+    [
+      "Que energia consome uma carga de 50 W constantes em duas horas?",
+      "100 Wh, equivalentes a 0,1 kWh."
+    ],
+    [
+      "Por que um nível alto não vale sempre 5 V?",
+      "Os limites dependem da família lógica e das condições de operação da entrada e da saída."
+    ],
+    [
+      "Qual observação ajuda a distinguir ociosidade de limitação térmica?",
+      "Demanda elevada junto de temperatura próxima ao limite e indicador térmico ativo durante a queda de frequência."
+    ],
+    [
+      "O que o evento 41 permite concluir?",
+      "O Windows voltou a iniciar após um encerramento incompleto. A causa ainda depende de outras evidências."
+    ],
+    [
+      "Qual é o risco de manipular uma peça sem controle de ESD?",
+      "Uma descarga imperceptível pode danificar estruturas sensíveis."
+    ]
+  ],
+  "sources": [
+    [
+      "OpenStax · Lei de Ohm e limites da relação linear",
+      "https://openstax.org/books/university-physics-volume-2/pages/9-4-ohms-law"
+    ],
+    [
+      "OpenStax · Circuitos em série e em paralelo",
+      "https://openstax.org/books/physics/pages/19-section-summary"
+    ],
+    [
+      "OpenStax · Equações de circuitos e potência",
+      "https://openstax.org/books/physics/pages/19-key-equations"
+    ],
+    [
+      "Texas Instruments · Resposta transitória de conversores",
+      "https://www.ti.com/document-viewer/lit/html/SSZTCQ4"
+    ],
+    [
+      "Texas Instruments · Leitura de fichas técnicas de lógica digital",
+      "https://www.ti.com/lit/an/szza036c/szza036c.pdf"
+    ],
+    [
+      "Intel · Identificar limitação térmica",
+      "https://www.intel.com/content/www/us/en/support/articles/000088048/processors.html"
+    ],
+    [
+      "Dell · Sintomas de energia, POST, boot e vídeo",
+      "https://www.dell.com/support/kbdoc/en-us/000125609/resolve-no-power-no-post-no-boot-or-no-video-issues-with-your-dell-computer"
+    ],
+    [
+      "Dell · Proteção contra descargas eletrostáticas",
+      "https://i.dell.com/sites/doccontent/shared-content/solutions/en/Documents/esd_brazilianportguese_us.pdf"
+    ],
+    [
+      "Dell · Cuidados com bateria estufada",
+      "https://dl.dell.com/manuals/common/Swollen_Battery_TechSheet.PDF"
+    ],
+    [
+      "Microsoft Learn · Identificador de evento 41",
+      "https://learn.microsoft.com/pt-br/troubleshoot/windows-client/performance/event-id-41-restart"
+    ],
+    [
+      "Microsoft Learn · Provedor de eventos WHEA",
+      "https://learn.microsoft.com/en-us/windows-hardware/drivers/whea/querying-the-system-event-log-for-hardware-error-events"
+    ],
+    [
+      "Microsoft Learn · Get-WinEvent",
+      "https://learn.microsoft.com/pt-br/powershell/module/microsoft.powershell.diagnostics/get-winevent"
+    ],
+    [
+      "OpenStax · Capacitância e energia",
+      "https://openstax.org/books/physics/pages/18-key-equations"
+    ],
+    [
+      "Seasonic · Precauções de segurança com fontes",
+      "https://seasonic.com/wp-content/uploads/2024/09/QIG-PSU.pdf"
+    ]
+  ]
+}

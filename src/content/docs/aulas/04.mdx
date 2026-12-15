@@ -1,0 +1,137 @@
+---
+title: "BIOS, UEFI e inicialização"
+---
+
+## Objetivos de aprendizagem
+
+- Reconstruir a sequência entre ligar um PC e executar o primeiro serviço do sistema.
+- Distinguir o programa que inicia, o lugar onde ele reside e a política que permite executá-lo.
+- Localizar a etapa provável de uma falha com evidências observáveis, preservando o estado da máquina.
+
+## Pré-requisitos
+
+Retome o papel da CPU, a diferença entre memória volátil e persistente e a função do kernel, estudados nas aulas 01 a 03. Aqui, **imagem** significa um programa em formato carregável na memória. Uma **partição** delimita uma região lógica do disco.
+
+## Quem começa o trabalho?
+
+Um notebook teve o SSD substituído. A equipe restaurou os arquivos e o firmware exibe o modelo correto da unidade. Na tela, porém, aparece *No bootable device*. Se o disco foi reconhecido, por que o computador ainda não consegue iniciar?
+
+Pense na abertura de um teatro. Alguém precisa destrancar as portas, testar as luzes e entregar o palco à produção certa. No PC, antes que o kernel possa controlar o hardware, já deve existir código capaz de preparar um ambiente mínimo e localizar o próximo programa. A analogia termina aí. Um computador pode experimentar mais de uma opção, aplicar políticas de validação e conservar alguns serviços do primeiro estágio mesmo depois da entrega do controle.
+
+O **firmware** é software de baixo nível associado à plataforma. Em PCs, parte desse código costuma residir em memória flash na placa. Ao sair do estado de reinicialização, o processador começa em um ponto definido pela arquitetura. A plataforma disponibiliza ali código de partida. Esse arranjo resolve um problema circular. Como carregar o sistema pelo disco se ainda não há sistema para ler o disco?
+
+## Da alimentação ao primeiro programa
+
+Com alimentação e sinais de controle adequados, o firmware prepara o processador, estabelece condições para usar a RAM e inicializa controladores necessários. A sequência exata varia por modelo. O conjunto de verificações iniciais é chamado **POST** (*Power-On Self-Test*). Algumas plataformas sinalizam falhas por LEDs ou bipes antes de ter vídeo.
+
+O POST cobre condições de partida. Um módulo de memória pode passar nessa etapa e falhar apenas sob determinada carga. Ventoinhas girando indicam que há energia em parte do circuito. Sozinhas, tampouco demonstram que o processador chegou a executar o firmware.
+
+Depois, o ambiente de partida precisa encontrar um programa que saiba carregar o sistema. O método muda conforme a interface oferecida pela plataforma.
+
+### BIOS legado
+
+Na rota clássica de inicialização por disco em PCs x86, o BIOS (*Basic Input/Output System*) escolhe um dispositivo, lê o setor inicial para a RAM e transfere o controle ao pequeno código desse setor. No esquema **MBR** (*Master Boot Record*, registro mestre de inicialização), esse espaço é compartilhado com entradas de partição e uma assinatura de formato. A assinatura indica estrutura reconhecível. Ela não autentica o autor do código.
+
+Por haver pouco espaço, a partida costuma ocorrer em estágios. Na cadeia tradicional do Windows, o código do MBR procura uma partição primária marcada como ativa e entrega o controle ao código do setor de inicialização dessa partição. Ele localiza o gerenciador de partida. Outros carregadores podem usar uma estratégia diferente.
+
+### UEFI
+
+A **Unified Extensible Firmware Interface** define interfaces, serviços, variáveis e formatos para a fase de inicialização. O gerenciador integrado ao firmware consegue carregar um executável EFI por um caminho de dispositivo e arquivo. Ter menu gráfico ou aceitar mouse é uma escolha do fabricante e não serve para identificar o modo em uso.
+
+Em uma instalação típica do Windows em UEFI, o disco do sistema usa GPT (*GUID Partition Table*), uma tabela que registra os limites e os identificadores das partições. A **ESP** (*EFI System Partition*) é uma dessas partições, formatada em FAT32. Ela contém arquivos como `\EFI\Microsoft\Boot\bootmgfw.efi`. O volume do Windows, que normalmente usa NTFS, contém o carregador `winload.efi` e o kernel. Uma imagem de backup apenas do volume principal pode deixar a ESP de fora.
+
+| Pergunta | BIOS legado típico | UEFI típico no Windows |
+| --- | --- | --- |
+| O que o firmware escolhe? | Dispositivo de partida | Opção que aponta para uma imagem EFI |
+| Onde começa o código no disco? | Setor inicial | Arquivo na ESP |
+| Que estrutura descreve partições? | MBR | GPT |
+| O que pode faltar após uma cópia parcial? | Código de partida ou setor do volume | ESP, arquivo EFI ou opção correspondente |
+
+Pense em três perguntas ao analisar uma máquina. Qual ambiente procura o próximo programa? Como o espaço do disco foi dividido? Como os arquivos são organizados dentro de cada volume? Na instalação acima, as respostas são UEFI, GPT e os sistemas de arquivos FAT32 e NTFS, respectivamente. Voltaremos à organização dos arquivos na aula 05.
+
+O par UEFI e GPT é uma convenção importante para implantar Windows moderno. As duas siglas descrevem camadas distintas. Encontrar GPT em um disco de dados não identifica como o computador iniciou.
+
+## Como o UEFI resolve um caminho
+
+O firmware mantém variáveis persistentes em memória não volátil, também chamada de NVRAM. Segundo a [especificação do gerenciador de boot](https://uefi.org/specs/UEFI/2.10/03_Boot_Manager.html), `BootOrder` contém uma sequência de identificadores. Cada entrada `Boot####` descreve uma opção, incluindo atributos, nome apresentado ao usuário e caminho. Os quatro caracteres finais representam um número hexadecimal.
+
+Considere `BootOrder = 0003, 0001`. Se as opções estiverem ativas e não houver outra política aplicável, o firmware tenta `Boot0003` primeiro. Uma variável `BootNext` válida pode indicar uma tentativa prioritária para a próxima partida. Se ela falhar e o gerenciador retomar a lista normal, a ordem permanente continua valendo. Isso é útil para uma operação de manutenção pontual.
+
+```mermaid No caminho UEFI, o firmware escolhe a opção, localiza e valida a imagem antes de entregar o controle ao gerenciador, ao carregador e ao kernel.
+flowchart TD
+  A["Firmware e POST"] --> B["Selecionar opção de boot"]
+  B --> C["Localizar arquivo na ESP"]
+  C --> D["Verificar política de execução"]
+  D --> E["Gerenciador do Windows"]
+  E --> F["Carregador do sistema"]
+  F --> G["Kernel e drivers iniciais"]
+```
+
+O diagrama acompanha uma partida bem-sucedida por disco local. Se a imagem não puder ser carregada, o firmware pode tentar outra opção ou recorrer a um ambiente de recuperação. Uma mensagem final genérica pode ocultar uma primeira falha bem específica. No simulador, compare a ausência do disco com a ausência do aplicativo EFI. Em qual dos casos há evidência de que o firmware já localizou a unidade? A falha ao procurar o arquivo pressupõe, nesse modelo, que a etapa de detecção já passou.
+
+### A fronteira entre firmware e sistema
+
+O gerenciador do Windows lê os dados de configuração de partida, chamados **BCD**, e determina qual instalação carregar. O carregador prepara em memória o kernel e os drivers necessários para iniciar. A distinção entre esses programas ajuda a interpretar [mensagens de erro de cada fase](https://learn.microsoft.com/pt-br/troubleshoot/windows-client/performance/windows-boot-issues-troubleshooting).
+
+Enquanto os serviços de boot UEFI estão disponíveis, o carregador pode pedir memória ao firmware. Antes de assumir seu gerenciamento, obtém um mapa atualizado das regiões e a chave dessa versão do mapa. A chamada `ExitBootServices` depende da chave corrente. Se outra alocação mudou o mapa, a chave pode ser rejeitada e o carregador precisa atualizá-la. Essa coordenação evita transferir a administração da memória com informações desatualizadas.
+
+Depois da transição bem-sucedida, cessam os serviços de boot. Alguns serviços de execução do firmware continuam acessíveis sob as regras da plataforma. O kernel inicializa seus próprios subsistemas e drivers. Mais tarde começam processos em espaço de usuário, incluindo os que preparam a sessão.
+
+## O que o Secure Boot verifica
+
+Uma imagem pode existir no caminho certo e ser recusada. Com **Secure Boot** ativo, a política UEFI verifica se a imagem é autorizada e se não está revogada. Entre os elementos usados estão certificados, que vinculam identidades a chaves públicas, e hashes, resumos calculados a partir do conteúdo das imagens. A base `db` registra autorizações e a `dbx` registra proibições. Uma proibição aplicável impede a execução mesmo se houver uma assinatura reconhecida.
+
+Esse mecanismo reduz a chance de iniciar código não autorizado. Ele não cifra os documentos e não garante que um programa aceito esteja livre de defeitos. O BitLocker tem outra função, proteger dados do volume. Mudanças na configuração de partida podem provocar uma solicitação de recuperação. Antes de qualquer intervenção autorizada, a equipe deve seguir o procedimento institucional de recuperação e confirmar a existência de backup. Nunca registre chaves de recuperação no caderno de estudos.
+
+## Diagnóstico por última etapa confirmada
+
+Volte ao notebook restaurado. A presença do modelo do SSD confirma a detecção do dispositivo naquele momento. A próxima pergunta é se a restauração incluiu a ESP e se uma opção de partida aponta para o destino correto.
+
+1. Registre a mensagem exata, a última alteração e o que aparecia antes da falha.
+2. Compare o inventário do backup com o leiaute original. Se houver apenas o volume de dados, a ausência da ESP passa a ser uma hipótese forte.
+3. Se a ESP e o arquivo constarem da imagem, confira com a equipe de implantação as opções do firmware de destino. Restaurar bytes do disco não restaura automaticamente as variáveis da placa.
+4. Se já houver uma tela do gerenciador do Windows indicando erro no BCD, reoriente a investigação. Pelo menos um caminho até aquele programa funcionou.
+
+O critério de recuperação é uma partida normal pela unidade correta sem depender de mídia externa, com volumes e proteções esperados. Interrompa o diagnóstico diante de risco aos dados ou de solicitação de credenciais de recuperação fora do procedimento aprovado.
+
+## Laboratório prático
+
+**Objetivo.** Identificar evidências do modo de partida e do estado do Secure Boot em um Windows já iniciado. O exercício é de leitura e dispensa reinicialização.
+
+1. Em um PC Windows autorizado, abra o PowerShell e execute a primeira consulta.
+
+```powershell
+# Abre Informações do Sistema na máquina local
+msinfo32
+```
+
+2. No resumo do sistema, localize os campos relativos a **Modo da BIOS** e **Estado da Inicialização Segura**. A tradução varia entre versões. Registre as duas observações sem copiar números de série.
+3. Apenas se já tiver autorização administrativa, use o Windows PowerShell elevado para a segunda consulta.
+
+```powershell
+# Consulta o estado do Secure Boot sem alterá-lo
+Confirm-SecureBootUEFI
+```
+
+| Retorno esperado conforme o ambiente | Interpretação |
+| --- | --- |
+| `True` | Recurso compatível e habilitado |
+| `False` | Recurso compatível e desabilitado |
+| Comando não suportado na plataforma | Pode ser partida legada ou ausência de suporte |
+| Acesso negado | Privilégios insuficientes para a consulta |
+
+**Sem Windows disponível?** Use o cenário de análise em que o resumo mostra UEFI e a consulta retorna `False`. Escreva por que as duas evidências são compatíveis e o que ainda falta para saber se existe um backup da ESP.
+
+**Entrega.** Registre o modo, o estado, o grau de confiança e uma conclusão que os dados não permitem. Um resultado válido pode deixar o estado indeterminado por falta de acesso. Consulte a [semântica dos retornos](https://learn.microsoft.com/en-us/powershell/module/secureboot/confirm-securebootuefi?view=windowsserver2025-ps) ao comparar.
+
+**No simulador de inicialização**, interrompa a sequência na terceira etapa. Alterne entre BIOS e UEFI e registre a estrutura que investigaria em cada caso. Explique por que um reparo no MBR pode ser irrelevante para uma falha na ESP.
+
+## Erros comuns
+
+- **Confundir tela preta com falha de disco.** A saída de vídeo pode falhar mesmo com o sistema em execução. Procure sinais independentes do estágio atingido.
+- **Trocar o modo legado por UEFI como teste inicial.** A instalação existente pode exigir outra cadeia de partida. Alterar o modo acrescenta uma nova variável ao problema.
+- **Interpretar acesso negado como recurso desligado.** A primeira mensagem descreve a permissão da consulta. Só uma resposta válida descreve o estado do recurso.
+
+## Resumo
+
+O firmware prepara o hardware e seleciona um programa. Em uma cadeia UEFI típica, uma variável direciona a busca para um arquivo na ESP e a política de execução decide se ele pode iniciar. O carregador prepara o kernel e transfere a administração de recursos. Ao investigar uma falha, registre o último estágio demonstrado e escolha uma observação que diferencie as próximas hipóteses.

@@ -1,0 +1,122 @@
+{
+  "glossary": [
+    [
+      "Núcleo do sistema",
+      "Kernel",
+      "Parte privilegiada do sistema operacional que coordena recursos protegidos."
+    ],
+    [
+      "Chamada de sistema",
+      "System call",
+      "Interface de entrada controlada no kernel para solicitar um serviço."
+    ],
+    [
+      "Processo",
+      "Process",
+      "Instância de execução com identidade, espaço de endereços e recursos associados."
+    ],
+    [
+      "Fluxo de execução",
+      "Thread",
+      "Sequência de execução com contexto próprio dentro de um processo."
+    ],
+    [
+      "Escalonador",
+      "Scheduler",
+      "Componente que escolhe uma tarefa apta para ocupar uma CPU."
+    ],
+    [
+      "Fatia de tempo",
+      "Time quantum",
+      "Intervalo de execução permitido antes de uma nova decisão em uma política de rodízio."
+    ],
+    [
+      "Quadro de página",
+      "Page frame",
+      "Bloco de memória física capaz de armazenar uma página."
+    ],
+    [
+      "Cache de traduções",
+      "Translation lookaside buffer (TLB)",
+      "Estrutura que mantém traduções recentes de páginas e informações de acesso."
+    ],
+    [
+      "Condição de corrida",
+      "Race condition",
+      "Dependência indevida do resultado em relação à ordem de eventos concorrentes."
+    ]
+  ],
+  "cards": [
+    [
+      "Que dados duas threads comuns compartilham?",
+      "Elas compartilham o espaço de endereços, incluindo dados globais. Cada uma tem contexto de registradores e pilha próprios."
+    ],
+    [
+      "Por que proteger apenas a gravação pode perder incrementos?",
+      "As duas leituras podem ter visto o mesmo valor antigo. Proteja toda a atualização ou use incremento atômico."
+    ],
+    [
+      "Toda chamada de sistema muda a tarefa na CPU?",
+      "Não. O kernel pode atender e devolver o controle à mesma thread."
+    ],
+    [
+      "A leitura terminou e a CPU está ocupada. Em que estado a tarefa pode ficar?",
+      "Pronta, aguardando seleção pelo escalonador."
+    ],
+    [
+      "Qual o deslocamento do endereço 4099 com páginas de 4096 bytes?",
+      "3 bytes. A página virtual é a de número 1."
+    ],
+    [
+      "Uma falta na TLB obriga uma leitura de disco?",
+      "Não. A tradução pode estar nas tabelas e a página já estar residente."
+    ],
+    [
+      "O que comparar antes de diagnosticar pressão de memória?",
+      "Disponibilidade, taxas de troca, progresso das aplicações e evolução durante o sintoma."
+    ]
+  ],
+  "sources": [
+    [
+      "OSTEP · Introdução aos sistemas operacionais",
+      "https://pages.cs.wisc.edu/~remzi/OSTEP/intro.pdf"
+    ],
+    [
+      "OSTEP · Concorrência",
+      "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-intro.pdf"
+    ],
+    [
+      "OSTEP · Escalonamento",
+      "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched.pdf"
+    ],
+    [
+      "OSTEP · Paginação",
+      "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-paging.pdf"
+    ],
+    [
+      "OSTEP · Cache de traduções",
+      "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf"
+    ],
+    [
+      "Linux · Conceitos de memória virtual",
+      "https://www.kernel.org/doc/html/latest/admin-guide/mm/concepts.html"
+    ],
+    [
+      "Linux · Leitura de um descritor",
+      "https://man7.org/linux/man-pages/man2/read.2.html"
+    ],
+    [
+      "procps-ng · Manual do ps",
+      "https://man7.org/linux/man-pages/man1/ps.1.html"
+    ],
+    [
+      "procps-ng · Manual do free",
+      "https://man7.org/linux/man-pages/man1/free.1.html"
+    ],
+    [
+      "procps-ng · Manual do vmstat",
+      "https://man7.org/linux/man-pages/man8/vmstat.8.html"
+    ]
+  ],
+  "lab": "Retrato e série temporal no Linux"
+}

@@ -1,0 +1,96 @@
+{
+  "glossary": [
+    [
+      "Bit",
+      "Binary digit",
+      "Unidade lógica com dois estados possíveis."
+    ],
+    [
+      "Byte",
+      "Byte",
+      "Grupo de oito bits nos sistemas desta aula."
+    ],
+    [
+      "Complemento de dois",
+      "Two’s complement",
+      "Representação de inteiros com sinal em que o bit mais significativo tem peso negativo."
+    ],
+    [
+      "Máscara de bits",
+      "Bit mask",
+      "Padrão usado para selecionar posições em uma operação lógica."
+    ],
+    [
+      "Ordem dos bytes",
+      "Endianness",
+      "Convenção de armazenamento dos bytes de um campo com múltiplos bytes."
+    ],
+    [
+      "Ponto de código",
+      "Code point",
+      "Valor numérico no espaço de códigos de um padrão como Unicode."
+    ],
+    [
+      "Transbordamento",
+      "Overflow",
+      "Situação em que o resultado matemático fica fora da faixa representável."
+    ]
+  ],
+  "cards": [
+    [
+      "Quantos valores distintos cabem em dez bits?",
+      "1.024 padrões, de 0 a 1.023 quando sem sinal."
+    ],
+    [
+      "Quanto vale 0x2D em decimal?",
+      "45. O dígito 2 vale 32 nessa posição e D vale 13."
+    ],
+    [
+      "Como ler 0x80 em complemento de dois de oito bits?",
+      "−128. Apenas o bit de peso negativo está ativo."
+    ],
+    [
+      "Por que o carry não detecta todo overflow com sinal?",
+      "O transporte final indica excesso na soma sem sinal. Em quatro bits, 7 + 1 ultrapassa +7 sem transporte final."
+    ],
+    [
+      "Qual operação isola um indicador sem alterar o original?",
+      "Calcule o AND do valor com uma máscara que tenha apenas o bit de interesse ativo."
+    ],
+    [
+      "Como armazenar 0xABCD em little-endian de dois bytes?",
+      "CD AB, do menor para o maior endereço."
+    ],
+    [
+      "Por que três letras podem ocupar mais de três bytes em UTF-8?",
+      "Alguns pontos de código exigem mais de um byte e uma letra pode combinar vários pontos."
+    ]
+  ],
+  "sources": [
+    [
+      "MIT 6.004 · Representação da informação",
+      "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c1/c1s1/"
+    ],
+    [
+      "NIST · Prefixos para múltiplos binários",
+      "https://physics.nist.gov/cuu/Units/binary.html"
+    ],
+    [
+      "Python · Tipos embutidos e conversão de inteiros",
+      "https://docs.python.org/3/library/stdtypes.html"
+    ],
+    [
+      "Python · Limitações do ponto flutuante",
+      "https://docs.python.org/3/tutorial/floatingpoint.html"
+    ],
+    [
+      "IETF · RFC 3629, codificação UTF-8",
+      "https://www.rfc-editor.org/rfc/rfc3629"
+    ],
+    [
+      "Unicode · UAX 15, formas de normalização",
+      "https://www.unicode.org/reports/tr15/"
+    ]
+  ],
+  "lab": "Decodificação de um registro"
+}

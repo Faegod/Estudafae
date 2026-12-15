@@ -1,0 +1,92 @@
+{
+  "glossary": [
+    [
+      "Arquitetura do conjunto de instruções",
+      "Instruction set architecture (ISA)",
+      "Operações e efeitos que uma implementação oferece ao software."
+    ],
+    [
+      "Registrador",
+      "Register",
+      "Posição de armazenamento de acesso direto pelas instruções do núcleo."
+    ],
+    [
+      "Núcleo",
+      "Core",
+      "Unidade de processamento capaz de executar um ou mais fluxos de instruções."
+    ],
+    [
+      "Acerto de cache",
+      "Cache hit",
+      "Acesso atendido por uma linha válida no nível consultado."
+    ],
+    [
+      "Latência",
+      "Latency",
+      "Tempo desde uma solicitação até o resultado."
+    ],
+    [
+      "Vazão",
+      "Throughput",
+      "Quantidade de trabalho concluído por unidade de tempo."
+    ],
+    [
+      "Acesso direto à memória",
+      "Direct memory access (DMA)",
+      "Transferência coordenada com um dispositivo sem uma cópia pela CPU a cada byte."
+    ]
+  ],
+  "cards": [
+    [
+      "Qual a diferença entre ISA e microarquitetura?",
+      "A ISA define os efeitos visíveis ao programa. A microarquitetura implementa esse contrato."
+    ],
+    [
+      "Oito CPUs lógicas provam que há oito núcleos físicos?",
+      "Não. SMT ou virtualização podem expor uma topologia diferente."
+    ],
+    [
+      "Como uma CPU pode ter CPI menor que 1?",
+      "Ela pode concluir mais de uma instrução por ciclo, em média."
+    ],
+    [
+      "Quanto custa uma consulta de 3 ns com 10% de faltas e 40 ns adicionais por falta?",
+      "7 ns. Some os 3 ns a 0,1 vezes 40 ns."
+    ],
+    [
+      "Que localidade é explorada ao percorrer elementos vizinhos?",
+      "Espacial. Uma mesma linha pode conter vários elementos consecutivos."
+    ],
+    [
+      "Por que o DMA ainda exige software?",
+      "O driver prepara a transferência, coordena o acesso à memória e trata a conclusão."
+    ]
+  ],
+  "sources": [
+    [
+      "Intel · Manuais de arquitetura Intel 64 e IA-32, volumes 1 e 2",
+      "https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html"
+    ],
+    [
+      "MIT 6.004 · Organização de memória e caches",
+      "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c14/c14s1/"
+    ],
+    [
+      "Linux · Mapeamento de DMA",
+      "https://docs.kernel.org/core-api/dma-api-howto.html"
+    ],
+    [
+      "Linux · Topologia de CPU em sysfs",
+      "https://docs.kernel.org/admin-guide/cputopology.html"
+    ],
+    [
+      "util-linux · Manual do lscpu",
+      "https://man7.org/linux/man-pages/man1/lscpu.1.html"
+    ],
+    [
+      "procps-ng · Manual do free",
+      "https://man7.org/linux/man-pages/man1/free.1.html"
+    ]
+  ],
+  "lab": "Inventário de CPU e memória"
+}

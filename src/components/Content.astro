@@ -1,0 +1,117 @@
+---
+import Dashboard from "./Dashboard";
+import Directory from "./Directory";
+import {
+  LessonHeader,
+  Notes,
+  Quiz,
+  Flashcard,
+  Finish,
+  GlossaryTerm,
+  SourceReference,
+} from "./Education";
+import InteractiveSimulator from "./InteractiveSimulator";
+import { resources, href, type Question } from "../lib";
+import questions from "../data/questions.json";
+const { id: page, entry, headings } = Astro.locals.starlightRoute;
+const id = page.split("/")[1],
+  resource = resources[id];
+const extra = [
+  "Simuladores",
+  "Flashcards",
+  "Avaliação",
+  "Anotações",
+  "Glossário",
+  "Referências",
+];
+const items = [
+  ...headings.filter((h) => h.depth === 2),
+  ...extra.map((text) => ({
+    text,
+    slug: text
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, ""),
+  })),
+];
+---
+
+{!page ? (
+  <Dashboard client:load />
+) : page === "404" ? (
+  <>
+    <h1 id="_top">Página não encontrada</h1>
+    <a href={href()}>Ir para o painel</a>
+  </>
+) : !id ? (
+  <Directory client:load page={page} title={entry.data.title} />
+) : (
+  <div class="book">
+    <article>
+      <LessonHeader id={id} client:load />
+      <details class="compact-toc" data-pagefind-ignore>
+        <summary>Nesta aula</summary>
+        {items.map((h) => (
+          <a href={"#" + h.slug}>{h.text}</a>
+        ))}
+      </details>
+      <div class="prose">
+        <slot />
+      </div>
+      <h2 id="simuladores">Simuladores</h2>
+      <InteractiveSimulator id={id} client:load />
+      <div data-pagefind-ignore>
+        <h2 id="flashcards">Flashcards</h2>
+        <Flashcard id={id} client:load />
+        <h2 id="avaliacao">Avaliação</h2>
+        <Quiz
+          id={id}
+          bank={(questions as Record<string, Question[]>)[id]}
+          client:load
+        />
+        <h2 id="anotacoes">Anotações</h2>
+        <Notes id={id} client:load />
+      </div>
+      <h2 id="glossario">Glossário</h2>
+      <dl>
+        {resource.glossary.map((term) => (
+          <GlossaryTerm term={term} />
+        ))}
+      </dl>
+      <h2 id="referencias">Referências</h2>
+      <ul>
+        {resource.sources.map((pair) => (
+          <SourceReference pair={pair} />
+        ))}
+      </ul>
+      <Finish id={id} client:load />
+    </article>
+    <nav class="toc" aria-label="Nesta aula" data-pagefind-ignore>
+      <b class="eyebrow">Nesta aula</b>
+      {items.map((h) => (
+        <a href={"#" + h.slug}>{h.text}</a>
+      ))}
+    </nav>
+  </div>
+)}
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>(".toc a")];
+  const mark = () => {
+    let current = links[0];
+    for (const link of links) {
+      const y = document
+        .getElementById(decodeURIComponent(link.hash.slice(1)))
+        ?.getBoundingClientRect().top;
+      if (y !== undefined && y < 150) current = link;
+    }
+    links.forEach((a) =>
+      a === current
+        ? a.setAttribute("aria-current", "location")
+        : a.removeAttribute("aria-current"),
+    );
+  };
+  if (links.length) {
+    mark();
+    addEventListener("scroll", mark, { passive: true });
+  }
+</script>

@@ -1,0 +1,169 @@
+---
+title: "Sistemas binários e representação de dados"
+---
+
+Um sensor entrega o byte `FF`, uma forma abreviada de escrever oito bits iguais a 1. No painel antigo, o campo exibe −1. Na planilha nova, 255. Nenhum bit mudou entre esses dois pontos. Para decidir qual resultado está certo, precisamos recuperar o **contrato do campo**. Ele informa quantos bits ler, como organizá-los e o que significam.
+
+## Objetivos de aprendizagem
+
+- Converter inteiros entre bases 2, 10 e 16 e justificar cada posição.
+- Distinguir transporte de bit, transbordamento com sinal e erro de interpretação.
+- Extrair campos com operações lógicas e reconstruir um inteiro a partir de seus bytes.
+- Investigar diferenças de tamanho, arredondamento e codificação de texto.
+
+## Pré-requisitos
+
+Use as quatro operações básicas. A aula anterior ajuda a visualizar de onde vêm os operandos de uma soma. O laboratório usa o interpretador interativo do Python 3, que recebe instruções e mostra os resultados na mesma janela. Se estiver sem o programa, calcule os campos do registro em papel e confira sua previsão com as saídas indicadas.
+
+## Do sinal ao número
+
+Um **bit** admite dois estados lógicos, representados por 0 e 1. Circuitos digitais usam faixas de sinal para reconhecê-los, o que permite tolerar pequenas variações físicas. Uma faixa intermediária pode produzir resultados indefinidos. A regra de interpretação depende da tecnologia do circuito.
+
+Imagine oito interruptores enfileirados. Cada posição tem dois estados e pode ser combinada com as demais. O conjunto admite $2^8 = 256$ padrões. Podemos atribuir um peso a cada interruptor ou usá-los como oito indicadores independentes. A analogia ajuda a contar combinações, mas omite o momento em que o circuito captura o valor e as condições elétricas necessárias.
+
+Na base dez, 302 é três centenas, zero dezenas e duas unidades. Em base dois, as posições valem potências de dois, com expoente zero à direita na parte inteira. A escrita `0b` sinaliza binário em várias linguagens. O prefixo fica fora da contagem de bits.
+
+| Posição | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Peso | 128 | 64 | 32 | 16 | 8 | 4 | 2 | 1 |
+| Bit | 0 | 0 | 1 | 0 | 1 | 1 | 0 | 1 |
+
+Some só os pesos marcados com 1. O padrão `00101101` vale $32 + 8 + 4 + 1 = 45$. Para refazer o caminho, subtraia de 45 a maior potência de dois que couber. Restam 13 após retirar 32, depois 5 ao retirar 8 e 1 ao retirar 4. Marque as quatro posições usadas e complete o restante com zeros. No simulador, reproduza 45 ativando somente os pesos 32, 8, 4 e 1. Em seguida, troque apenas o bit da posição 4 (peso 16) de 0 para 1. A diferença prevista é 16.
+
+### Por que hexadecimal?
+
+O **hexadecimal** agrupa quatro bits em um dígito porque $2^4 = 16$. Após 9 vêm A, B, C, D, E e F, equivalentes a 10 até 15. Separe `0010 1101`. O primeiro grupo vale 2, o segundo vale 13. Portanto `0x2D` corresponde a $2 \times 16 + 13 = 45$. Um byte sempre cabe em dois dígitos hexadecimais. Preserve zeros à esquerda quando o objetivo for comunicar a largura de um campo.
+
+Para representar 300 categorias distintas em um campo fixo, oito bits permitem 256 combinações e nove permitem 512. Se a especificação reserva um padrão para “desconhecido”, considere também essa reserva. Na prática um sistema pode alocar dois bytes inteiros para facilitar o acesso, mesmo que nove bits sejam suficientes.
+
+## Sinal e limites da aritmética
+
+Para $n$ bits sem sinal, o intervalo vai de 0 a $2^n-1$. A contagem começa em zero. Em **complemento de dois**, o bit mais significativo ganha peso negativo, $-2^{n-1}$. Os outros mantêm seus pesos. O intervalo se torna $-2^{n-1}$ até $2^{n-1}-1$.
+
+| Oito bits | Sem sinal | Complemento de dois |
+| --- | ---: | ---: |
+| `00000000` | 0 | 0 |
+| `01111111` | 127 | 127 |
+| `10000000` | 128 | −128 |
+| `11111011` | 251 | −5 |
+| `11111111` | 255 | −1 |
+
+Em `11111011`, retire 256 da leitura sem sinal porque o bit superior está ligado. O resultado é $251-256=-5$. Para construir o padrão de −5, inverta os oito bits de `00000101` e some um a `11111010`. Surge `11111011`. A transformação produz o inverso aditivo módulo 256. Em outras palavras, a soma dos dois valores sem sinal é 256, que deixa resto 0 na divisão por 256. Somando 5 e esse padrão, os oito bits inferiores zeram.
+
+Por que o mínimo é assimétrico? Metade dos padrões começa com 0 e um deles representa o próprio zero. Assim +128 fica de fora. Ao ampliar um dado com sinal de 8 para 16 bits, repita o bit de sinal à esquerda. `FB` passa a `FFFB` para preservar −5. Se completar com zeros, `00FB` representa 251.
+
+### O que o somador detecta
+
+Na soma decimal, 9 + 1 dá 10. Escrevemos 0 e transportamos 1 para a próxima coluna. Em binário, 1 + 1 já produz esse efeito. Um somador binário combina cada par de bits com o transporte que chega da posição anterior. Em um circuito didático de quatro bits, considere dois exemplos:
+
+```text
+  1111       0111
++ 0001     + 0001
+------     ------
+ 10000       1000
+```
+
+À esquerda, os quatro bits inferiores são zero e há transporte (*carry*) para fora da largura. Sem sinal, 15 + 1 ultrapassou o limite. Com sinal, −1 + 1 resultou em zero corretamente. À direita, sem transporte final, 7 + 1 produz 8 sem sinal. Com sinal, `1000` significaria −8. Somar dois positivos e obter um padrão negativo denuncia **overflow** na soma com sinal.
+
+As linguagens escolhem como expor esses limites. Inteiros comuns do Python crescem conforme necessário, limitados pelos recursos disponíveis. Para modelar uma saída de oito bits, preserve explicitamente apenas a parte baixa com `& 0xFF`. Evite assumir que toda linguagem descarta o excesso da mesma maneira.
+
+## Portas lógicas e máscaras
+
+Uma **porta lógica** transforma um ou mais sinais segundo uma regra. AND exige as duas entradas em 1, OR exige ao menos uma e XOR exige valores diferentes. NOT inverte uma entrada. Essas regras podem operar isoladamente em cada posição de uma palavra binária.
+
+| A | B | AND | OR | XOR |
+| --- | --- | --- | --- | --- |
+| 0 | 0 | 0 | 0 | 0 |
+| 0 | 1 | 0 | 1 | 1 |
+| 1 | 0 | 0 | 1 | 1 |
+| 1 | 1 | 1 | 1 | 0 |
+
+```mermaid No meio somador, A e B alimentam XOR para produzir a soma e AND para produzir o transporte.
+flowchart TD
+  A["Entrada A"] --> X["XOR"]
+  B["Entrada B"] --> X
+  A --> Y["AND"]
+  B --> Y
+  X --> S["Soma"]
+  Y --> C["Transporte"]
+```
+
+O diagrama mostra um **meio somador**. Em 1 + 1, XOR produz o bit 0 e AND produz o transporte 1, formando `10` em binário. Para as posições que recebem transporte anterior é preciso incorporá-lo. Um somador completo pode encadear dois meios somadores e combinar os transportes com OR.
+
+Num painel industrial, suponha que o bit 2 de um byte indique “manutenção programada”. Crie a **máscara** `00000100`. Um AND com ela zera todos os outros bits. Para `00101101` o resultado é `00000100`, que vale 4 e sinaliza a condição ativa. Teste se o resultado é diferente de zero. Comparar com 1 falharia. Para ativar uma posição use OR com a máscara. XOR a alterna, de modo que repetir a operação duas vezes restaura o estado inicial.
+
+## Ordem dos bytes e unidade de medida
+
+Os bytes `34 12`, escritos em hexadecimal e dispostos em endereços crescentes, podem guardar um inteiro de 16 bits. O formato *little-endian* põe o byte de menor peso primeiro. O formato *big-endian* começa pelo de maior peso. Converta primeiro cada byte para decimal. Obtemos 52 para `0x34` e 18 para `0x12`. Como o byte de menor peso ocupa oito posições binárias, o de maior peso contribui em múltiplos de 256.
+
+- *Little-endian* resulta em `0x1234`, ou $18 \times 256 + 52 = 4660$.
+- *Big-endian* resulta em `0x3412`, ou $52 \times 256 + 18 = 13330$.
+
+A ordem muda a posição dos bytes no campo. Os bits dentro de cada byte permanecem na mesma sequência nesta notação. Ao integrar um leitor de telemetria, confirme largura, ordem, sinal, escala e unidade no manual do formato, mesmo que os dois computadores sejam do mesmo modelo.
+
+O [NIST documenta os prefixos binários](https://physics.nist.gov/cuu/Units/binary.html). Um byte contém oito bits. Um kB tem 1.000 bytes e um KiB tem 1.024. Um MB equivale a 1.000.000 de bytes e um MiB, a 1.048.576. Uma conexão ideal de 80 Mbit/s transfere 10 MB/s antes de descontar a sobrecarga. A duração mínima para 100 MiB, nesse modelo, é $104857600 / 10000000 \approx 10{,}49$ segundos.
+
+## Quando a fração não cabe
+
+À direita do separador binário, os pesos são 1/2, 1/4 e 1/8, e continuam pela mesma razão. A fração binária `0.101` vale 0,625. Uma fração reduzida tem expansão binária finita quando o denominador é potência de dois. O denominador de 1/10 inclui o fator 5, por isso a sequência se repete.
+
+Um formato de ponto flutuante como o IEEE 754 *binary64* usa sinal, expoente e uma fração armazenada. Pense no número como um valor significativo multiplicado por uma potência de dois. O expoente escolhe a potência. Na faixa dos chamados números normais, o valor significativo, ou significando, começa com um 1 implícito seguido dos bits da fração armazenada. O expoente permite representar escalas muito diferentes, com separações maiores entre valores vizinhos conforme a magnitude cresce nos intervalos normais. Há também valores especiais e números subnormais próximos de zero.
+
+No Python usual, `0.1 + 0.2` exibe `0.30000000000000004`. As aproximações dos operandos e o arredondamento da soma explicam a diferença. Em medições, compare usando tolerância coerente com a escala e a incerteza do instrumento. Em valores monetários, use unidades mínimas inteiras quando o domínio permitir ou aritmética decimal construída a partir de texto, com regra explícita de arredondamento. Consulte o [tutorial de ponto flutuante do Python](https://docs.python.org/3/tutorial/floatingpoint.html).
+
+## Diagnóstico de texto corrompido
+
+Um cadastro traz “Ação” impresso incorretamente após a importação. O sistema antigo exporta UTF-8. O importador supõe Latin-1. Como testar a hipótese sem regravar todos os registros?
+
+O padrão Unicode identifica pontos de código como `U+00E7` para ç. O **UTF-8** transforma valores escalares Unicode em sequências de um a quatro bytes. Para ç, a sequência é `C3 A7`. Lendo esses dois bytes individualmente como Latin-1, aparecem dois símbolos indesejados. Uma aplicação que já substituiu uma sequência inválida por um marcador de erro pode ter perdido informação.
+
+1. Preserve a origem e isole um registro de teste. Confira o formato declarado no exportador.
+2. Inspecione os bytes em hexadecimal e decodifique a cópia com a codificação de origem. Compare com um valor conhecido, incluindo os acentos.
+3. Ajuste o leitor na fronteira de importação. Faça uma ida e volta no ambiente de teste e compare bytes quando se espera preservação exata.
+4. Se o texto parece correto mas falha em buscas, examine a normalização. Uma letra acentuada pode ser um ponto composto ou uma sequência com marca combinante. No laboratório, `NFD` separa letras e marcas quando há decomposição canônica, enquanto `NFC` volta a compô-las quando possível. A [normalização Unicode](https://www.unicode.org/reports/tr15/) permite comparar formas canonicamente equivalentes quando o domínio aceita essa transformação.
+
+## Laboratório prático
+
+**Decodificação de um registro.** Em um terminal UTF-8, execute `python3` ou `py -3` no Windows. No interpretador, cole os blocos separadamente. Os dados são constantes locais. Anote cada previsão antes de pressionar Enter.
+
+```python
+# Interprete uma sequência sem alterar os bytes de origem
+campo = bytes.fromhex("34 12")
+print(int.from_bytes(campo, "little"), int.from_bytes(campo, "big"))
+
+# Compare os dois significados de um byte
+valor = bytes.fromhex("ff")
+print(int.from_bytes(valor, "big"), int.from_bytes(valor, "big", signed=True))
+
+# Isole o bit 2 e restrinja a soma aos oito bits inferiores
+print(0b00101101 & 0b00000100, (255 + 1) & 0xff)
+```
+
+Resultados esperados, na ordem: `4660 13330`, `255 -1` e `4 0`. Inverta a ordem dos dois bytes do primeiro campo e explique por que os resultados trocam de posição.
+
+```python
+# Compare pontos de código, bytes e equivalência canônica
+import unicodedata as u
+x = "Ação"
+y = u.normalize("NFD", x)
+print(x.encode("utf-8").hex(), len(x), len(x.encode("utf-8")))
+print(len(y), len(y.encode("utf-8")), y == x, u.normalize("NFC", y) == x)
+
+# Reproduza em memória a leitura com uma codificação incorreta
+dados = bytes.fromhex("c3 a7")
+print(dados.decode("utf-8"), dados.decode("latin-1"))
+```
+
+Para o literal composto, espere `41c3a7c3a36f 4 6`. O segundo resultado é `6 8 False True`. A decomposição separou cedilha e til das letras. A última linha apresenta ç e, ao lado, uma sequência de dois símbolos. Se o terminal de origem já decompôs a entrada, faça `x = u.normalize("NFC", x)` antes de calcular `y` e repita. Saia com `exit()`.
+
+**Entrega.** Especifique um registro que possa guardar −1, um código inteiro de 16 bits igual a 4660 em ordem de menor peso primeiro e o texto composto “Ação” em UTF-8. Para um primeiro campo com sinal de oito bits e último campo ocupando todo o restante, confira sua resposta contra `FF 34 12 41 C3 A7 C3 A3 6F`. Inclua no documento a interpretação de cada campo.
+
+## Erros comuns
+
+- **Contar 256 como maior valor de oito bits.** São 256 combinações, das quais uma representa zero na interpretação sem sinal.
+- **Inverter uma sequência inteira ao corrigir a ordem de bytes.** A regra se aplica a cada campo multibyte definido pelo formato. Os bytes de texto UTF-8 seguem seu próprio esquema.
+- **Confundir comprimento de texto com tamanho em disco.** Pontos de código, unidades visuais e bytes podem ter contagens diferentes. Defina qual limite a aplicação precisa respeitar.
+
+## Resumo
+
+Os mesmos bits podem representar quantidades, indicadores ou texto. Primeiro identifique a fronteira do campo e sua regra de interpretação. Depois teste padrões nos limites, incluindo zero, o maior valor válido e o primeiro valor fora da faixa. Esse método também servirá para entender como o sistema operacional interpreta endereços e páginas de memória.

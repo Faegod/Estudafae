@@ -1,0 +1,494 @@
+[
+  {
+    "title": "Fundamentos da computação",
+    "requires": "Nenhum conhecimento técnico prévio.",
+    "skills": [
+      "Relacionar componentes e desempenho",
+      "Interpretar dados digitais",
+      "Localizar falhas entre hardware, firmware e sistema"
+    ],
+    "lessons": [
+      {
+        "title": "Arquitetura de computadores",
+        "goal": "Traçar a execução de uma instrução e distinguir gargalos de CPU, memória e entrada ou saída.",
+        "requires": "Nenhum."
+      },
+      {
+        "title": "Sistemas binários e representação de dados",
+        "goal": "Converter bases, interpretar bits com e sem sinal e prever os limites de uma representação.",
+        "requires": "Operações aritméticas básicas."
+      },
+      {
+        "title": "Sistemas operacionais",
+        "goal": "Relacionar processos, escalonamento e memória virtual às medições de uso de recursos.",
+        "requires": "01.01 e 01.02."
+      },
+      {
+        "title": "BIOS, UEFI e inicialização",
+        "goal": "Ordenar as etapas até o carregamento do sistema e separar falhas de firmware, mídia e carregador.",
+        "requires": "01.01 e 01.03."
+      },
+      {
+        "title": "Armazenamento e sistemas de arquivos",
+        "goal": "Distinguir disco, partição, volume e arquivo e explicar discrepâncias de espaço disponível.",
+        "requires": "01.02 a 01.04."
+      },
+      {
+        "title": "Eletrônica básica e diagnóstico de hardware",
+        "goal": "Calcular corrente e potência e organizar um diagnóstico seguro com hipóteses testáveis.",
+        "requires": "01.01 e 01.04."
+      }
+    ]
+  },
+  {
+    "title": "Redes de computadores",
+    "requires": "Módulo 01.",
+    "skills": [
+      "Modelar o percurso de uma mensagem",
+      "Dimensionar sub-redes",
+      "Diagnosticar falhas de conectividade"
+    ],
+    "lessons": [
+      {
+        "title": "Camadas e encapsulamento",
+        "goal": "Desenhar a viagem de uma requisição entre aplicação e meio físico, identificando unidades de dados.",
+        "requires": "01.02 e 01.03."
+      },
+      {
+        "title": "Ethernet e redes sem fio",
+        "goal": "Diferenciar comutação local, associação Wi-Fi e domínio de difusão em uma planta de escritório.",
+        "requires": "02.01."
+      },
+      {
+        "title": "Endereçamento IPv4 e IPv6",
+        "goal": "Calcular prefixos e intervalos de sub-redes e justificar a distribuição de endereços entre setores.",
+        "requires": "01.02 e 02.02."
+      },
+      {
+        "title": "Roteamento e gateway",
+        "goal": "Prever o próximo salto com uma tabela de rotas e identificar o prefixo mais específico.",
+        "requires": "02.03."
+      },
+      {
+        "title": "TCP, UDP e serviços de aplicação",
+        "goal": "Comparar entrega e latência, relacionando DHCP, DNS e HTTP às etapas de acesso a um site.",
+        "requires": "02.04."
+      },
+      {
+        "title": "Diagnóstico por camadas",
+        "goal": "Isolar uma falha entre enlace, rota e resolução de nomes a partir de registros fornecidos e redigir o chamado.",
+        "requires": "02.01 a 02.05."
+      }
+    ]
+  },
+  {
+    "title": "Windows e infraestrutura",
+    "requires": "Módulos 01 e 02.",
+    "skills": [
+      "Administrar estações Windows",
+      "Modelar serviços de domínio",
+      "Investigar incidentes operacionais"
+    ],
+    "lessons": [
+      {
+        "title": "Edições, instalação e recuperação",
+        "goal": "Escolher uma edição conforme requisitos, planejar instalação em máquina de teste e definir o retorno ao estado inicial.",
+        "requires": "01.04 e 01.05."
+      },
+      {
+        "title": "Serviços e Visualizador de Eventos",
+        "goal": "Reconstruir uma linha do tempo de indisponibilidade e relacionar eventos a dependências de serviço.",
+        "requires": "03.01."
+      },
+      {
+        "title": "Identidades e permissões NTFS",
+        "goal": "Calcular o acesso efetivo de usuários a uma pasta com base em grupos e herança.",
+        "requires": "03.01 e 01.05."
+      },
+      {
+        "title": "Windows Server e Active Directory",
+        "goal": "Desenhar um domínio com resolução DNS, unidades organizacionais e grupos adequados a uma empresa pequena.",
+        "requires": "02.05 e 03.03."
+      },
+      {
+        "title": "Políticas e gerenciamento de estações",
+        "goal": "Prever a aplicação de uma política em um conjunto de estações e verificar divergências no relatório resultante.",
+        "requires": "03.04."
+      },
+      {
+        "title": "Inventário com PowerShell",
+        "goal": "Gerar uma tabela de serviços e seus estados com o pipeline de objetos e entregar evidências para suporte.",
+        "requires": "03.02 e 03.05."
+      }
+    ]
+  },
+  {
+    "title": "Linux",
+    "requires": "Módulos 01 e 02.",
+    "skills": [
+      "Operar o terminal",
+      "Gerenciar serviços e arquivos",
+      "Diagnosticar falhas em servidores"
+    ],
+    "lessons": [
+      {
+        "title": "Distribuições e hierarquia de diretórios",
+        "goal": "Localizar configuração, dados variáveis e executáveis e justificar a escolha de uma distribuição.",
+        "requires": "01.03 e 01.05."
+      },
+      {
+        "title": "Shell, fluxos e filtros",
+        "goal": "Compor um pipeline que conte ocorrências em arquivos de exemplo, distinguindo saída padrão e erros.",
+        "requires": "04.01."
+      },
+      {
+        "title": "Usuários, grupos e permissões",
+        "goal": "Decodificar uma listagem de permissões e propor acesso mínimo para um diretório compartilhado.",
+        "requires": "04.02 e 01.02."
+      },
+      {
+        "title": "Pacotes, processos e systemd",
+        "goal": "Relacionar versões instaladas, unidades, processos e dependências ao estado de um serviço.",
+        "requires": "04.02 e 04.03."
+      },
+      {
+        "title": "Volumes e montagens",
+        "goal": "Correlacionar utilização de blocos e inodes com os pontos de montagem de uma árvore Linux.",
+        "requires": "04.03 e 01.05."
+      },
+      {
+        "title": "Diagnóstico com logs e métricas",
+        "goal": "Distinguir indisponibilidade por recursos, configuração ou rede e propor uma validação reversível.",
+        "requires": "02.06, 04.04 e 04.05."
+      }
+    ]
+  },
+  {
+    "title": "Programação e automação",
+    "requires": "Módulo 01 e familiaridade com um terminal.",
+    "skills": [
+      "Decompor problemas",
+      "Criar automações seguras",
+      "Verificar resultados e tratar exceções"
+    ],
+    "lessons": [
+      {
+        "title": "Algoritmos e variáveis em Python",
+        "goal": "Converter uma regra de negócio em pseudocódigo e rastrear valores e tipos na execução.",
+        "requires": "01.02 e 04.02 ou experiência equivalente."
+      },
+      {
+        "title": "Decisões e laços",
+        "goal": "Implementar a classificação de chamados e identificar um erro de limite por teste de mesa.",
+        "requires": "05.01."
+      },
+      {
+        "title": "Funções, listas e dicionários",
+        "goal": "Agrupar itens de inventário com funções pequenas e definir entradas e retornos verificáveis.",
+        "requires": "05.02."
+      },
+      {
+        "title": "Arquivos, CSV e JSON",
+        "goal": "Normalizar registros exportados e validar campos ausentes, acentuação e formatos de data.",
+        "requires": "05.03 e 01.05."
+      },
+      {
+        "title": "Exceções e testes automatizados",
+        "goal": "Tratar falhas previstas e escrever testes de fronteira que revelem uma regressão.",
+        "requires": "05.04."
+      },
+      {
+        "title": "Automação idempotente",
+        "goal": "Criar um gerador de relatórios com simulação de mudanças, execução repetível e registro de falhas.",
+        "requires": "05.05 e 03.06 ou 04.06."
+      }
+    ]
+  },
+  {
+    "title": "Bancos de dados",
+    "requires": "Módulos 01 e 05.",
+    "skills": [
+      "Modelar entidades e restrições",
+      "Consultar dados relacionais",
+      "Preservar consistência e recuperar dados"
+    ],
+    "lessons": [
+      {
+        "title": "Entidades e relacionamentos",
+        "goal": "Desenhar o modelo de um sistema de chamados e representar cardinalidade e obrigatoriedade.",
+        "requires": "05.03."
+      },
+      {
+        "title": "Esquema relacional e normalização",
+        "goal": "Transformar o modelo em tabelas com chaves e restrições e remover dependências que causam anomalias.",
+        "requires": "06.01."
+      },
+      {
+        "title": "SQL e agregações",
+        "goal": "Escrever consultas de filtro e agrupamento e prever como valores nulos afetam totais.",
+        "requires": "06.02."
+      },
+      {
+        "title": "Junções e subconsultas",
+        "goal": "Construir relatório que inclua clientes sem chamados e explicar linhas duplicadas.",
+        "requires": "06.03."
+      },
+      {
+        "title": "Transações e concorrência",
+        "goal": "Analisar duas sessões concorrentes e justificar o nível de isolamento para preservar uma regra.",
+        "requires": "06.04."
+      },
+      {
+        "title": "Índices, planos e recuperação",
+        "goal": "Comparar planos de consulta e verificar a integridade de uma cópia restaurada em ambiente isolado.",
+        "requires": "06.05 e 01.05."
+      }
+    ]
+  },
+  {
+    "title": "Desenvolvimento de software",
+    "requires": "Módulos 02, 05 e 06.",
+    "skills": [
+      "Versionar alterações",
+      "Construir uma aplicação acessível",
+      "Testar e evoluir contratos de software"
+    ],
+    "lessons": [
+      {
+        "title": "Requisitos e Git",
+        "goal": "Traduzir um pedido em critérios verificáveis, criar uma mudança isolada e resolver um conflito local.",
+        "requires": "05.05."
+      },
+      {
+        "title": "Arquitetura e limites de responsabilidade",
+        "goal": "Separar domínio, persistência e apresentação e justificar dependências entre componentes.",
+        "requires": "07.01 e 06.02."
+      },
+      {
+        "title": "APIs HTTP e validação",
+        "goal": "Especificar operações de uma API de chamados com respostas consistentes para entradas válidas e inválidas.",
+        "requires": "07.02 e 02.05."
+      },
+      {
+        "title": "Interfaces acessíveis na Web",
+        "goal": "Implementar formulário semântico com teclado, mensagens de erro e tratamento de estados de espera.",
+        "requires": "07.03."
+      },
+      {
+        "title": "Integração e testes de contrato",
+        "goal": "Detectar uma quebra na comunicação entre interface, serviço e banco por meio de testes reproduzíveis.",
+        "requires": "07.04 e 06.05."
+      },
+      {
+        "title": "Refatoração e manutenção",
+        "goal": "Reduzir acoplamento preservando contratos observáveis e registrar os motivos da decisão técnica.",
+        "requires": "07.05."
+      }
+    ]
+  },
+  {
+    "title": "Virtualização e containers",
+    "requires": "Módulos 01, 02, 04, 06 e 07.",
+    "skills": [
+      "Planejar ambientes isolados",
+      "Empacotar serviços",
+      "Diagnosticar recursos e conectividade"
+    ],
+    "lessons": [
+      {
+        "title": "Hipervisores e máquinas virtuais",
+        "goal": "Comparar virtualização e execução nativa e dimensionar recursos para dois sistemas convidados.",
+        "requires": "01.03 e 04.04."
+      },
+      {
+        "title": "Redes e discos virtuais",
+        "goal": "Escolher conectividade e armazenamento e distinguir um ponto de restauração de uma cópia independente.",
+        "requires": "08.01 e 02.04."
+      },
+      {
+        "title": "Isolamento de processos",
+        "goal": "Comparar namespaces e limites de recursos com o isolamento de uma máquina virtual.",
+        "requires": "04.04 e 08.01."
+      },
+      {
+        "title": "Imagens e ciclo de vida de containers",
+        "goal": "Construir uma imagem reproduzível e demonstrar o que persiste na recriação de um container.",
+        "requires": "08.03 e 07.03."
+      },
+      {
+        "title": "Volumes e composição de serviços",
+        "goal": "Declarar aplicação e banco em uma composição local e verificar persistência e resolução por nome.",
+        "requires": "08.04 e 06.06."
+      },
+      {
+        "title": "Saúde e limites de recursos",
+        "goal": "Explicar reinícios a partir de eventos, verificações de saúde e métricas e testar o ajuste proposto.",
+        "requires": "08.05."
+      }
+    ]
+  },
+  {
+    "title": "Cloud Computing",
+    "requires": "Módulos 02 e 08.",
+    "skills": [
+      "Escolher serviços de nuvem",
+      "Projetar resiliência",
+      "Estimar custos e documentar recuperação"
+    ],
+    "lessons": [
+      {
+        "title": "Modelos de serviço e responsabilidade",
+        "goal": "Distribuir tarefas entre cliente e provedor em IaaS, PaaS e SaaS para uma aplicação de exemplo.",
+        "requires": "08.01 e 07.02."
+      },
+      {
+        "title": "Regiões, zonas e redes privadas",
+        "goal": "Projetar uma topologia que mantenha o acesso mesmo com a indisponibilidade de uma zona.",
+        "requires": "09.01 e 02.04."
+      },
+      {
+        "title": "Identidade e autorização em nuvem",
+        "goal": "Representar as permissões necessárias por função e apontar responsabilidades sobrepostas.",
+        "requires": "09.01 e 04.03."
+      },
+      {
+        "title": "Computação elástica e balanceamento",
+        "goal": "Calcular a capacidade necessária diante de uma curva de carga e definir regras de ajuste.",
+        "requires": "09.02 e 08.06."
+      },
+      {
+        "title": "Armazenamento e continuidade",
+        "goal": "Escolher entre objetos, blocos e arquivos e definir objetivos de recuperação de dados e tempo de serviço.",
+        "requires": "09.02 e 06.06."
+      },
+      {
+        "title": "Custos e arquitetura de referência",
+        "goal": "Comparar duas arquiteturas com preços fornecidos e justificar compromissos de custo, disponibilidade e operação.",
+        "requires": "09.03 a 09.05."
+      }
+    ]
+  },
+  {
+    "title": "Segurança da informação",
+    "requires": "Módulos 02, 04 e 09.",
+    "skills": [
+      "Classificar informações e riscos",
+      "Aplicar controles defensivos",
+      "Planejar resposta e continuidade"
+    ],
+    "lessons": [
+      {
+        "title": "Ativos e análise de risco",
+        "goal": "Relacionar ativos, impactos e controles em uma matriz com prioridades justificadas.",
+        "requires": "09.01."
+      },
+      {
+        "title": "Governança de identidades",
+        "goal": "Revisar papéis de uma organização fictícia e documentar concessão, revisão e revogação de acesso.",
+        "requires": "10.01 e 09.03."
+      },
+      {
+        "title": "Criptografia e integridade",
+        "goal": "Distinguir confidencialidade, integridade e autenticidade e selecionar controles para dados em repouso e em trânsito.",
+        "requires": "10.01 e 02.05."
+      },
+      {
+        "title": "Atualizações e configuração de referência",
+        "goal": "Organizar um calendário de atualizações com grupo piloto, validação e plano de retorno.",
+        "requires": "10.01 e 04.04."
+      },
+      {
+        "title": "Proteção de dados e privacidade",
+        "goal": "Desenhar o ciclo de vida de um cadastro com coleta mínima, retenção e descarte verificável.",
+        "requires": "10.02 e 10.03."
+      },
+      {
+        "title": "Continuidade e resposta a incidentes",
+        "goal": "Conduzir um exercício de mesa de indisponibilidade, registrar decisões e validar critérios de recuperação.",
+        "requires": "10.04, 10.05 e 09.05."
+      }
+    ]
+  },
+  {
+    "title": "DevOps",
+    "requires": "Módulos 07 a 10.",
+    "skills": [
+      "Automatizar entregas",
+      "Observar serviços",
+      "Reduzir impacto de falhas"
+    ],
+    "lessons": [
+      {
+        "title": "Fluxo de valor e controle de mudanças",
+        "goal": "Mapear uma alteração do pedido à produção e localizar os tempos de espera do processo.",
+        "requires": "07.06."
+      },
+      {
+        "title": "Integração contínua",
+        "goal": "Construir um pipeline que execute testes e produza um artefato rastreável por versão.",
+        "requires": "11.01 e 08.04."
+      },
+      {
+        "title": "Infraestrutura como código",
+        "goal": "Revisar um plano declarativo e detectar divergências entre estado desejado e observado.",
+        "requires": "09.06 e 11.02."
+      },
+      {
+        "title": "Entrega e reversão",
+        "goal": "Comparar entregas graduais com ambientes paralelos e definir limites mensuráveis para reversão.",
+        "requires": "11.02, 11.03 e 10.04."
+      },
+      {
+        "title": "Observabilidade e objetivos de serviço",
+        "goal": "Calcular um indicador de disponibilidade e correlacionar métricas, eventos e rastros de uma requisição.",
+        "requires": "11.04."
+      },
+      {
+        "title": "Análise de incidentes e melhoria contínua",
+        "goal": "Reconstruir uma interrupção e priorizar medidas preventivas com responsáveis e indicadores de eficácia.",
+        "requires": "11.05 e 10.06."
+      }
+    ]
+  },
+  {
+    "title": "Inteligência artificial e engenharia de agentes",
+    "requires": "Módulos 05 a 07, 10 e 11.",
+    "skills": [
+      "Avaliar modelos com dados separados",
+      "Orquestrar ferramentas com limites",
+      "Medir qualidade, custo e risco"
+    ],
+    "lessons": [
+      {
+        "title": "Dados, vetores e aprendizagem",
+        "goal": "Representar exemplos numericamente e separar treino, validação e teste sem contaminação entre grupos.",
+        "requires": "05.05 e 06.04."
+      },
+      {
+        "title": "Métricas e generalização",
+        "goal": "Calcular precisão e revocação a partir de uma matriz de confusão e comparar modelos com uma referência simples.",
+        "requires": "12.01."
+      },
+      {
+        "title": "Tokens, atenção e contexto",
+        "goal": "Explicar o papel da atenção e estimar o orçamento de contexto de uma tarefa de sumarização.",
+        "requires": "12.01."
+      },
+      {
+        "title": "Busca semântica e geração com fontes",
+        "goal": "Projetar recuperação de trechos de um acervo autorizado e medir a cobertura das evidências citadas.",
+        "requires": "12.02, 12.03 e 10.05."
+      },
+      {
+        "title": "Ferramentas, estado e supervisão",
+        "goal": "Desenhar uma máquina de estados para triagem de chamados com limites de execução e aprovação humana.",
+        "requires": "12.04, 07.03 e 10.02."
+      },
+      {
+        "title": "Avaliação e operação de agentes",
+        "goal": "Comparar fluxos em um conjunto fixo de casos e decidir a implantação por acurácia, custo, latência e impacto.",
+        "requires": "12.05 e 11.05."
+      }
+    ]
+  }
+]

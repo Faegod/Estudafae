@@ -1,0 +1,140 @@
+{
+  "lab": "Comparar blocos e inodes no Linux",
+  "glossary": [
+    [
+      "Endereço de bloco lógico",
+      "Logical block address (LBA)",
+      "Posição numerada na interface de um dispositivo de blocos."
+    ],
+    [
+      "Volume",
+      "Volume",
+      "Espaço lógico que pode reunir regiões de um ou mais dispositivos."
+    ],
+    [
+      "Montagem",
+      "Mount",
+      "Associação de um sistema de arquivos à árvore de diretórios."
+    ],
+    [
+      "Nó de índice",
+      "Inode",
+      "Estrutura que armazena metadados e informações para acessar o conteúdo no ext4."
+    ],
+    [
+      "Diário",
+      "Journal",
+      "Registro de transações usado para recuperar consistência."
+    ],
+    [
+      "Camada de tradução da flash",
+      "Flash translation layer (FTL)",
+      "Mapeamento entre endereços lógicos e páginas físicas em SSDs."
+    ],
+    [
+      "Extensão de blocos",
+      "Extent",
+      "Descrição compacta de uma sequência contígua de blocos."
+    ]
+  ],
+  "cards": [
+    [
+      "Quantos blocos de 4 KiB cobrem 4.097 bytes em alocação simples?",
+      "Dois. O segundo bloco contém apenas um byte útil."
+    ],
+    [
+      "Qual limite prático do MBR clássico com setores de 512 bytes?",
+      "Cerca de 2 TiB, devido aos campos de endereçamento de 32 bits."
+    ],
+    [
+      "O que a GPT de reserva conserva?",
+      "Estruturas da tabela de partições. Ela não duplica os arquivos."
+    ],
+    [
+      "Por que df e du podem divergir?",
+      "df mede a montagem. du percorre nomes acessíveis de uma árvore e pode omitir dados ainda abertos após remoção do nome."
+    ],
+    [
+      "Por que falta espaço para criar um arquivo se há blocos livres no ext4?",
+      "Uma hipótese é o esgotamento de inodes. Verifique com df -i no diretório afetado."
+    ],
+    [
+      "Quanta vazão representam 1.024 operações de 4 KiB por segundo?",
+      "4 MiB/s, considerando que cada operação transfere os 4 KiB."
+    ],
+    [
+      "O que o conector M.2 garante sobre NVMe?",
+      "O formato sozinho não garante suporte. É preciso conferir a interface da unidade e do slot."
+    ]
+  ],
+  "sources": [
+    [
+      "Arpaci-Dusseau e Arpaci-Dusseau · OSTEP, Hard Disk Drives",
+      "https://pages.cs.wisc.edu/~remzi/OSTEP/file-disks.pdf"
+    ],
+    [
+      "Arpaci-Dusseau e Arpaci-Dusseau · OSTEP, Flash-based SSDs",
+      "https://pages.cs.wisc.edu/~remzi/OSTEP/file-ssd.pdf"
+    ],
+    [
+      "NVM Express · Especificações de interface e transporte",
+      "https://nvmexpress.org/specifications/"
+    ],
+    [
+      "UEFI Forum · Layout de disco GPT",
+      "https://uefi.org/specs/UEFI/2.10/05_GUID_Partition_Table_Format.html"
+    ],
+    [
+      "Microsoft Learn · Windows e GPT",
+      "https://learn.microsoft.com/pt-br/windows-hardware/manufacture/desktop/windows-and-gpt-faq"
+    ],
+    [
+      "Microsoft Learn · Recursos de FAT32 e NTFS",
+      "https://learn.microsoft.com/pt-br/windows/win32/fileio/filesystem-functionality-comparison"
+    ],
+    [
+      "Kernel Linux · Inodes no ext4",
+      "https://docs.kernel.org/filesystems/ext4/inodes.html"
+    ],
+    [
+      "Kernel Linux · Entradas de diretório",
+      "https://docs.kernel.org/filesystems/ext4/directory.html"
+    ],
+    [
+      "Kernel Linux · Diário do ext4",
+      "https://docs.kernel.org/filesystems/ext4/journal.html"
+    ],
+    [
+      "Linux man-pages · unlink",
+      "https://man7.org/linux/man-pages/man2/unlink.2.html"
+    ],
+    [
+      "Linux man-pages · fsync",
+      "https://man7.org/linux/man-pages/man2/fsync.2.html"
+    ],
+    [
+      "util-linux · lsblk",
+      "https://man7.org/linux/man-pages/man8/lsblk.8.html"
+    ],
+    [
+      "util-linux · findmnt",
+      "https://man7.org/linux/man-pages/man8/findmnt.8.html"
+    ],
+    [
+      "GNU coreutils · df",
+      "https://man7.org/linux/man-pages/man1/df.1.html"
+    ],
+    [
+      "GNU coreutils · du",
+      "https://man7.org/linux/man-pages/man1/du.1.html"
+    ],
+    [
+      "Microsoft · Formato de disco FAT, campo DIR_FileSize (cópia acadêmica)",
+      "https://aeb.win.tue.nl/linux/fs/fat/fatgen102.pdf"
+    ],
+    [
+      "Linux · Blocos do ext4",
+      "https://www.kernel.org/doc/html/latest/filesystems/ext4/blocks.html"
+    ]
+  ]
+}
