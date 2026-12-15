@@ -45,3 +45,11 @@ export const useProgress = () =>
 export function toggle(list: string[], id: string) {
   return list.includes(id) ? list.filter((v) => v !== id) : [...list, id];
 }
+
+// O HTML estático já permite leitura, mas ações locais dependem da hidratação.
+export const useReady = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );

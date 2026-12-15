@@ -20,8 +20,9 @@ import {
   type Question,
   type Attempt,
 } from "../lib";
-import { useProgress, toggle, save } from "../store";
+import { useProgress, toggle, save, useReady } from "../store";
 export function LessonHeader({ id }: { id: string }) {
+  const ready = useReady();
   const { stars } = useProgress();
   useEffect(() => save({ last: id }), [id]);
   const on = stars.includes(id);
@@ -35,6 +36,7 @@ export function LessonHeader({ id }: { id: string }) {
         <button
           className="icon"
           title="Favoritar"
+          disabled={!ready}
           aria-label="Favoritar"
           aria-pressed={on}
           onClick={() => save({ stars: toggle(stars, id) })}
@@ -163,6 +165,7 @@ export function ExamResult({ t }: { t: Attempt }) {
   );
 }
 export function Quiz({ id, bank }: { id: string; bank: Question[] }) {
+  const ready = useReady();
   const { history } = useProgress();
   const [qs, setQs] = useState<(Question & { options: string[] })[]>([]);
   const [answers, setAnswers] = useState<Record<number, string>>({});
@@ -186,7 +189,7 @@ export function Quiz({ id, bank }: { id: string; bank: Question[] }) {
           Responda 10 questões sorteadas de um banco de {bank.length}. A meta é
           80%. O resultado não bloqueia a próxima aula.
         </p>
-        <button className="btn" onClick={start}>
+        <button disabled={!ready} className="btn" onClick={start}>
           Iniciar prova
         </button>
       </div>
@@ -195,7 +198,7 @@ export function Quiz({ id, bank }: { id: string; bank: Question[] }) {
     return (
       <>
         <ExamResult t={result} />
-        <button className="btn" onClick={start}>
+        <button disabled={!ready} className="btn" onClick={start}>
           Refazer prova
         </button>
       </>
@@ -250,6 +253,7 @@ export function Quiz({ id, bank }: { id: string; bank: Question[] }) {
   );
 }
 export function Flashcard({ id }: { id?: string }) {
+  const ready = useReady();
   const { reviews } = useProgress(),
     [show, reveal] = useState(false);
   const [clock, setClock] = useState(0);
@@ -299,7 +303,7 @@ export function Flashcard({ id }: { id?: string }) {
           </div>
         </>
       ) : (
-        <button className="btn" onClick={() => reveal(true)}>
+        <button className="btn" disabled={!ready} onClick={() => reveal(true)}>
           Mostrar resposta
         </button>
       )}
@@ -307,10 +311,12 @@ export function Flashcard({ id }: { id?: string }) {
   );
 }
 export function Notes({ id }: { id: string }) {
+  const ready = useReady();
   const { notes } = useProgress();
   return (
     <>
       <textarea
+        disabled={!ready}
         rows={5}
         aria-label="Anotações da aula"
         placeholder="Registre uma dúvida, um comando ou uma descoberta…"
@@ -322,11 +328,13 @@ export function Notes({ id }: { id: string }) {
   );
 }
 export function Finish({ id }: { id: string }) {
+  const ready = useReady();
   const { done } = useProgress();
   const on = done.includes(id);
   return (
     <footer className="finish">
       <button
+        disabled={!ready}
         className={"btn " + (on ? "secondary" : "")}
         aria-pressed={on}
         onClick={() => save({ done: toggle(done, id) })}

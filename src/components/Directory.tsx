@@ -13,7 +13,7 @@ import {
   weaknesses,
   type Progress,
 } from "../lib";
-import { save, useProgress } from "../store";
+import { save, useProgress, useReady } from "../store";
 import {
   ExamResult,
   Flashcard,
@@ -25,6 +25,7 @@ import { simulators } from "./InteractiveSimulator";
 import { ChevronRight } from "lucide-react";
 function Backup() {
   const p = useProgress();
+  const ready = useReady();
   const [msg, set] = useState(""),
     [incoming, preview] = useState<Progress>();
   return (
@@ -36,6 +37,7 @@ function Backup() {
         Guarde o arquivo em local privado.
       </p>
       <button
+        disabled={!ready}
         className="btn"
         onClick={() => {
           const a = document.createElement("a");
@@ -53,6 +55,7 @@ function Backup() {
       <input
         aria-label="Importar JSON"
         type="file"
+        disabled={!ready}
         accept=".json"
         onChange={async (e) => {
           const file = e.target.files?.[0];

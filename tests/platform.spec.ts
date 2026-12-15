@@ -4,9 +4,17 @@ import { readFile } from "node:fs/promises";
 test("Estudo, backup e restauração após recarregar", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
+  await page.route("**/_astro/Education.*.js", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    await route.continue();
+  });
   await page.goto("./");
   await page.getByRole("link", { name: "Iniciar aula" }).click();
   await page.getByRole("button", { name: "Favoritar" }).click();
+  await expect(page.getByRole("button", { name: "Favoritar" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await page.locator("textarea").fill("Minha nota de estudo");
   await page.getByRole("button", { name: "Marcar como concluída" }).click();
   await page.reload();
@@ -34,6 +42,7 @@ test("Estudo, backup e restauração após recarregar", async ({ page }) => {
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   const upload = page.locator("input[type=file]");
+  await expect(upload).toBeEnabled();
   await upload.setInputFiles({
     name: "teste.json",
     mimeType: "application/json",
@@ -128,7 +137,9 @@ for (const theme of ["light", "dark"] as const) {
 test("A prova mostra correções, mantém o histórico e não impede o avanço", async ({
   page,
 }) => {
-  const { default: bank } = await import("../src/data/questions.json", {with:{type:"json"}});
+  const { default: bank } = await import("../src/data/questions.json", {
+    with: { type: "json" },
+  });
   await page.goto("aulas/01/#avaliacao");
   await page.getByText("Iniciar prova").click();
   for (const field of await page.locator(".quiz fieldset").all()) {
@@ -143,7 +154,7 @@ test("A prova mostra correções, mantém o histórico e não impede o avanço",
   await expect(page.locator(".result h3")).toHaveText(
     "0% de acertos · 0 de 10",
   );
-  await page.getByRole("link",{name:"Próxima aula",exact:true}).click();
+  await page.getByRole("link", { name: "Próxima aula", exact: true }).click();
   await expect(page.locator("h1")).toContainText("Sistemas binários");
   await page.goto("desempenho/");
   await expect(page.locator(".directory details")).toHaveCount(1);

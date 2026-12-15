@@ -26,3 +26,7 @@ A [revisão pedagógica](revisao-pedagogica.md) acompanhou a revisão técnica. 
 - O primeiro módulo é o único publicado. A média geral e a do módulo coincidem nesta versão. Ao publicar o segundo, siga a migração do [guia de autoria](authoring.md).
 - LocalStorage está sujeito a quotas e limpeza pelo usuário. Não há sincronização entre dispositivos. A revisão usa os dados do perfil atual e exemplos dos modelos são didáticos.
 - As delegações usaram agentes nativos do ambiente. ECC não estava instalado. Os 18 perfis e as 9 skills persistentes foram validados estruturalmente. A descoberta de todos os perfis por uma nova sessão do CLI não foi comprovada.
+
+## Regressão durante a implantação
+
+Na primeira [execução remota](https://github.com/Faegod/Estudafae/actions/runs/49541962499), 14 dos 15 testes de navegador passaram. O clique em Favoritar logo após a navegação não persistiu. Os controles de escrita, prova e backup agora só ficam ativos quando o React está pronto para responder. O teste de regressão atrasa em 500 ms a entrega do módulo da aula e confere o estado do favorito antes e depois de recarregar. A condição de aceitação da implantação foi mantida.
